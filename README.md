@@ -8,6 +8,10 @@ The interface is in Spanish, the language of the course.
 
 _The class panel, the first one to be simulated._
 
+![The simulator's workbench: parts bin, wire colours and the class panel with a few devices wired](docs/workbench.png)
+
+_The simulator today (phase F0): the panel can be assembled and wired, but not powered yet._
+
 ## How it is used
 
 1. **Work order.** You get the schematic and the bill of materials, for example "start-stop of a relay with a pilot light".
@@ -175,8 +179,8 @@ Each phase leaves something that can already be used.
 
 | Phase | What gets done | Status |
 |---|---|---|
-| F0 · Panel | Angular project with the core and Vitest. Plate, DIN rails and ducts like the class panel. Parts bin with the breaker, power supply, terminal blocks, push buttons, pilot lights and push-button station. Coloured wires. Save and load | In progress |
-| F1 · Power | The simulation cycle: you press, the pilot lights turn on, and the protection trips on a short circuit | — |
+| F0 · Panel | Angular project with the core and Vitest. Plate, DIN rails and ducts like the class panel. Parts bin with the breaker, power supply, terminal blocks, push buttons, pilot lights and push-button station. Coloured wires. Save and load | Done |
+| F1 · Power | The simulation cycle: you press, the pilot lights turn on, and the protection trips on a short circuit | Next |
 | F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | — |
 | F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | — |
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | — |
@@ -186,6 +190,19 @@ Each phase leaves something that can already be used.
 ## Still to verify on the real panel
 
 The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, timer relays, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending.
+
+## Development
+
+It needs Node 26 and npm 12.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Installs the dependencies |
+| `npm start` | Dev server on http://localhost:4200 |
+| `npm test` | Core tests (Node) and app tests (jsdom) |
+| `npm run verify` | Formatting, types, lint, tests with the 90 % core coverage gate, and the production build; CI runs it on every pull request |
+
+The core in `src/core/` is plain TypeScript with no Angular, DOM or timers, so all of the electrical logic can be tested in Node. The Angular app in `src/app/` only draws it and turns pointer gestures into actions.
 
 ## License
 
