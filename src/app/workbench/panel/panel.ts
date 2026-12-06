@@ -165,7 +165,7 @@ export class PanelComponent {
   protected onDeviceGrab(id: string, box: Box, event: PointerEvent): void {
     const point = this.toPanel(clientOf(event));
     if (this.store.locked()) {
-      this.store.explainLock();
+      this.store.select({ kind: 'device', id });
       return;
     }
     if (point === null || this.store.placing() !== null) {

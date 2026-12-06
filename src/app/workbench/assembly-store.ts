@@ -13,6 +13,7 @@ import {
   removeJumper,
   removeWire,
   serializeAssembly,
+  setDelay,
   withFeed,
   type Assembly,
   type AssemblyError,
@@ -250,6 +251,20 @@ export class AssemblyStore {
     this.commit(NEW_PANEL);
     this.selected.set(null);
     this.cancel();
+  }
+
+  /**
+   * Sets the delay of a timer relay. It is a dial on the device, not a change to the wiring, so it
+   * is allowed with the power on. Returns whether it was set.
+   */
+  setTimerDelay(id: string, delayS: number): boolean {
+    const result = setDelay(this.state(), id, delayS);
+    if (!result.ok) {
+      this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
+      return false;
+    }
+    this.commit(result.value);
+    return true;
   }
 
   /** The assembly as a JSON file's contents. */

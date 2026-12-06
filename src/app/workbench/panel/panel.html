@@ -105,6 +105,7 @@
       [active]="item.active"
       [protecting]="item.protecting"
       [supply]="simulation.supply()"
+      [settings]="item.device.settings"
       (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
       (bodyGrab)="onDeviceGrab(item.device.id, item.box, $event)"
       (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
@@ -144,13 +145,17 @@
   @for (item of devices(); track item.device.id) {
     <g
       app-device
-      layer="terminals"
+      layer="controls"
       [def]="item.def"
       [box]="item.box"
       [label]="item.device.label"
       [pendingTerminal]="item.pendingTerminal"
+      [pendingSlot]="item.pendingSlot"
       [overloaded]="item.overloaded"
+      [state]="item.state"
+      (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
       (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
+      (slotPick)="store.pickSlot(item.device.id)"
     />
   }
 

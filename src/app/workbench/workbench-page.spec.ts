@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, PARTS_BIN } from '../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
+import { FRAME_SCHEDULER } from './frame-scheduler';
 import { WorkbenchPage } from './workbench-page';
 
 async function render(): Promise<{
@@ -10,7 +11,10 @@ async function render(): Promise<{
 }> {
   TestBed.configureTestingModule({
     imports: [WorkbenchPage],
-    providers: [{ provide: ASSEMBLY_STORAGE, useValue: null }],
+    providers: [
+      { provide: ASSEMBLY_STORAGE, useValue: null },
+      { provide: FRAME_SCHEDULER, useValue: null },
+    ],
   });
   const fixture = TestBed.createComponent(WorkbenchPage);
   await fixture.whenStable();
@@ -65,5 +69,16 @@ describe('WorkbenchPage', () => {
     expect(element.querySelector('.status .warning')?.textContent).toContain(
       'S1:13 tiene 3 cables',
     );
+  });
+
+  it('offers the delay of the selected timer relay', async () => {
+    const { element, store, refresh } = await render();
+    const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
+    store.startPlacing('timer-off');
+    store.placeAt({ x: 200, y: railY });
+    await refresh();
+    const input = element.querySelector<HTMLInputElement>('.status .setting input');
+    expect(input?.value).toBe('3');
+    expect(element.querySelector('.status .setting')?.textContent).toContain('Tiempo de KT1');
   });
 });

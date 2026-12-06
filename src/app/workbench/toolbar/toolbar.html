@@ -15,6 +15,14 @@
   >
     Ver tensión
   </button>
+  <button
+    type="button"
+    title="El tiempo de los temporizados pasa diez veces más rápido"
+    [attr.aria-pressed]="simulation.speed() === 10"
+    (click)="simulation.speed.set(simulation.speed() === 10 ? 1 : 10)"
+  >
+    Tiempo ×10
+  </button>
 </div>
 
 <div class="colors" role="group" aria-label="Color del cable">
