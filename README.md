@@ -8,9 +8,9 @@ The interface is in Spanish, the language of the course.
 
 _The class panel, the first one to be simulated._
 
-![The simulator's workbench: parts bin, wire colours and the class panel with a few devices wired](docs/workbench.png)
+![The simulator's workbench with the panel powered: the breaker is on, the push button S1 is held and the red light of H1 is lit](docs/workbench.png)
 
-_The simulator today (phase F0): the panel can be assembled and wired, but not powered yet._
+_The simulator today (phase F1): the panel is assembled, wired and powered. The breaker is on, S1 is held and the red light of H1 is lit._
 
 ## How it is used
 
@@ -180,8 +180,8 @@ Each phase leaves something that can already be used.
 | Phase | What gets done | Status |
 |---|---|---|
 | F0 · Panel | Angular project with the core and Vitest. Plate, DIN rails and ducts like the class panel. Parts bin with the breaker, power supply, terminal blocks, push buttons, pilot lights and push-button station. Coloured wires. Save and load | Done |
-| F1 · Power | The simulation cycle: you press, the pilot lights turn on, and the protection trips on a short circuit | Next |
-| F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | — |
+| F1 · Power | The simulation cycle: you press, the pilot lights turn on, and the protection trips on a short circuit | Done |
+| F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | Next |
 | F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | — |
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | — |
 | F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2 | — |
