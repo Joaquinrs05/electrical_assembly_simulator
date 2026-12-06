@@ -1,4 +1,11 @@
-import type { AssemblyError, ParseError, WireColor } from '../../core';
+import type {
+  AssemblyError,
+  ParseError,
+  Potential,
+  SimEvent,
+  TerminalRef,
+  WireColor,
+} from '../../core';
 
 /** What the user reads when the panel refuses an action. */
 export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
@@ -40,3 +47,43 @@ export const WIRE_STYLE: Readonly<
   white: { name: 'blanco', stroke: '#f4f4f4' },
   'green-yellow': { name: 'verde-amarillo', stroke: '#2f9e44' },
 };
+
+/** Colour of each potential in the «ver tensión» view, with its name. */
+export const LIVE_STYLE: Readonly<
+  Record<Potential, { readonly name: string; readonly stroke: string }>
+> = {
+  L: { name: 'fase L', stroke: '#ff8a1f' },
+  N: { name: 'neutro N', stroke: '#45a0ff' },
+  PE: { name: 'tierra PE', stroke: '#3fbf55' },
+  '+24': { name: '+24 V', stroke: '#ff3b30' },
+  '0V': { name: '0 V', stroke: '#3355ff' },
+};
+
+const SAMPLE_SIZE = 4;
+
+/** What the user reads when something happens in the circuit. */
+export function eventText(
+  event: SimEvent,
+  labelOf: (device: string) => string,
+  describe: (ref: TerminalRef) => string,
+): string {
+  switch (event.kind) {
+    case 'tripped':
+      return `Ha saltado ${labelOf(event.device)}: hay un cortocircuito entre ${between(event.between)} (${sample(event.terminals, describe)}).`;
+    case 'supply-cut':
+      return `Cortocircuito antes del magnetotérmico, entre ${between(event.between)} (${sample(event.terminals, describe)}): no llega tensión hasta que lo arregles.`;
+    case 'burnt':
+      return `Se ha fundido el piloto ${event.load} de ${labelOf(event.device)}: le llegan ${String(event.volts)} V y es de ${String(event.ratedV)} V.`;
+  }
+}
+
+function between(potentials: readonly Potential[]): string {
+  const names = potentials.map((potential) => LIVE_STYLE[potential].name);
+  const last = names.pop();
+  return names.length === 0 ? (last ?? '') : `${names.join(', ')} y ${last ?? ''}`;
+}
+
+function sample(terminals: readonly TerminalRef[], describe: (ref: TerminalRef) => string): string {
+  const shown = terminals.slice(0, SAMPLE_SIZE).map(describe).join(', ');
+  return terminals.length > SAMPLE_SIZE ? `${shown}…` : shown;
+}

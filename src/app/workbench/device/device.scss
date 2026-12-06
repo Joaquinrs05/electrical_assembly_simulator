@@ -178,3 +178,100 @@
     stroke-width: 1.1;
   }
 }
+
+:host(.fixed) {
+  cursor: default;
+}
+
+.actuator {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    stroke: var(--signal-yellow);
+    stroke-width: 1.2;
+  }
+}
+
+.lever {
+  transition: y 80ms ease-out;
+}
+
+.trip-flag {
+  fill: var(--signal-red);
+}
+
+.button.pressed {
+  filter: brightness(0.72);
+}
+
+.mushroom.latched {
+  fill: #8f241e;
+}
+
+.led {
+  fill: #2d3a2f;
+
+  &.on {
+    fill: #5ad16a;
+    filter: url('#glow');
+  }
+
+  &.alarm {
+    fill: #f2a005;
+    animation: blink 0.8s steps(2, jump-none) infinite;
+  }
+}
+
+.lens.lit.green {
+  fill: #46f06a;
+  filter: url('#glow');
+}
+
+.lens.lit.red {
+  fill: #ff4636;
+  filter: url('#glow');
+}
+
+.lens.burnt {
+  fill: #3b3d3f;
+  stroke: #1d1f21;
+  stroke-dasharray: 1.4 1;
+}
+
+.cable {
+  stroke: #15171a;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.conductor {
+  stroke-width: 3;
+
+  &.brown {
+    stroke: #7a4a24;
+  }
+
+  &.blue {
+    stroke: #3f8fd8;
+  }
+
+  &.green {
+    stroke: #2f9e44;
+  }
+
+  &.yellow-stripe {
+    stroke: #f2d40f;
+    stroke-dasharray: 2.5 2.5;
+  }
+}
+
+.print.light {
+  fill: #e9ecee;
+}
+
+@keyframes blink {
+  to {
+    fill: #4a3a10;
+  }
+}

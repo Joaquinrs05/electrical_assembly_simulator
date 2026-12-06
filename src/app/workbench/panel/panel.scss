@@ -95,3 +95,30 @@
     background: rgb(243 243 239 / 92%);
   }
 }
+
+.legend {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  right: 14rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  width: fit-content;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: rgb(243 243 239 / 92%);
+  font-size: 0.85rem;
+}
+
+.chip {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0.35rem;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+  border-radius: 1px;
+}

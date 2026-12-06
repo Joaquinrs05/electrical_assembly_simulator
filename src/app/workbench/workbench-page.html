@@ -5,11 +5,19 @@
 <footer class="status" aria-live="polite">
   @if (store.notice(); as notice) {
     <p [class.error]="notice.tone === 'error'">{{ notice.text }}</p>
-  } @else if (empty()) {
-    <p>Empieza por el magnetotérmico: arrástralo al carril de arriba.</p>
+  } @else if (store.empty()) {
+    <p>
+      Empieza por el magnetotérmico: arrástralo al carril de arriba y cabléalo a la entrada de red.
+    </p>
+  }
+  @for (problem of powerProblems(); track problem) {
+    <p class="error">{{ problem }}</p>
   }
   @if (busy()) {
     <button type="button" (click)="store.cancel()">Cancelar</button>
+  }
+  @if (simulation.anyBurnt()) {
+    <button type="button" (click)="simulation.replaceBurnt()">Reponer pilotos fundidos</button>
   }
   @for (warning of warnings(); track warning) {
     <p class="warning">{{ warning }}</p>

@@ -9,6 +9,7 @@
         class="part"
         [class.in-hand]="store.placing() === item.type"
         [attr.aria-pressed]="store.placing() === item.type"
+        [attr.aria-disabled]="store.locked()"
         (pointerdown)="grab(item.type, $event)"
         (click)="take(item.type)"
       >

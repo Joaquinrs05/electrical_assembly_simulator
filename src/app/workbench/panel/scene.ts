@@ -6,8 +6,11 @@ import {
   type Box,
   type Device,
   type DeviceDef,
+  type DeviceState,
   type OverloadedTerminal,
   type Point,
+  type Potential,
+  type Simulation,
   type TerminalRef,
   type Wire,
 } from '../../../core';
@@ -24,6 +27,10 @@ export interface DeviceView {
   readonly pendingTerminal: string | null;
   readonly pendingSlot: boolean;
   readonly overloaded: readonly string[];
+  readonly state: DeviceState;
+  readonly lit: readonly string[];
+  readonly active: boolean;
+  readonly protecting: boolean;
 }
 
 /** What the panel needs to draw one wire. */
@@ -32,6 +39,8 @@ export interface WireView {
   readonly path: string;
   readonly selected: boolean;
   readonly name: string;
+  /** What reaches the wire, when the «ver tensión» view is on. */
+  readonly live: Potential | null;
 }
 
 /** What the panel needs to draw one jumper. */
@@ -48,13 +57,21 @@ export interface SceneState {
   readonly selection: Selection | null;
   readonly pending: Pending | null;
   readonly overloaded: readonly OverloadedTerminal[];
+  readonly simulation: Simulation;
+  readonly stateOf: (device: string) => DeviceState;
 }
 
-/** Turns a terminal into its on-screen name, such as Q1:2. */
-export type Describe = (ref: TerminalRef) => string;
+/** How the wires are named and coloured. */
+export interface WireOptions {
+  readonly selection: Selection | null;
+  /** Turns a terminal into its on-screen name, such as Q1:2. */
+  readonly describe: (ref: TerminalRef) => string;
+  /** What reaches a terminal; `null` when the «ver tensión» view is off. */
+  readonly liveAt: (ref: TerminalRef) => Potential | null;
+}
 
 export function deviceViews(assembly: Assembly, state: SceneState): DeviceView[] {
-  const { selection, pending, overloaded } = state;
+  const { selection, pending, overloaded, simulation } = state;
   return assembly.devices.map((device) => ({
     device,
     def: deviceDef(device.type),
@@ -68,14 +85,15 @@ export function deviceViews(assembly: Assembly, state: SceneState): DeviceView[]
     overloaded: overloaded
       .filter((entry) => entry.ref.device === device.id)
       .map((entry) => entry.ref.terminal),
+    state: state.stateOf(device.id),
+    lit: simulation.lit.filter((entry) => entry.device === device.id).map((entry) => entry.load),
+    active: simulation.active.includes(device.id),
+    protecting: simulation.protecting.includes(device.id),
   }));
 }
 
-export function wireViews(
-  assembly: Assembly,
-  selection: Selection | null,
-  describe: Describe,
-): WireView[] {
+export function wireViews(assembly: Assembly, options: WireOptions): WireView[] {
+  const { selection, describe, liveAt } = options;
   return assembly.wires.flatMap((wire) => {
     const a = wireEnd(assembly, wire.from);
     const b = wireEnd(assembly, wire.to);
@@ -83,7 +101,8 @@ export function wireViews(
       return [];
     }
     const name = `Cable ${WIRE_STYLE[wire.color].name} de ${describe(wire.from)} a ${describe(wire.to)}`;
-    return [{ wire, path: wirePath(a, b), selected: isSelected(selection, 'wire', wire.id), name }];
+    const selected = isSelected(selection, 'wire', wire.id);
+    return [{ wire, path: wirePath(a, b), selected, name, live: liveAt(wire.from) }];
   });
 }
 

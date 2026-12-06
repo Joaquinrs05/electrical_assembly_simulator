@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CLASS_PANEL, serializeAssembly, type Assembly, type Point } from '../../core';
+import { CLASS_PANEL, serializeAssembly, withFeed, type Assembly, type Point } from '../../core';
 import {
   ASSEMBLY_STORAGE,
   AssemblyStore,
@@ -48,7 +48,7 @@ describe('AssemblyStore', () => {
     const { store, storage } = setup();
     store.startPlacing('mcb-2p');
     store.placeAt(onUpperRail(100));
-    expect(store.assembly().devices.map((device) => device.label)).toEqual(['Q1']);
+    expect(store.assembly().devices.map((device) => device.label)).toEqual(['Red', 'Q1']);
     expect(store.placing()).toBeNull();
     expect(store.selection()).toEqual({ kind: 'device', id: 'd1' });
     expect(storage.getItem(STORAGE_KEY)).toBe(serializeAssembly(store.assembly()));
@@ -58,7 +58,7 @@ describe('AssemblyStore', () => {
     const { store } = setup();
     store.startPlacing('mcb-2p');
     store.placeAt({ x: 100, y: 590 });
-    expect(store.assembly().devices).toEqual([]);
+    expect(store.empty()).toBe(true);
     expect(store.placing()).toBe('mcb-2p');
     expect(store.notice()).toEqual({ text: 'Suelta la pieza sobre un carril DIN.', tone: 'error' });
   });
@@ -68,7 +68,7 @@ describe('AssemblyStore', () => {
     store.startPlacing('np9-green');
     expect(store.previewPlacement(onUpperRail(60))?.mount.kind).toBe('rail');
     expect(store.previewPlacement({ x: 60, y: 590 })).toBeNull();
-    expect(store.assembly().devices).toEqual([]);
+    expect(store.empty()).toBe(true);
   });
 
   it('moves a device along the rail', () => {
@@ -135,7 +135,7 @@ describe('AssemblyStore', () => {
     store.pickTerminal({ device: 'd2', terminal: '13' });
     store.select({ kind: 'device', id: 'd1' });
     store.deleteSelected();
-    expect(store.assembly().devices.map((device) => device.id)).toEqual(['d2']);
+    expect(store.assembly().devices.map((device) => device.id)).toEqual(['feed', 'd2']);
     expect(store.assembly().wires).toEqual([]);
     expect(store.selection()).toBeNull();
   });
@@ -153,12 +153,12 @@ describe('AssemblyStore', () => {
       jumpers: [],
     };
     const { store } = setup(serializeAssembly(saved));
-    expect(store.assembly()).toEqual(saved);
+    expect(store.assembly()).toEqual(withFeed(saved));
   });
 
   it('starts empty and says so when the saved assembly is damaged', () => {
     const { store } = setup('{ broken');
-    expect(store.assembly().devices).toEqual([]);
+    expect(store.empty()).toBe(true);
     expect(store.notice()?.tone).toBe('error');
   });
 
@@ -167,11 +167,38 @@ describe('AssemblyStore', () => {
     withBreakerAndButton(store);
     const file = store.exportJson();
     store.clearAll();
-    expect(store.assembly().devices).toEqual([]);
+    expect(store.empty()).toBe(true);
     store.importJson(file);
-    expect(store.assembly().devices).toHaveLength(2);
+    expect(store.assembly().devices).toHaveLength(3);
     store.importJson('[]');
-    expect(store.assembly().devices).toHaveLength(2);
+    expect(store.assembly().devices).toHaveLength(3);
     expect(store.notice()).toEqual({ text: PARSE_ERROR_TEXT['invalid-shape'], tone: 'error' });
+  });
+
+  it('refuses every change while it is locked, and says why', () => {
+    const { store } = setup();
+    withBreakerAndButton(store);
+    store.lock('Quita la tensión antes de tocar el montaje.');
+    store.startPlacing('np9-red');
+    expect(store.placing()).toBeNull();
+    expect(store.notice()).toEqual({
+      text: 'Quita la tensión antes de tocar el montaje.',
+      tone: 'error',
+    });
+    store.pickTerminal({ device: 'd1', terminal: '2' });
+    store.select({ kind: 'device', id: 'd1' });
+    store.deleteSelected();
+    expect(store.pending()).toBeNull();
+    expect(store.assembly().devices).toHaveLength(3);
+    store.unlock();
+    store.deleteSelected();
+    expect(store.assembly().devices).toHaveLength(2);
+  });
+
+  it('keeps the mains feed when the panel is cleared', () => {
+    const { store } = setup();
+    withBreakerAndButton(store);
+    store.clearAll();
+    expect(store.assembly().devices.map((device) => device.type)).toEqual(['mains-feed']);
   });
 });

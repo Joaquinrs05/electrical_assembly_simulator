@@ -8,6 +8,7 @@ const PICTURE_MARGIN = 3;
 /** The parts bin: every device of the class panel, ready to drag onto a rail or to tap and place. */
 @Component({
   selector: 'app-parts-bin',
+  host: { '[class.locked]': 'store.locked()' },
   imports: [DeviceComponent],
   templateUrl: './parts-bin.html',
   styleUrl: './parts-bin.scss',

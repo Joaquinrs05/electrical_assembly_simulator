@@ -2,9 +2,10 @@ import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { WIRE_COLORS } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
+import { SimulationStore } from '../simulation-store';
 import { WIRE_STYLE } from '../texts';
 
-/** Wire colour, delete, export, import and clear. */
+/** Power, the voltage view, wire colour, delete, export, import and clear. */
 @Component({
   selector: 'app-toolbar',
   templateUrl: './toolbar.html',
@@ -12,6 +13,7 @@ import { WIRE_STYLE } from '../texts';
 })
 export class ToolbarComponent {
   protected readonly store = inject(AssemblyStore);
+  protected readonly simulation = inject(SimulationStore);
   private readonly document = inject(DOCUMENT);
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
 
