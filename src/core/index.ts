@@ -3,6 +3,22 @@
  * with no Angular, DOM or timers. The app imports it only through this file.
  */
 export {
+  buildCircuit,
+  readSchematic,
+  type CadError,
+  type Circuit,
+  type CircuitDevice,
+  type CircuitDeviceKind,
+  type CircuitElement,
+  type ElementKind,
+  type Schematic,
+  type SchematicPin,
+  type SchematicSymbol,
+  type SchematicWire,
+  type SymbolDef,
+  type SymbolKind,
+} from './cade-simu';
+export {
   EMPTY_ASSEMBLY,
   MAINS_FEED_DEVICE,
   MAX_DELAY_S,
