@@ -1,8 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
 import {
+  DEFAULT_DEVICE_STATE,
   STATION_BUTTONS,
   type Box,
   type DeviceDef,
+  type DeviceState,
   type DeviceType,
   type TerminalDef,
 } from '../../../core';
@@ -18,6 +20,7 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'nd9-24v': '#f3f3ef',
   'nd9-230v': '#f3f3ef',
   'push-button-station': '#e4e5e1',
+  'mains-feed': '#3a3f44',
 };
 
 const TERMINAL_TEXT_GAP = 5.4;
@@ -28,8 +31,21 @@ const TAG_FONT = 5;
 const NARROW_TAG_FONT = 2.8;
 
 /**
- * Draws any device from its catalog definition: housing, a few details of its face, its label tag
- * and its terminals. Used inside the panel's SVG, and as a still picture in the parts bin.
+ * Which part of the device to draw. The panel draws every body, then the wires, then every set of
+ * terminals, so the screws sit on top of the wire ends, as on a real panel, and stay clickable.
+ */
+export type DeviceLayer = 'whole' | 'body' | 'terminals';
+
+/** Pressing or letting go of one of the device's actuators. */
+export interface Operation {
+  readonly actuator: string;
+  readonly action: 'press' | 'release';
+}
+
+/**
+ * Draws any device from its catalog definition: housing, the details of its face in their current
+ * state (lever, buttons, lamps, LED), its label tag and its terminals. Used inside the panel's SVG,
+ * and as a still picture in the parts bin.
  */
 @Component({
   selector: 'g[app-device]',
@@ -41,11 +57,13 @@ const NARROW_TAG_FONT = 2.8;
     '[class.selected]': 'selected()',
     '[class.ghost]': 'ghost()',
     '[class.still]': 'still()',
+    '[class.fixed]': 'def().fixed === true',
   },
 })
 export class DeviceComponent {
   readonly def = input.required<DeviceDef>();
   readonly box = input.required<Box>();
+  readonly layer = input<DeviceLayer>('whole');
   readonly label = input('');
   readonly selected = input(false);
   /** Drawn see-through, where a dragged device would land. */
@@ -55,17 +73,28 @@ export class DeviceComponent {
   readonly pendingTerminal = input<string | null>(null);
   readonly pendingSlot = input(false);
   readonly overloaded = input<readonly string[]>([]);
+  readonly state = input<DeviceState>(DEFAULT_DEVICE_STATE);
+  /** Loads that are lit right now. */
+  readonly lit = input<readonly string[]>([]);
+  /** A power supply giving 24 V. */
+  readonly active = input(false);
+  /** A power supply that protected itself. */
+  readonly protecting = input(false);
 
   readonly terminalPick = output<string>();
   readonly bodyGrab = output<PointerEvent>();
   readonly slotPick = output();
+  readonly operate = output<Operation>();
 
   protected readonly stationButtons = STATION_BUTTONS;
   protected readonly transform = computed(
     () => `translate(${String(this.box().x)} ${String(this.box().y)})`,
   );
   protected readonly housing = computed(() => HOUSING[this.def().type]);
-  protected readonly tabIndex = computed(() => (this.still() || this.ghost() ? -1 : 0));
+  protected readonly interactive = computed(() => !this.still() && !this.ghost());
+  protected readonly showBody = computed(() => this.layer() !== 'terminals');
+  protected readonly showTerminals = computed(() => this.layer() !== 'body');
+  protected readonly tabIndex = computed(() => (this.interactive() ? 0 : -1));
   protected readonly tag = computed(() => {
     const narrow = this.def().width < TAG_WIDTH;
     return {
@@ -75,7 +104,7 @@ export class DeviceComponent {
   });
 
   protected grab(event: PointerEvent): void {
-    if (this.still() || this.ghost()) {
+    if (!this.interactive() || this.def().fixed === true) {
       return;
     }
     event.stopPropagation();
@@ -84,21 +113,52 @@ export class DeviceComponent {
 
   protected pick(terminal: string, event: Event): void {
     event.stopPropagation();
-    if (!this.still() && !this.ghost()) {
+    if (this.interactive()) {
       this.terminalPick.emit(terminal);
     }
   }
 
   protected pickSlot(event: Event): void {
     event.stopPropagation();
-    if (!this.still() && !this.ghost()) {
+    if (this.interactive()) {
       this.slotPick.emit();
     }
   }
 
-  /** Keeps a press on a terminal or a slot from starting a pan of the panel. */
+  /** An actuator goes down; a momentary button keeps the pointer until it is let go. */
+  protected press(actuator: string, event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (event instanceof PointerEvent && event.target instanceof Element) {
+      event.target.setPointerCapture(event.pointerId);
+    }
+    if (this.interactive()) {
+      this.operate.emit({ actuator, action: 'press' });
+    }
+  }
+
+  protected release(actuator: string, event: Event): void {
+    event.stopPropagation();
+    if (this.interactive()) {
+      this.operate.emit({ actuator, action: 'release' });
+    }
+  }
+
+  /** Keeps a press on a terminal, a slot or a lever from starting a pan or a drag. */
   protected hold(event: Event): void {
     event.stopPropagation();
+  }
+
+  protected isOn(actuator: string): boolean {
+    return this.state().actuated.includes(actuator);
+  }
+
+  protected isLit(load: string): boolean {
+    return this.lit().includes(load);
+  }
+
+  protected isBurnt(load: string): boolean {
+    return this.state().burnt.includes(load);
   }
 
   protected terminalAt(terminal: TerminalDef): string {

@@ -12,8 +12,36 @@ describe('catalog', () => {
     }
   });
 
-  it('offers every device in the parts bin exactly once', () => {
-    expect([...PARTS_BIN].sort()).toEqual([...ALL_TYPES].sort());
+  it('offers every device in the parts bin exactly once, except the fixed ones', () => {
+    const movable = ALL_TYPES.filter((type) => deviceDef(type).fixed !== true);
+    expect([...PARTS_BIN].sort()).toEqual(movable.sort());
+    expect(deviceDef('mains-feed').fixed).toBe(true);
+  });
+
+  it.each(ALL_TYPES)('%s only links, loads and feeds its own terminals', (type) => {
+    const def = deviceDef(type);
+    const own = new Set(def.terminals.map((terminal) => terminal.id));
+    const everyState = [
+      { actuated: [], tripped: false, burnt: [] },
+      { actuated: (def.actuators ?? []).map((actuator) => actuator.id), tripped: false, burnt: [] },
+    ];
+    const linked = everyState.flatMap((state) => def.links?.(state) ?? []).flat();
+    const loaded = (def.loads ?? []).flatMap((load) => [load.a, load.b]);
+    const source = def.source;
+    const fed = source === undefined ? [] : source.outputs.map((output) => output.terminal);
+    const inputs = source?.kind === 'converter' ? source.inputs : [];
+    for (const terminal of [...linked, ...loaded, ...fed, ...inputs]) {
+      expect(own).toContain(terminal);
+    }
+  });
+
+  it.each(ALL_TYPES)('%s has unique actuators, and a breaker lever among them', (type) => {
+    const def = deviceDef(type);
+    const ids = (def.actuators ?? []).map((actuator) => actuator.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    if (def.breaker !== undefined) {
+      expect(ids).toContain(def.breaker.lever);
+    }
   });
 
   it.each(ALL_TYPES)('%s has unique terminal ids inside its body', (type) => {
@@ -52,9 +80,9 @@ describe('catalog', () => {
     expect(ids('np9-red')).toEqual(expect.arrayContaining(['11', '12', 'X1', 'X2']));
   });
 
-  it('mounts the push-button station on the plate and everything else on a rail', () => {
+  it('mounts the station and the mains feed on the plate and everything else on a rail', () => {
     for (const type of ALL_TYPES) {
-      const expected = type === 'push-button-station' ? 'plate' : 'rail';
+      const expected = ['push-button-station', 'mains-feed'].includes(type) ? 'plate' : 'rail';
       expect(deviceDef(type).mounting.kind).toBe(expected);
     }
   });

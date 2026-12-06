@@ -1,6 +1,7 @@
 import type { DeviceType } from '../types';
 import { CIRCUIT_BREAKER_2P } from './circuit-breaker';
 import type { DeviceDef } from './device-def';
+import { MAINS_FEED } from './mains-feed';
 import { PILOT_LIGHT_230V, PILOT_LIGHT_24V } from './pilot-light';
 import { POWER_SUPPLY_24V } from './power-supply';
 import { PUSH_BUTTON_GREEN, PUSH_BUTTON_RED } from './push-button';
@@ -29,9 +30,10 @@ export const CATALOG: Readonly<Record<DeviceType, DeviceDef>> = {
   'nd9-24v': PILOT_LIGHT_24V,
   'nd9-230v': PILOT_LIGHT_230V,
   'push-button-station': PUSH_BUTTON_STATION,
+  'mains-feed': MAINS_FEED,
 };
 
-/** The order in which the parts bin lists the devices. */
+/** The order in which the parts bin lists the devices. Fixed devices, like the mains feed, are not in it. */
 export const PARTS_BIN: readonly DeviceType[] = [
   'mcb-2p',
   'psu-24v',

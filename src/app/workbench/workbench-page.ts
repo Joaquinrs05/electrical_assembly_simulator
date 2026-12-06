@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { MAX_WIRES_PER_TERMINAL } from '../../core';
 import { AssemblyStore } from './assembly-store';
+import { SimulationStore } from './simulation-store';
 import { PanelComponent } from './panel/panel';
 import { PartsBinComponent } from './parts-bin/parts-bin';
 import { ToolbarComponent } from './toolbar/toolbar';
@@ -15,11 +16,22 @@ import { ToolbarComponent } from './toolbar/toolbar';
 })
 export class WorkbenchPage {
   protected readonly store = inject(AssemblyStore);
+  protected readonly simulation = inject(SimulationStore);
 
-  protected readonly empty = computed(() => this.store.assembly().devices.length === 0);
   protected readonly busy = computed(
     () => this.store.placing() !== null || this.store.pending() !== null,
   );
+  /** What is wrong with the power right now, for as long as it lasts. */
+  protected readonly powerProblems = computed(() => {
+    const simulation = this.simulation.simulation();
+    const problems = simulation.protecting.map(
+      (id) =>
+        `La fuente ${this.store.labelOf(id)} se ha protegido: +V y −V están unidos. Quita la tensión y busca el cortocircuito.`,
+    );
+    return simulation.supplyCut
+      ? ['No llega tensión: hay un cortocircuito antes del magnetotérmico.', ...problems]
+      : problems;
+  });
   protected readonly warnings = computed(() =>
     this.store
       .overloaded()

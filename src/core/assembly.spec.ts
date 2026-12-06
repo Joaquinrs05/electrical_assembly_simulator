@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EMPTY_ASSEMBLY,
+  MAINS_FEED_DEVICE,
   MAX_WIRES_PER_TERMINAL,
   addDevice,
   addJumper,
@@ -10,6 +11,7 @@ import {
   removeDevice,
   removeJumper,
   removeWire,
+  withFeed,
 } from './assembly';
 import type { PanelDef } from './geometry';
 import type { Assembly, DeviceType, Mount, Result, TerminalRef } from './types';
@@ -275,5 +277,32 @@ describe('jumpers', () => {
     const jumped = unwrap(addJumper(blocks, 'd1', 'd2')).assembly;
     expect(unwrap(removeJumper(jumped, 'j1')).jumpers).toEqual([]);
     expect(removeJumper(jumped, 'j3')).toEqual({ ok: false, error: 'unknown-jumper' });
+  });
+});
+
+describe('the mains feed', () => {
+  it('is added once to an assembly that does not have it', () => {
+    const fed = withFeed(EMPTY_ASSEMBLY);
+    expect(fed.devices).toEqual([MAINS_FEED_DEVICE]);
+    expect(withFeed(fed)).toBe(fed);
+  });
+
+  it('cannot be added, moved or removed', () => {
+    const fed = withFeed(EMPTY_ASSEMBLY);
+    expect(addDevice(fed, { type: 'mains-feed', at: onPlate(200, 200) }, PANEL)).toEqual({
+      ok: false,
+      error: 'fixed-device',
+    });
+    expect(moveDevice(fed, MAINS_FEED_DEVICE.id, onPlate(200, 200), PANEL)).toEqual({
+      ok: false,
+      error: 'fixed-device',
+    });
+    expect(removeDevice(fed, MAINS_FEED_DEVICE.id)).toEqual({ ok: false, error: 'fixed-device' });
+  });
+
+  it('can be wired like any other device', () => {
+    const fed = withFeed(build(['mcb-2p', onRail(0, 0)]));
+    const wired = addWire(fed, ref(MAINS_FEED_DEVICE.id, 'L'), ref('d1', '1'), 'brown');
+    expect(wired.ok).toBe(true);
   });
 });

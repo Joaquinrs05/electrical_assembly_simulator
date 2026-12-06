@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_ASSEMBLY, addDevice, addJumper, addWire } from './assembly';
+import { EMPTY_ASSEMBLY, addDevice, addJumper, addWire, withFeed } from './assembly';
 import { PARTS_BIN, deviceDef } from './catalog';
 import { CLASS_PANEL } from './geometry';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
@@ -53,12 +53,32 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(root['version']).toBe(ASSEMBLY_FORMAT_VERSION);
   });
 
+  it('reads assemblies saved before the mains feed existed (version 1)', () => {
+    const text = withRoot((root) => (root['version'] = 1));
+    expect(parseAssembly(text)).toEqual({ ok: true, value: sample() });
+  });
+
+  it('round-trips the mains feed and the wires to it', () => {
+    const fed = withFeed(sample());
+    const wired = addWire(
+      fed,
+      { device: 'feed', terminal: 'L' },
+      { device: 'd1', terminal: '1' },
+      'brown',
+    );
+    if (!wired.ok) {
+      throw new Error(wired.error);
+    }
+    const assembly = wired.value.assembly;
+    expect(parseAssembly(serializeAssembly(assembly))).toEqual({ ok: true, value: assembly });
+  });
+
   it('refuses text that is not JSON', () => {
     expect(parseAssembly('{ not json')).toEqual({ ok: false, error: 'invalid-json' });
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 2)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 3)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });

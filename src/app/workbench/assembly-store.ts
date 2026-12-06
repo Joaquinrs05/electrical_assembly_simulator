@@ -13,6 +13,7 @@ import {
   removeJumper,
   removeWire,
   serializeAssembly,
+  withFeed,
   type Assembly,
   type AssemblyError,
   type Device,
@@ -22,6 +23,7 @@ import {
   type TerminalRef,
   type WireColor,
 } from '../../core';
+import { NoticeBoard } from './notice-board';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
 
 /** Where the assembly is kept between visits: `localStorage` in the browser, a fake in tests. */
@@ -34,6 +36,9 @@ export const ASSEMBLY_STORAGE = new InjectionToken<AssemblyStorage | null>('ASSE
 
 export const STORAGE_KEY = 'simulador-montaje/assembly';
 
+/** A new panel: nothing on it but the mains feed. */
+const NEW_PANEL = withFeed(EMPTY_ASSEMBLY);
+
 /** What is selected on the panel. */
 export interface Selection {
   readonly kind: 'device' | 'wire' | 'jumper';
@@ -45,22 +50,20 @@ export type Pending =
   | { readonly kind: 'terminal'; readonly ref: TerminalRef }
   | { readonly kind: 'slot'; readonly device: string };
 
-/** A message for the status line. */
-export interface Notice {
-  readonly text: string;
-  readonly tone: 'info' | 'error';
-}
-
-/** The assembly being built, and everything the user is doing with it. Saved on every change. */
+/**
+ * The assembly being built, and everything the user is doing to build it. Saved on every change.
+ * While the panel is powered, it is locked: nothing can be placed, moved, wired or removed.
+ */
 @Injectable({ providedIn: 'root' })
 export class AssemblyStore {
   private readonly storage = inject(ASSEMBLY_STORAGE);
-  private readonly state = signal<Assembly>(EMPTY_ASSEMBLY);
+  private readonly board = inject(NoticeBoard);
+  private readonly state = signal<Assembly>(NEW_PANEL);
   private readonly selected = signal<Selection | null>(null);
   private readonly pendingPick = signal<Pending | null>(null);
   private readonly placingType = signal<DeviceType | null>(null);
   private readonly placingDragFrom = signal<Point | null>(null);
-  private readonly lastNotice = signal<Notice | null>(null);
+  private readonly lockReason = signal<string | null>(null);
 
   readonly assembly = this.state.asReadonly();
   readonly selection = this.selected.asReadonly();
@@ -68,12 +71,34 @@ export class AssemblyStore {
   readonly placing = this.placingType.asReadonly();
   /** Screen point where a drag from the parts bin started, or `null` when the device was tapped. */
   readonly placingFrom = this.placingDragFrom.asReadonly();
-  readonly notice = this.lastNotice.asReadonly();
+  readonly notice = this.board.notice;
+  readonly locked = computed(() => this.lockReason() !== null);
   readonly wireColor = signal<WireColor>('black');
   readonly overloaded = computed(() => overloadedTerminals(this.state()));
+  /** Whether the user has placed anything yet (the mains feed is always there). */
+  readonly empty = computed(() =>
+    this.state().devices.every((device) => deviceDef(device.type).fixed === true),
+  );
 
   constructor() {
     this.restore();
+  }
+
+  /** Stops every change to the assembly, explaining why when the user tries one. */
+  lock(reason: string): void {
+    this.lockReason.set(reason);
+    this.placingType.set(null);
+    this.placingDragFrom.set(null);
+    this.pendingPick.set(null);
+  }
+
+  unlock(): void {
+    this.lockReason.set(null);
+  }
+
+  /** Tells the user why the assembly cannot be changed now, if it cannot. */
+  explainLock(): void {
+    this.editable();
   }
 
   /**
@@ -81,10 +106,13 @@ export class AssemblyStore {
    * screen point where a drag started, so that a short tap can be told apart from a drag.
    */
   startPlacing(type: DeviceType, dragFrom: Point | null = null): void {
+    if (!this.editable()) {
+      return;
+    }
     this.pendingPick.set(null);
     this.placingType.set(type);
     this.placingDragFrom.set(dragFrom);
-    this.info(`Suelta «${deviceDef(type).name}» en un carril, o toca el panel donde va.`);
+    this.board.info(`Suelta «${deviceDef(type).name}» en un carril, o toca el panel donde va.`);
   }
 
   /** Turns a drag from the parts bin that ended outside the panel into a tap: the device stays in hand. */
@@ -97,7 +125,7 @@ export class AssemblyStore {
     this.placingType.set(null);
     this.placingDragFrom.set(null);
     this.pendingPick.set(null);
-    this.lastNotice.set(null);
+    this.board.clear();
   }
 
   /** Where the device in hand would go if dropped with its centre at `centre`. */
@@ -114,19 +142,19 @@ export class AssemblyStore {
   /** Drops the device in hand with its centre at `centre`. */
   placeAt(centre: Point): void {
     const type = this.placingType();
-    if (type === null) {
+    if (type === null || !this.editable()) {
       return;
     }
     const at = mountForDrop(type, centre);
     if (at === null) {
-      this.error('Suelta la pieza sobre un carril DIN.');
+      this.board.error('Suelta la pieza sobre un carril DIN.');
       return;
     }
     const result = addDevice(this.state(), { type, at });
     if (this.apply(result)) {
       this.placingType.set(null);
       this.placingDragFrom.set(null);
-      this.lastNotice.set(null);
+      this.board.clear();
       this.selected.set({ kind: 'device', id: result.value.added.id });
     }
   }
@@ -135,7 +163,7 @@ export class AssemblyStore {
   previewMove(id: string, centre: Point): Device | null {
     const device = this.device(id);
     const at = device === undefined ? null : mountForDrop(device.type, centre);
-    if (at === null) {
+    if (at === null || this.locked()) {
       return null;
     }
     const result = moveDevice(this.state(), id, at);
@@ -144,10 +172,13 @@ export class AssemblyStore {
 
   /** Moves a device so that its centre is at `centre`. */
   moveTo(id: string, centre: Point): void {
+    if (!this.editable()) {
+      return;
+    }
     const device = this.device(id);
     const at = device === undefined ? null : mountForDrop(device.type, centre);
     if (at === null) {
-      this.error('Suelta la pieza sobre un carril DIN.');
+      this.board.error('Suelta la pieza sobre un carril DIN.');
       return;
     }
     this.apply(moveDevice(this.state(), id, at));
@@ -155,37 +186,43 @@ export class AssemblyStore {
 
   /** First click starts a wire at a terminal; the second click on another terminal runs it. */
   pickTerminal(ref: TerminalRef): void {
+    if (!this.editable()) {
+      return;
+    }
     const pending = this.pendingPick();
     if (pending?.kind !== 'terminal') {
       this.placingType.set(null);
       this.placingDragFrom.set(null);
       this.pendingPick.set({ kind: 'terminal', ref });
-      this.info(`Cable desde ${this.describe(ref)}: pincha el otro borne.`);
+      this.board.info(`Cable desde ${this.describe(ref)}: pincha el otro borne.`);
       return;
     }
     this.pendingPick.set(null);
     if (pending.ref.device === ref.device && pending.ref.terminal === ref.terminal) {
-      this.lastNotice.set(null);
+      this.board.clear();
       return;
     }
     if (this.apply(addWire(this.state(), pending.ref, ref, this.wireColor()))) {
-      this.lastNotice.set(null);
+      this.board.clear();
     }
   }
 
   /** First click on a terminal block's slot starts a jumper; the second, on its neighbour, plugs it in. */
   pickSlot(device: string): void {
+    if (!this.editable()) {
+      return;
+    }
     const pending = this.pendingPick();
     if (pending?.kind !== 'slot') {
       this.placingType.set(null);
       this.placingDragFrom.set(null);
       this.pendingPick.set({ kind: 'slot', device });
-      this.info('Puente: pincha la ranura de la borna de al lado.');
+      this.board.info('Puente: pincha la ranura de la borna de al lado.');
       return;
     }
     this.pendingPick.set(null);
     if (this.apply(addJumper(this.state(), pending.device, device))) {
-      this.lastNotice.set(null);
+      this.board.clear();
     }
   }
 
@@ -196,19 +233,21 @@ export class AssemblyStore {
   /** Removes the selected device (with its wires), wire or jumper. */
   deleteSelected(): void {
     const selection = this.selected();
-    if (selection === null) {
+    if (selection === null || !this.editable()) {
       return;
     }
-    const assembly = this.state();
     const removers = { device: removeDevice, wire: removeWire, jumper: removeJumper };
-    if (this.apply(removers[selection.kind](assembly, selection.id))) {
+    if (this.apply(removers[selection.kind](this.state(), selection.id))) {
       this.selected.set(null);
     }
   }
 
-  /** Empties the panel. */
+  /** Empties the panel, all but the mains feed. */
   clearAll(): void {
-    this.commit(EMPTY_ASSEMBLY);
+    if (!this.editable()) {
+      return;
+    }
+    this.commit(NEW_PANEL);
     this.selected.set(null);
     this.cancel();
   }
@@ -220,14 +259,17 @@ export class AssemblyStore {
 
   /** Replaces the assembly with one read from a file, if the file is valid. */
   importJson(text: string): void {
-    const result = parseAssembly(text);
-    if (!result.ok) {
-      this.error(PARSE_ERROR_TEXT[result.error]);
+    if (!this.editable()) {
       return;
     }
-    this.commit(result.value);
+    const result = parseAssembly(text);
+    if (!result.ok) {
+      this.board.error(PARSE_ERROR_TEXT[result.error]);
+      return;
+    }
+    this.commit(withFeed(result.value));
     this.selected.set(null);
-    this.info('Montaje importado.');
+    this.board.info('Montaje importado.');
   }
 
   /** How a terminal is called on screen: its device label and its number, such as Q1:2. */
@@ -235,8 +277,21 @@ export class AssemblyStore {
     return `${this.device(ref.device)?.label ?? '?'}:${ref.terminal}`;
   }
 
+  /** A device's label, or its id if it is not on the panel. */
+  labelOf(id: string): string {
+    return this.device(id)?.label ?? id;
+  }
+
   private device(id: string): Device | undefined {
     return this.state().devices.find((device) => device.id === id);
+  }
+
+  private editable(): boolean {
+    const reason = this.lockReason();
+    if (reason !== null) {
+      this.board.error(reason);
+    }
+    return reason === null;
   }
 
   /** Applies a successful operation, or shows why it failed. */
@@ -244,7 +299,7 @@ export class AssemblyStore {
     result: Result<T, AssemblyError>,
   ): result is { readonly ok: true; readonly value: T } {
     if (!result.ok) {
-      this.error(ASSEMBLY_ERROR_TEXT[result.error]);
+      this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
       return false;
     }
     this.commit('assembly' in result.value ? result.value.assembly : result.value);
@@ -263,17 +318,11 @@ export class AssemblyStore {
     }
     const result = parseAssembly(saved);
     if (result.ok) {
-      this.state.set(result.value);
+      this.state.set(withFeed(result.value));
     } else {
-      this.error(`No se pudo recuperar el montaje guardado. ${PARSE_ERROR_TEXT[result.error]}`);
+      this.board.error(
+        `No se pudo recuperar el montaje guardado. ${PARSE_ERROR_TEXT[result.error]}`,
+      );
     }
-  }
-
-  private info(text: string): void {
-    this.lastNotice.set({ text, tone: 'info' });
-  }
-
-  private error(text: string): void {
-    this.lastNotice.set({ text, tone: 'error' });
   }
 }

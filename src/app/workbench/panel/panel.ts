@@ -9,6 +9,8 @@ import {
   type Point,
 } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
+import { SimulationStore } from '../simulation-store';
+import { LIVE_STYLE } from '../texts';
 import { DeviceComponent } from '../device/device';
 import { WireComponent } from '../wire/wire';
 import { deviceViews, jumperViews, wireEnd, wireViews } from './scene';
@@ -61,7 +63,9 @@ interface Pinch {
 })
 export class PanelComponent {
   protected readonly store = inject(AssemblyStore);
+  protected readonly simulation = inject(SimulationStore);
   protected readonly panel = CLASS_PANEL;
+  protected readonly legend = Object.values(LIVE_STYLE);
   protected readonly railHalf = RAIL_WIDTH / 2;
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly view = signal<Box>(FULL_VIEW);
@@ -101,12 +105,19 @@ export class PanelComponent {
       selection: this.store.selection(),
       pending: this.store.pending(),
       overloaded: this.store.overloaded(),
+      simulation: this.simulation.simulation(),
+      stateOf: (device) => this.simulation.stateOf(device),
     }),
   );
 
-  protected readonly wires = computed(() =>
-    wireViews(this.shown(), this.store.selection(), (ref) => this.store.describe(ref)),
-  );
+  protected readonly wires = computed(() => {
+    const showVoltage = this.simulation.showVoltage();
+    return wireViews(this.shown(), {
+      selection: this.store.selection(),
+      describe: (ref) => this.store.describe(ref),
+      liveAt: (ref) => (showVoltage ? this.simulation.potentialAt(ref) : null),
+    });
+  });
 
   protected readonly jumpers = computed(() => jumperViews(this.shown(), this.store.selection()));
 
@@ -153,6 +164,10 @@ export class PanelComponent {
 
   protected onDeviceGrab(id: string, box: Box, event: PointerEvent): void {
     const point = this.toPanel(clientOf(event));
+    if (this.store.locked()) {
+      this.store.explainLock();
+      return;
+    }
     if (point === null || this.store.placing() !== null) {
       return;
     }

@@ -8,6 +8,13 @@
   (wheel)="onWheel($event)"
 >
   <defs>
+    <filter id="glow" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="2.4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
     <pattern id="perforation" width="10" height="8.66" patternUnits="userSpaceOnUse">
       <circle cx="2.5" cy="2.17" r="2.1" />
       <circle cx="7.5" cy="6.5" r="2.1" />
@@ -85,6 +92,7 @@
   @for (item of devices(); track item.device.id) {
     <g
       app-device
+      layer="body"
       [def]="item.def"
       [box]="item.box"
       [label]="item.device.label"
@@ -92,6 +100,11 @@
       [pendingTerminal]="item.pendingTerminal"
       [pendingSlot]="item.pendingSlot"
       [overloaded]="item.overloaded"
+      [state]="item.state"
+      [lit]="item.lit"
+      [active]="item.active"
+      [protecting]="item.protecting"
+      (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
       (bodyGrab)="onDeviceGrab(item.device.id, item.box, $event)"
       (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
       (slotPick)="store.pickSlot(item.device.id)"
@@ -122,7 +135,21 @@
       [color]="item.wire.color"
       [selected]="item.selected"
       [name]="item.name"
+      [live]="item.live"
       (pick)="store.select({ kind: 'wire', id: item.wire.id })"
+    />
+  }
+
+  @for (item of devices(); track item.device.id) {
+    <g
+      app-device
+      layer="terminals"
+      [def]="item.def"
+      [box]="item.box"
+      [label]="item.device.label"
+      [pendingTerminal]="item.pendingTerminal"
+      [overloaded]="item.overloaded"
+      (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
     />
   }
 
@@ -146,3 +173,11 @@
   <button type="button" aria-label="Alejar" (click)="zoomOut()">−</button>
   <button type="button" (click)="showAll()">Ver todo</button>
 </div>
+
+@if (simulation.showVoltage()) {
+  <ul class="legend" aria-label="Colores de la vista de tensión">
+    @for (entry of legend; track entry.name) {
+      <li><span class="chip" [style.background]="entry.stroke"></span>{{ entry.name }}</li>
+    }
+  </ul>
+}

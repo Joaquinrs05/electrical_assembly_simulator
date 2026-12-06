@@ -1,3 +1,22 @@
+<div class="power">
+  <button
+    type="button"
+    class="power-switch"
+    [class.live]="simulation.powered()"
+    [attr.aria-pressed]="simulation.powered()"
+    (click)="simulation.togglePower()"
+  >
+    {{ simulation.powered() ? 'Quitar tensión' : 'Dar tensión' }}
+  </button>
+  <button
+    type="button"
+    [attr.aria-pressed]="simulation.showVoltage()"
+    (click)="simulation.showVoltage.set(!simulation.showVoltage())"
+  >
+    Ver tensión
+  </button>
+</div>
+
 <div class="colors" role="group" aria-label="Color del cable">
   <span class="caption" aria-hidden="true">Cable</span>
   @for (item of colors; track item.color) {
@@ -38,13 +57,17 @@
 </div>
 
 <div class="actions">
-  <button type="button" [disabled]="store.selection() === null" (click)="store.deleteSelected()">
+  <button
+    type="button"
+    [disabled]="store.selection() === null || store.locked()"
+    (click)="store.deleteSelected()"
+  >
     Borrar<span class="long"> selección</span>
   </button>
   <button type="button" (click)="exportFile()">Exportar</button>
-  <button type="button" (click)="chooseFile()">Importar</button>
+  <button type="button" [disabled]="store.locked()" (click)="chooseFile()">Importar</button>
   <input #file type="file" accept=".json,application/json" hidden (change)="importFile()" />
-  <button type="button" class="danger" (click)="clear()">
+  <button type="button" class="danger" [disabled]="store.locked()" (click)="clear()">
     Vaciar<span class="long"> panel</span>
   </button>
 </div>

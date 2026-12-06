@@ -45,7 +45,7 @@ describe('WorkbenchPage', () => {
     store.pickTerminal({ device: 'd2', terminal: '13' });
     await refresh();
     const panel = element.querySelector('app-panel svg.panel');
-    expect(panel?.querySelectorAll('g[app-device]')).toHaveLength(2);
+    expect(panel?.querySelectorAll('g[app-device][layer="body"]')).toHaveLength(3);
     expect(panel?.querySelectorAll('g[app-wire]')).toHaveLength(1);
     expect(panel?.querySelector('g[app-wire] [aria-label]')?.getAttribute('aria-label')).toBe(
       'Cable negro de Q1:2 a S1:13',

@@ -20,9 +20,26 @@ export const MAX_WIRES_PER_TERMINAL = 2;
 /** An empty panel. */
 export const EMPTY_ASSEMBLY: Assembly = { devices: [], wires: [], jumpers: [] };
 
+/** The supply cable of the class panel, on the plate to the left of the upper rail. */
+export const MAINS_FEED_DEVICE: Device = {
+  id: 'feed',
+  type: 'mains-feed',
+  label: 'Red',
+  mount: { kind: 'plate', x: 4, y: 72 },
+};
+
+/** The assembly with the mains feed, adding it if it is not there yet. */
+export function withFeed(assembly: Assembly): Assembly {
+  if (assembly.devices.some((device) => device.type === 'mains-feed')) {
+    return assembly;
+  }
+  return { ...assembly, devices: [MAINS_FEED_DEVICE, ...assembly.devices] };
+}
+
 /** Why an operation on the assembly was refused. */
 export type AssemblyError =
   | MountError
+  | 'fixed-device'
   | 'unknown-device'
   | 'unknown-terminal'
   | 'same-terminal'
@@ -53,6 +70,9 @@ export function addDevice(
   request: PlaceRequest,
   panel: PanelDef = CLASS_PANEL,
 ): Result<Added<Device>, AssemblyError> {
+  if (deviceDef(request.type).fixed === true) {
+    return fail('fixed-device');
+  }
   const mount = resolveMount(assembly, request, { panel });
   if (!mount.ok) {
     return mount;
@@ -81,6 +101,9 @@ export function moveDevice(
   if (device === undefined) {
     return fail('unknown-device');
   }
+  if (deviceDef(device.type).fixed === true) {
+    return fail('fixed-device');
+  }
   const mount = resolveMount(assembly, { type: device.type, at }, { panel, ignore: id });
   if (!mount.ok) {
     return mount;
@@ -94,8 +117,12 @@ export function moveDevice(
 
 /** Takes a device off the panel, together with its wires and jumpers. */
 export function removeDevice(assembly: Assembly, id: string): Result<Assembly, AssemblyError> {
-  if (!assembly.devices.some((device) => device.id === id)) {
+  const device = assembly.devices.find((candidate) => candidate.id === id);
+  if (device === undefined) {
     return fail('unknown-device');
+  }
+  if (deviceDef(device.type).fixed === true) {
+    return fail('fixed-device');
   }
   return ok({
     devices: assembly.devices.filter((device) => device.id !== id),
