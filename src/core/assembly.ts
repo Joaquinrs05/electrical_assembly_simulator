@@ -1,4 +1,5 @@
 import { deviceDef } from './catalog';
+import type { TimerMode } from './electrical';
 import { CLASS_PANEL, type PanelDef } from './geometry';
 import { isValidLabel, labelNames } from './labels';
 import { resolveMount, type MountError, type PlaceRequest } from './mounting';
@@ -7,6 +8,7 @@ import {
   ok,
   type Assembly,
   type Device,
+  type DeviceSettings,
   type Jumper,
   type Mount,
   type Result,
@@ -214,6 +216,27 @@ export function setDelay(
   id: string,
   delayS: number,
 ): Result<Assembly, AssemblyError> {
+  const rounded = Math.round(delayS * 10) / 10;
+  if (!(rounded >= MIN_DELAY_S && rounded <= MAX_DELAY_S)) {
+    return fail('delay-out-of-range');
+  }
+  return changeTimer(assembly, id, { delayS: rounded });
+}
+
+/** Turns the function dial of a timer relay: on-delay or off-delay. */
+export function setTimerMode(
+  assembly: Assembly,
+  id: string,
+  mode: TimerMode,
+): Result<Assembly, AssemblyError> {
+  return changeTimer(assembly, id, { mode });
+}
+
+function changeTimer(
+  assembly: Assembly,
+  id: string,
+  change: DeviceSettings,
+): Result<Assembly, AssemblyError> {
   const device = assembly.devices.find((candidate) => candidate.id === id);
   if (device === undefined) {
     return fail('unknown-device');
@@ -221,12 +244,8 @@ export function setDelay(
   if (deviceDef(device.type).timer === undefined) {
     return fail('not-a-timer');
   }
-  const rounded = Math.round(delayS * 10) / 10;
-  if (!(rounded >= MIN_DELAY_S && rounded <= MAX_DELAY_S)) {
-    return fail('delay-out-of-range');
-  }
   const devices = assembly.devices.map((other) =>
-    other.id === id ? { ...other, settings: { ...other.settings, delayS: rounded } } : other,
+    other.id === id ? { ...other, settings: { ...other.settings, ...change } } : other,
   );
   return ok({ ...assembly, devices });
 }

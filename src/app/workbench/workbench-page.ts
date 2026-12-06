@@ -7,6 +7,7 @@ import {
   delayOf,
   deviceDef,
   labelNames,
+  modeOf,
 } from '../../core';
 import { AssemblyStore } from './assembly-store';
 import { SimulationStore } from './simulation-store';
@@ -70,7 +71,12 @@ export class WorkbenchPage {
     if (device === null || timer === undefined) {
       return null;
     }
-    return { id: device.id, label: device.label, delayS: delayOf(timer, device.settings) };
+    return {
+      id: device.id,
+      label: device.label,
+      delayS: delayOf(timer, device.settings),
+      mode: modeOf(timer, device.settings),
+    };
   });
 
   protected readonly busy = computed(
@@ -100,6 +106,13 @@ export class WorkbenchPage {
       return;
     }
     input.value = this.selectedDevice()?.label ?? input.value;
+  }
+
+  protected setMode(id: string, event: Event): void {
+    const value = event.target instanceof HTMLSelectElement ? event.target.value : '';
+    if (value === 'on-delay' || value === 'off-delay') {
+      this.simulation.adjustMode(id, value);
+    }
   }
 
   protected setDelay(id: string, event: Event): void {

@@ -76,7 +76,7 @@ describe('WorkbenchPage', () => {
   it('offers the delay of the selected timer relay', async () => {
     const { element, store, refresh } = await render();
     const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
-    store.startPlacing('timer-off');
+    store.startPlacing('timer');
     store.placeAt({ x: 200, y: railY });
     await refresh();
     const input = element.querySelector<HTMLInputElement>('.status .delay-setting input');
@@ -136,5 +136,23 @@ describe('WorkbenchPage', () => {
     expect(states).toContainEqual(['-K1', 'en el panel: K1']);
     expect(states).toContainEqual(['-H1', 'falta']);
     expect(states).toContainEqual(['·', 'falta']);
+  });
+
+  it('turns the function dial of the selected timer between on-delay and off-delay', async () => {
+    const { element, store, refresh } = await render();
+    store.startPlacing('timer');
+    store.placeAt({ x: 200, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
+    await refresh();
+    const dial = element.querySelector<HTMLSelectElement>('.status .mode-setting select');
+    expect(dial?.value).toBe('on-delay');
+    if (dial === null) {
+      return;
+    }
+    dial.value = 'off-delay';
+    dial.dispatchEvent(new Event('change'));
+    await refresh();
+    expect(store.assembly().devices.find((device) => device.type === 'timer')?.settings).toEqual({
+      mode: 'off-delay',
+    });
   });
 });

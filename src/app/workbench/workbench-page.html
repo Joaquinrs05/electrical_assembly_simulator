@@ -36,6 +36,13 @@
     </label>
   }
   @if (selectedTimer(); as timer) {
+    <label class="setting mode-setting">
+      Función
+      <select [value]="timer.mode" (change)="setMode(timer.id, $event)">
+        <option value="on-delay">A la conexión (señal en A1)</option>
+        <option value="off-delay">A la desconexión (señal en S)</option>
+      </select>
+    </label>
     <label class="setting delay-setting">
       Tiempo de {{ timer.label }}
       <input

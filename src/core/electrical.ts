@@ -35,13 +35,19 @@ export interface LoadDef {
   readonly minV?: number;
 }
 
-/** On-delay: the contacts switch T s after the coil is energized. Off-delay: they switch at once and come back T s after it is released. */
+/**
+ * On-delay: the contacts switch T s after the timer is powered. Off-delay: with the timer powered,
+ * they switch at once when its control input gets a signal and come back T s after it goes.
+ */
 export type TimerMode = 'on-delay' | 'off-delay';
 
-/** The timing of a timer relay: which coil starts it and its default delay. */
+/** The timing of a multifunction timer relay: its supply, its control input and its defaults. */
 export interface TimerDef {
-  readonly mode: TimerMode;
-  readonly coil: string;
+  /** The load that powers it, between A1 and A2. */
+  readonly supply: string;
+  /** The load of its control input, between S and A2, which starts the off-delay. */
+  readonly trigger: string;
+  readonly defaultMode: TimerMode;
   readonly defaultDelayS: number;
 }
 
@@ -77,6 +83,8 @@ export interface DeviceState {
   readonly energized: readonly string[];
   /** Seconds since the coils last changed, which is what a timer counts. */
   readonly sinceS: number;
+  /** The coils that were energized before they last changed. */
+  readonly previous: readonly string[];
 }
 
 /** A device nobody has touched yet, whose coils have been off for ever. */
@@ -86,6 +94,7 @@ export const DEFAULT_DEVICE_STATE: DeviceState = {
   burnt: [],
   energized: [],
   sinceS: Number.POSITIVE_INFINITY,
+  previous: [],
 };
 
 /** A pair of terminals joined inside a device right now. */

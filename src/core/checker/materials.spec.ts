@@ -1,20 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { THREE_CONTACTS, START_STOP, TIMED_SENSOR, cad, symbol } from '../cade-simu/test-cad';
 import { circuit, device } from '../test-circuits';
-import type { Device } from '../types';
+import type { Device, DeviceSettings } from '../types';
 import { START_STOP_DEVICES, check, circuitOf, startStopPanel } from './test-check';
 
 function replacing(label: string, replacement: Device): Device[] {
   return START_STOP_DEVICES.map((placed) => (placed.id === label ? replacement : placed));
 }
 
-/** B1 starts the off-delay timer KT1, whose NC contact lights H1 at 24 V. */
-function timedSensorPanel(delayS: number) {
+/**
+ * B1 gives the signal to the off-delay timer KT1, powered for good on A1-A2, whose NC contact
+ * lights H1 at 24 V.
+ */
+function timedSensorPanel(
+  settings: DeviceSettings,
+  signal: readonly [string, string] = ['B1:BK', 'KT1:S'],
+) {
   return circuit(
-    [device('B1', 'sensor-3w'), device('KT1', 'timer-off', { delayS }), device('H1', 'nd9-24v')],
+    [device('B1', 'sensor-3w'), device('KT1', 'timer', settings), device('H1', 'nd9-24v')],
     ['V1:+V1', 'B1:BN'],
     ['B1:BU', 'V1:-V1'],
-    ['B1:BK', 'KT1:A1'],
+    signal,
+    ['V1:+V1', 'KT1:A1'],
     ['KT1:A2', 'V1:-V1'],
     ['V1:+V2', 'KT1:15'],
     ['KT1:16', 'H1:X1'],
@@ -110,8 +117,10 @@ describe('checkAssembly: materials', () => {
   });
 
   it('checks the delay of a timer relay, which changes how the circuit behaves', () => {
-    expect(check(TIMED_SENSOR, timedSensorPanel(5)).verdict).toBe('correct');
-    const result = check(TIMED_SENSOR, timedSensorPanel(3));
+    expect(check(TIMED_SENSOR, timedSensorPanel({ delayS: 5, mode: 'off-delay' })).verdict).toBe(
+      'correct',
+    );
+    const result = check(TIMED_SENSOR, timedSensorPanel({ delayS: 3, mode: 'off-delay' }));
     expect(result.issues).toContainEqual({
       kind: 'wrong-delay',
       device: expect.any(Number) as number,
@@ -127,5 +136,25 @@ describe('checkAssembly: materials', () => {
     const result = check(START_STOP, startStopPanel({ devices }));
     expect(result.verdict).toBe('incomplete');
     expect(result.issues.map((issue) => issue.kind)).toContain('missing-device');
+  });
+
+  it('checks the function of a timer relay', () => {
+    const result = check(TIMED_SENSOR, timedSensorPanel({ delayS: 5, mode: 'on-delay' }));
+    expect(result.issues).toContainEqual({
+      kind: 'wrong-mode',
+      device: expect.any(Number) as number,
+      panel: 'KT1',
+      expected: 'off-delay',
+      actual: 'on-delay',
+    });
+    expect(result.verdict).toBe('does-not-work');
+  });
+
+  it('wants the signal of an off-delay timer on S, not on A1', () => {
+    const result = check(
+      TIMED_SENSOR,
+      timedSensorPanel({ delayS: 5, mode: 'off-delay' }, ['B1:BK', 'KT1:A1']),
+    );
+    expect(result.verdict).toBe('does-not-work');
   });
 });

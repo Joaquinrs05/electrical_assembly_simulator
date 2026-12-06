@@ -1,7 +1,8 @@
 import type { Circuit } from '../cade-simu/circuit';
 import { deviceDef } from '../catalog';
 import { INITIAL_SIM, actuate, advance, plugIn, simulate, type Simulation } from '../simulator';
-import type { Assembly, DeviceType, Wire } from '../types';
+import type { Assembly, DeviceSettings, DeviceType, Wire } from '../types';
+import { modeWanted } from './modes';
 import { terminalsByNet } from './connections';
 import type { Placement } from './placements';
 import { slotsOf } from './slots';
@@ -163,23 +164,27 @@ function breakerLevers(
   });
 }
 
-/** The same devices wired as the schematic says, with the schematic's timer delays. */
+/** The same devices wired as the schematic says, with the schematic's timer functions and delays. */
 function ideal(
   circuit: Circuit,
   placements: readonly (Placement | null)[],
   assembly: Assembly,
 ): Assembly {
-  const delays = new Map<string, number>();
+  const settings = new Map<string, DeviceSettings>();
   placements.forEach((placement, element) => {
     const part = circuit.elements[element];
-    const delayS = circuit.devices[part?.device ?? -1]?.delayS ?? null;
-    if (placement !== null && part?.kind === 'coil' && delayS !== null) {
-      delays.set(placement.device, delayS);
+    const wanted = circuit.devices[part?.device ?? -1];
+    const mode = wanted === undefined ? null : modeWanted(wanted);
+    if (placement !== null && wanted !== undefined && mode !== null) {
+      settings.set(placement.device, {
+        mode,
+        ...(wanted.delayS === null ? {} : { delayS: wanted.delayS }),
+      });
     }
   });
   const devices = assembly.devices.map((device) => {
-    const delayS = delays.get(device.id);
-    return delayS === undefined ? device : { ...device, settings: { ...device.settings, delayS } };
+    const set = settings.get(device.id);
+    return set === undefined ? device : { ...device, settings: { ...device.settings, ...set } };
   });
   const wires: Wire[] = [...terminalsByNet(circuit, placements).values()].flatMap((refs) =>
     refs.slice(1).map((to, index) => ({

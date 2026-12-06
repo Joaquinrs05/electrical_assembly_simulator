@@ -42,7 +42,7 @@ A perforated mounting plate with two DIN rails and three cable ducts, and the de
 | Double pilot light (CHNT ND9) | X1-X2 per light | Lights at its rated voltage (24 V or 230 V); burns out above it |
 | Push-button station: emergency stop, start, stop | NC, NO, NC | Mounted on the plate, not on the rail. The emergency stop stays latched until it is turned |
 | Relay with socket, 2 or 3 changeover contacts | A1-A2, 11-12-14, 21-22-24, 31-32-34 | With the coil energized, each changeover switches: x1 is the common, x2 the NC and x4 the NO contact |
-| Multifunction timer relay (WENGART TBT7-A1), 12-240 V AC/DC | A1, S, A2, 15-16-18 | On-delay: switches T s after it is powered. Off-delay: switches at once and switches back T s after power is removed. It works on 24 V and on 230 V. It has one changeover, so exercise 7 and one exam, which draw two timed contacts with different commons, cannot be wired as drawn with one timer. The control input S and the function dial (A to J) are not simulated yet |
+| Multifunction timer relay (WENGART TBT7-A1), 12-240 V AC/DC | A1, S, A2, 15-16-18 | Its dial sets the function. On-delay: the signal goes to A1, and it switches T s after it is powered. Off-delay: powered for good on A1-A2, the signal goes to S; it switches at once and switches back T s after the signal goes. It works on 24 V and on 230 V. It has one changeover, so exercise 7 and one exam, which draw two timed contacts with different commons, cannot be wired as drawn with one timer |
 | Contactor | A1-A2, 1-2 / 3-4 / 5-6, 13-14, 21-22 | Like a relay, with power contacts |
 | Three-wire sensor | BN +, BU −, BK output | Its output gives +24 V while it is powered and detects (PNP assumed) |
 | LOGO! 12/24RCE | L+, M, I1-I8, Q1-Q4 (1-2) | Runs the exercise's program |
@@ -113,6 +113,7 @@ It is a switch-level model: it says what is connected to what and what is live, 
 ### Checker
 
 - **Devices:** each schematic device is found by its label on the panel: K1 for −K1. A device can carry several names separated by «/», like the push-button station (P/M) or a double pilot (L1/L2). The mains, the breaker and the power supply are also found by type when there is just one.
+- **Timers:** the function and the delay set on each timer must be the schematic's (9004 is on-delay, 9005 off-delay, and the seconds are written on the coil).
 - **Connections:** it uses the same union-find, but only with wires, jumpers and what is joined for good inside a device (the clamps of a terminal block, the twin outputs of the power supply), without the contacts. Each net of the schematic has to end up in a single group, and no group may join two nets. Any way of joining them is valid, as a chain or as a star, and passing through terminal blocks doesn't count as an error. It compares graphs, not drawings.
 - **Contact assignment:** CADe_SIMU draws relay contacts as 13-14 (NO) and 11-12 (NC), but the class relays have changeover contacts (11-12-14, 21-22-24, …). A depth-first search places every part of the schematic in a slot of its device: any changeover, either way round, and an NO and an NC contact on one changeover when they share their common, just as you choose on the real panel. With mistakes in the wiring no placement fits perfectly, and each part goes where it agrees best with the wiring, so the mistakes can be named.
 - **Function:** nobody writes test steps or expected results. The checker operates your panel and the ideal wiring of your same devices side by side: each button and sensor, pairs of them, and a fixed pseudo-random sequence, waiting for the timers. The first time a lamp, a coil or a trip differs, it shows the steps that led there.
@@ -123,7 +124,7 @@ It is a switch-level model: it says what is connected to what and what is live, 
 
 The exercises are the course's CADe_SIMU circuits. They are not in this repository: you open your own `.cad` from your computer, and it stays in your browser. The specs use small schematics written for them in the same format.
 
-The reader merges the symbols that share a label into one device (coil −K1 and contact −K1) and joins the wires by their coordinates, so the material and the nets come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Every L and N symbol is the same line and neutral, a breaker drawn twice (over the control and the power circuits) is one device, and when the `.cad` draws no breaker the mains feeds the rest through one, as on the class panel. A lamp that contacts can bring the mains asks for a 230 V pilot. LOGO schematics come in F4.
+The reader merges the symbols that share a label into one device (coil −K1 and contact −K1) and joins the wires by their coordinates, so the material and the nets come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Every L and N symbol is the same line and neutral, a breaker drawn twice (over the control and the power circuits) is one device, and when the `.cad` draws no breaker the mains feeds the rest through one, as on the class panel. A lamp that contacts can bring the mains asks for a 230 V pilot. An off-delay timer coil is wired as on the class timer: the signal the schematic draws on its A1 goes to S, and A1 takes the + of its supply for good (or L, at 230 V). LOGO schematics come in F4.
 
 > [!NOTE]
 > **The `.cad` format (CADe_SIMU V4.2)**
@@ -189,7 +190,7 @@ Each phase leaves something that can already be used.
 
 ## Still to verify on the real panel
 
-The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so is whether the three-wire sensors are PNP. The timer relay was checked on a photo; which of its functions (A to J) the exercises use, and whether they wire its S input, is still to confirm.
+The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so is whether the three-wire sensors are PNP. The timer relay was checked on a photo; its dial has functions A to J, and the simulator offers the two used in class, on-delay and off-delay, without their letters.
 
 ## Development
 

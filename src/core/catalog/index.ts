@@ -10,10 +10,10 @@ import { PUSH_BUTTON_STATION } from './push-button-station';
 import { RELAY_2CO, RELAY_3CO } from './relay';
 import { SENSOR_2_WIRE, SENSOR_3_WIRE } from './sensor';
 import { EARTH_TERMINAL_BLOCK, TERMINAL_BLOCK } from './terminal-block';
-import { TIMER_OFF_DELAY, TIMER_ON_DELAY } from './timer-relay';
+import { TIMER_RELAY } from './timer-relay';
 
 export { STATION_BUTTONS } from './push-button-station';
-export { DEFAULT_DELAY_S, delayOf, timerSwitched } from './timer-relay';
+export { DEFAULT_DELAY_S, delayOf, modeOf, timerSwitched } from './timer-relay';
 
 export type {
   DeviceDef,
@@ -39,8 +39,7 @@ export const CATALOG: Readonly<Record<DeviceType, DeviceDef>> = {
   'relay-2co': RELAY_2CO,
   'relay-3co': RELAY_3CO,
   contactor: CONTACTOR,
-  'timer-on': TIMER_ON_DELAY,
-  'timer-off': TIMER_OFF_DELAY,
+  timer: TIMER_RELAY,
   'sensor-2w': SENSOR_2_WIRE,
   'sensor-3w': SENSOR_3_WIRE,
 };
@@ -58,8 +57,7 @@ export const PARTS_BIN: readonly DeviceType[] = [
   'relay-2co',
   'relay-3co',
   'contactor',
-  'timer-on',
-  'timer-off',
+  'timer',
   'push-button-station',
   'sensor-2w',
   'sensor-3w',

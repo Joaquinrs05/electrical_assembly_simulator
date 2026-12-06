@@ -7,6 +7,7 @@ export type SlotKind =
   | 'pole'
   | 'power-supply'
   | 'coil'
+  | 'trigger'
   | 'changeover'
   | 'no'
   | 'nc'
@@ -18,8 +19,8 @@ export type SlotKind =
 
 /**
  * One place of a class device where a part of the schematic can go. Terminals keep a fixed order:
- * a coil A1 A2; a changeover its common, its NC and its NO; a power supply L N +V −V; a three-wire
- * sensor + − output; the rest their two ends.
+ * a coil A1 A2; a timer's control input S A2, and A1 for its supply; a changeover its common, its
+ * NC and its NO; a power supply L N +V −V; a three-wire sensor + − output; the rest their two ends.
  */
 export interface Slot {
   readonly kind: SlotKind;
@@ -45,8 +46,10 @@ function lamp(a: string, b: string, ratedV: number): Slot {
   return { kind: 'lamp', terminals: [a, b], load: `${a}-${b}`, ratedV };
 }
 
+/** The timer: powered on A1-A2 when on-delay, started on S when off-delay; one timed changeover. */
 const TIMER: readonly Slot[] = [
   coil('A1', 'A2', 240),
+  { kind: 'trigger', terminals: ['S', 'A2', 'A1'], load: 'S-A2', ratedV: 240 },
   { ...changeover('15', '16', '18'), timed: true },
 ];
 
@@ -78,8 +81,7 @@ const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
     { kind: 'no', terminals: ['13', '14'] },
     { kind: 'nc', terminals: ['21', '22'] },
   ],
-  'timer-on': TIMER,
-  'timer-off': TIMER,
+  timer: TIMER,
   'np9-green': [
     { kind: 'button-no', terminals: ['13', '14'], actuator: 'button' },
     lamp('X1', 'X2', 24),

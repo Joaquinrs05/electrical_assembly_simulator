@@ -1,4 +1,3 @@
-import type { TimerMode } from '../electrical';
 import { MAINS_V } from '../potentials';
 import type { DeviceType } from '../types';
 import type { ElementKind, Part } from './parts';
@@ -22,10 +21,6 @@ export type RatedPart = Part & { readonly ratedV: number | null };
 
 const RELAYS: readonly DeviceType[] = ['relay-2co', 'relay-3co'];
 
-function timerType(mode: TimerMode | null): DeviceType {
-  return mode === 'off-delay' ? 'timer-off' : 'timer-on';
-}
-
 /** The class devices that can play each kind of part. */
 const PART_TYPES: Readonly<Record<ElementKind, (part: RatedPart) => readonly DeviceType[]>> = {
   line: () => ['mains-feed'],
@@ -35,12 +30,12 @@ const PART_TYPES: Readonly<Record<ElementKind, (part: RatedPart) => readonly Dev
   'main-pole': () => ['contactor'],
   coil: (part) => {
     if (part.timer !== null) {
-      return [timerType(part.timer)];
+      return ['timer'];
     }
     return part.ratedV === MAINS_V ? ['contactor'] : RELAYS;
   },
   contact: () => [...RELAYS, 'contactor'],
-  'timed-contact': (part) => [timerType(part.timer)],
+  'timed-contact': () => ['timer'],
   button: (part) =>
     part.contact === 'nc'
       ? ['np9-red', 'push-button-station']

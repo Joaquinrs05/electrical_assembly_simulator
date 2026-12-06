@@ -68,7 +68,12 @@ export function applyLoads(assembly: Assembly, state: SimState, reading: LoadRea
       .map((entry) => entry.load);
     const current = deviceState(next, device.id);
     if (!sameItems(current.energized, coils)) {
-      next = withDevice(next, device.id, { ...current, energized: coils, sinceS: 0 });
+      next = withDevice(next, device.id, {
+        ...current,
+        energized: coils,
+        sinceS: 0,
+        previous: current.energized,
+      });
     }
   }
   return next;

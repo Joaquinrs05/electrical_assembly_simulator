@@ -15,6 +15,7 @@ import {
   renameDevice,
   serializeAssembly,
   setDelay,
+  setTimerMode,
   withFeed,
   type Assembly,
   type AssemblyError,
@@ -23,6 +24,7 @@ import {
   type Point,
   type Result,
   type TerminalRef,
+  type TimerMode,
   type WireColor,
 } from '../../core';
 import { NoticeBoard } from './notice-board';
@@ -260,6 +262,17 @@ export class AssemblyStore {
    */
   setTimerDelay(id: string, delayS: number): boolean {
     const result = setDelay(this.state(), id, delayS);
+    if (!result.ok) {
+      this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
+      return false;
+    }
+    this.commit(result.value);
+    return true;
+  }
+
+  /** Turns the function dial of a timer relay, allowed with the power on. Returns whether it was set. */
+  setTimerMode(id: string, mode: TimerMode): boolean {
+    const result = setTimerMode(this.state(), id, mode);
     if (!result.ok) {
       this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
       return false;

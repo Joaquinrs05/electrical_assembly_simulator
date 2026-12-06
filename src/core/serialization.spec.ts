@@ -1,6 +1,14 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_ASSEMBLY, addDevice, addJumper, addWire, setDelay, withFeed } from './assembly';
+import {
+  EMPTY_ASSEMBLY,
+  addDevice,
+  addJumper,
+  addWire,
+  setDelay,
+  setTimerMode,
+  withFeed,
+} from './assembly';
 import { PARTS_BIN, deviceDef } from './catalog';
 import { CLASS_PANEL } from './geometry';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
@@ -78,19 +86,46 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(parseAssembly(text)).toEqual({ ok: true, value: sample() });
   });
 
-  it('round-trips the delay set on a timer relay', () => {
+  it('round-trips the delay and the function set on a timer relay', () => {
     const placed = addDevice(EMPTY_ASSEMBLY, {
-      type: 'timer-off',
+      type: 'timer',
       at: { kind: 'rail', rail: 0, x: 0 },
     });
     if (!placed.ok) {
       throw new Error(placed.error);
     }
-    const timed = setDelay(placed.value.assembly, 'd1', 7.5);
+    const delayed = setDelay(placed.value.assembly, 'd1', 7.5);
+    const timed = delayed.ok ? setTimerMode(delayed.value, 'd1', 'off-delay') : delayed;
     if (!timed.ok) {
       throw new Error(timed.error);
     }
+    expect(timed.value.devices[0]?.settings).toEqual({ delayS: 7.5, mode: 'off-delay' });
     expect(parseAssembly(serializeAssembly(timed.value))).toEqual({ ok: true, value: timed.value });
+  });
+
+  it('reads the on-delay and off-delay timers of version 3 as the one timer set to each function', () => {
+    const text = JSON.stringify({
+      version: 3,
+      devices: [
+        { id: 'd1', type: 'timer-on', label: 'KT1', mount: { kind: 'rail', rail: 0, x: 0 } },
+        {
+          id: 'd2',
+          type: 'timer-off',
+          label: 'KT2',
+          mount: { kind: 'rail', rail: 0, x: 20 },
+          settings: { delayS: 5 },
+        },
+      ],
+      wires: [],
+      jumpers: [],
+    });
+    const parsed = parseAssembly(text);
+    expect(
+      parsed.ok && parsed.value.devices.map((placed) => [placed.type, placed.settings]),
+    ).toEqual([
+      ['timer', { mode: 'on-delay' }],
+      ['timer', { delayS: 5, mode: 'off-delay' }],
+    ]);
   });
 
   it('refuses text that is not JSON', () => {
@@ -98,7 +133,7 @@ describe('serializeAssembly and parseAssembly', () => {
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 4)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 5)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });
@@ -155,6 +190,13 @@ describe('serializeAssembly and parseAssembly', () => {
       (root: Record<string, unknown>) => {
         const wires = root['wires'] as Record<string, unknown>[];
         wires[0] = { ...wires[0], from: 'Q1:2' };
+      },
+    ],
+    [
+      'a timer function the timer does not have',
+      (root: Record<string, unknown>) => {
+        const devices = root['devices'] as Record<string, unknown>[];
+        devices[0] = { ...devices[0], settings: { mode: 'flash' } };
       },
     ],
     [

@@ -61,7 +61,7 @@ export function buildCircuit(schematic: Schematic): Circuit {
   const drawn = schematic.symbols.flatMap((placed, index) => partsOf(placed, index));
   joinKind(nets, drawn, 'line');
   joinKind(nets, drawn, 'neutral');
-  const parts = withPowerSection(mergeDuplicates(drawn, nets), nets);
+  const parts = withTimerSupply(withPowerSection(mergeDuplicates(drawn, nets), nets), nets);
   const numbering = new Map<number, number>();
   const compact = (net: number): number => {
     const root = nets.find(net);
@@ -169,6 +169,40 @@ function withPowerSection(parts: readonly Part[], nets: NetUnion): Part[] {
     pole(['1', '2'], feed.L, line.nets[0] ?? -1),
     pole(['3', '4'], feed.N, neutral.nets[0] ?? -1),
   ];
+}
+
+/**
+ * The class timer starts its off-delay on S and has to be powered for good on A1-A2, so the
+ * signal the schematic draws on an off-delay coil's A1 goes to S, and A1 takes the + of the supply
+ * its A2 is on (or L, at 230 V).
+ */
+function withTimerSupply(parts: readonly Part[], nets: NetUnion): Part[] {
+  return parts.map((part) => {
+    if (part.kind !== 'coil' || part.timer !== 'off-delay') {
+      return part;
+    }
+    const [signal = -1, a2 = -1] = part.nets;
+    const supply = supplyFor(parts, nets, a2);
+    return supply === null
+      ? { ...part, pins: ['S', 'A2'] }
+      : { ...part, pins: ['S', 'A2', 'A1'], nets: [signal, a2, supply] };
+  });
+}
+
+/** The other pole of the supply a net is on: + for 0 V, L after the breaker otherwise. */
+function supplyFor(parts: readonly Part[], nets: NetUnion, net: number): number | null {
+  const psu = parts.find((part) => part.kind === 'power-supply');
+  if (psu !== undefined && nets.same(psu.nets[3] ?? -1, net)) {
+    return psu.nets[2] ?? null;
+  }
+  const line = parts.find((part) => part.kind === 'line')?.nets[0];
+  if (line === undefined) {
+    return null;
+  }
+  const pole = parts.find(
+    (part) => part.kind === 'breaker-pole' && part.nets.some((end) => nets.same(end, line)),
+  );
+  return pole?.nets.find((end) => !nets.same(end, line)) ?? line;
 }
 
 /** Rates lamps, coils and sensors at 230 V if closing contacts can bring them the mains, else 24 V. */

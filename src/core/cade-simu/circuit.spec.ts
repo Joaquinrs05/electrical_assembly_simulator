@@ -82,7 +82,7 @@ describe('buildCircuit: devices', () => {
   it('reads the timer relay with its mode and its delay, and the three-wire sensor', () => {
     const circuit = circuitOf(TIMED_SENSOR);
     const timer = named(circuit, 'KT1');
-    expect([timer.kind, timer.types, timer.delayS]).toEqual(['timer-off', ['timer-off'], 5]);
+    expect([timer.kind, timer.types, timer.delayS]).toEqual(['timer-off', ['timer'], 5]);
     const contact = circuit.elements[timer.elements[1] ?? -1];
     expect([contact?.kind, contact?.contact, contact?.timer]).toEqual([
       'timed-contact',
@@ -99,6 +99,43 @@ describe('buildCircuit: devices', () => {
 });
 
 describe('buildCircuit: nets', () => {
+  it('gives the A1 of an off-delay timer on the mains the L after the breaker', () => {
+    const circuit = circuitOf(
+      cad(
+        symbol(3000, '-X', [], [10, 10]),
+        symbol(3001, '-X', [], [10, 20]),
+        symbol(8000, '-M', ['13', '14'], [30, 40]),
+        symbol(9005, '-KT1', ['A1', 'A2', '0', '2'], [30, 60]),
+        ...path([10, 10], [30, 10], [30, 40]),
+        ...path([10, 20], [50, 20]),
+        ...path([30, 52], [30, 60]),
+        ...path([30, 72], [30, 80], [50, 80], [50, 20]),
+      ),
+    );
+    const coil = circuit.elements.find((element) => element.kind === 'coil');
+    expect((coil?.nets ?? []).map((net) => terminalsOf(circuit, net))).toEqual([
+      ['KT1:S', 'M:14'],
+      ['KT1:A2', 'breaker:4'],
+      ['KT1:A1', 'M:13', 'breaker:2'],
+    ]);
+  });
+
+  it('leaves an on-delay timer coil on A1 and A2, as drawn', () => {
+    const circuit = circuitOf(cad(symbol(9004, '-KT1', ['A1', 'A2', '0', '3'], [10, 10])));
+    expect(circuit.elements.find((element) => element.kind === 'coil')?.pins).toEqual(['A1', 'A2']);
+  });
+
+  it('takes the signal of an off-delay timer to S, and gives A1 the + of its supply for good', () => {
+    const circuit = circuitOf(TIMED_SENSOR);
+    const coil = circuit.elements.find((element) => element.kind === 'coil');
+    expect(coil?.pins).toEqual(['S', 'A2', 'A1']);
+    expect((coil?.nets ?? []).map((net) => terminalsOf(circuit, net))).toEqual([
+      ['B1:S', 'KT1:S'],
+      ['B1:-', 'H1:X2', 'KT1:A2', 'V:4'],
+      ['B1:+', 'KT1:55', 'KT1:A1', 'V:3'],
+    ]);
+  });
+
   it('feeds the power supply through a breaker when the schematic draws none', () => {
     const circuit = circuitOf(START_STOP);
     expect(netsAround(circuit, 'breaker', ['1', '2'])).toEqual([

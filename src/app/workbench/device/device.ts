@@ -3,6 +3,7 @@ import {
   DEFAULT_DEVICE_STATE,
   STATION_BUTTONS,
   delayOf,
+  modeOf,
   timerSwitched,
   type Box,
   type DeviceDef,
@@ -28,8 +29,7 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'relay-2co': '#1f2124',
   'relay-3co': '#1f2124',
   contactor: '#dcdcd6',
-  'timer-on': '#eceae4',
-  'timer-off': '#eceae4',
+  timer: '#eceae4',
   'sensor-2w': '#c9ced3',
   'sensor-3w': '#c9ced3',
 };
@@ -118,7 +118,7 @@ export class DeviceComponent {
   protected readonly tabIndex = computed(() => (this.interactive() ? 0 : -1));
   /** Any coil of the device is energized. */
   protected readonly coilOn = computed(() => this.state().energized.length > 0);
-  /** For a timer relay: its delay, its coil and its contacts, and where the dial points. */
+  /** For a timer relay: its delay and function, its supply and contacts, and where the dial points. */
   protected readonly timerFace = computed(() => {
     const timer = this.def().timer;
     if (timer === undefined) {
@@ -130,9 +130,9 @@ export class DeviceComponent {
       (Math.PI / 180);
     return {
       delay: String(delayS).replace('.', ','),
-      onDelay: timer.mode === 'on-delay',
-      energized: this.state().energized.includes(timer.coil),
-      switched: timerSwitched(timer, this.state(), delayS),
+      onDelay: modeOf(timer, this.settings()) === 'on-delay',
+      energized: this.state().energized.includes(timer.supply),
+      switched: timerSwitched(timer, this.state(), this.settings()),
       pointer: {
         x: DIAL.cx + DIAL.length * Math.sin(angle),
         y: DIAL.cy - DIAL.length * Math.cos(angle),

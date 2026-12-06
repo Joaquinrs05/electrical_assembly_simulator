@@ -1,4 +1,5 @@
 import { deviceDef, isDeviceType } from './catalog';
+import type { TimerMode } from './electrical';
 import { CLASS_PANEL, type PanelDef } from './geometry';
 import {
   WIRE_COLORS,
@@ -7,6 +8,7 @@ import {
   type Assembly,
   type Device,
   type DeviceSettings,
+  type DeviceType,
   type Jumper,
   type Mount,
   type Result,
@@ -18,11 +20,19 @@ import {
 /**
  * Version of the saved-assembly format. Changing the format means a new version and a migration.
  * Version 2 added the fixed mains feed (device `feed`) and wires to it. Version 3 added device
- * settings, such as the delay of a timer relay. Older files are read as they are, since they
- * simply do not have those.
+ * settings, such as the delay of a timer relay. Version 4 made the on-delay and off-delay timers
+ * one multifunction timer with its function in its settings; older timers are read as it.
  */
-export const ASSEMBLY_FORMAT_VERSION = 3;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, ASSEMBLY_FORMAT_VERSION];
+export const ASSEMBLY_FORMAT_VERSION = 4;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, ASSEMBLY_FORMAT_VERSION];
+
+/** The timers of version 3, one device per function, and the function each one is. */
+const OLD_TIMERS: Readonly<Record<string, TimerMode>> = {
+  'timer-on': 'on-delay',
+  'timer-off': 'off-delay',
+};
+
+const MODES: readonly unknown[] = ['on-delay', 'off-delay'] satisfies TimerMode[];
 
 /** Why a saved assembly could not be read. */
 export type ParseError =
@@ -110,16 +120,17 @@ function readDevice(value: unknown, panel: PanelDef): Result<Device, ParseError>
   if (!isFields(value)) {
     return fail('invalid-shape');
   }
-  const [id, type, label] = [value['id'], value['type'], value['label']];
-  if (typeof id !== 'string' || typeof type !== 'string' || typeof label !== 'string') {
+  const [id, saved, label] = [value['id'], value['type'], value['label']];
+  if (typeof id !== 'string' || typeof saved !== 'string' || typeof label !== 'string') {
     return fail('invalid-shape');
   }
-  if (!isDeviceType(type)) {
-    return fail('unknown-device-type');
+  const kind = readKind(saved, value['settings']);
+  if (!kind.ok) {
+    return kind;
   }
+  const { type, settings } = kind.value;
   const mount = readMount(value['mount'], panel);
-  const settings = readSettings(value['settings']);
-  if (mount?.kind !== deviceDef(type).mounting.kind || settings === null) {
+  if (mount?.kind !== deviceDef(type).mounting.kind) {
     return fail('invalid-shape');
   }
   return ok(
@@ -127,7 +138,27 @@ function readDevice(value: unknown, panel: PanelDef): Result<Device, ParseError>
   );
 }
 
-/** Settings are optional; when present, a delay must be a positive number of seconds. */
+/** A device's type and settings; the timers of version 3 become the timer set to their function. */
+function readKind(
+  saved: string,
+  value: unknown,
+): Result<{ type: DeviceType; settings: DeviceSettings | undefined }, ParseError> {
+  const oldMode = Object.hasOwn(OLD_TIMERS, saved) ? OLD_TIMERS[saved] : undefined;
+  const type = oldMode === undefined ? saved : 'timer';
+  if (!isDeviceType(type)) {
+    return fail('unknown-device-type');
+  }
+  const settings = readSettings(value);
+  if (settings === null) {
+    return fail('invalid-shape');
+  }
+  return ok({ type, settings: oldMode === undefined ? settings : { ...settings, mode: oldMode } });
+}
+
+/**
+ * Settings are optional; when present, a delay must be a positive number of seconds and a
+ * function one the timer has.
+ */
 function readSettings(value: unknown): DeviceSettings | undefined | null {
   if (value === undefined) {
     return undefined;
@@ -135,11 +166,22 @@ function readSettings(value: unknown): DeviceSettings | undefined | null {
   if (!isFields(value)) {
     return null;
   }
-  const delayS = value['delayS'];
-  if (delayS === undefined) {
-    return {};
+  const { delayS, mode } = value;
+  if (!isDelay(delayS) || !isMode(mode)) {
+    return null;
   }
-  return typeof delayS === 'number' && Number.isFinite(delayS) && delayS > 0 ? { delayS } : null;
+  return {
+    ...(delayS === undefined ? {} : { delayS }),
+    ...(mode === undefined ? {} : { mode }),
+  };
+}
+
+function isDelay(value: unknown): value is number | undefined {
+  return value === undefined || (typeof value === 'number' && Number.isFinite(value) && value > 0);
+}
+
+function isMode(value: unknown): value is TimerMode | undefined {
+  return value === undefined || MODES.includes(value);
 }
 
 function readMount(value: unknown, panel: PanelDef): Mount | null {

@@ -73,6 +73,20 @@ describe('issue texts', () => {
       ),
     ).toBe('KT1 está a 3 s y el esquema pide 5 s.');
     expect(
+      issueText(
+        {
+          kind: 'wrong-mode',
+          device: index('K1'),
+          panel: 'KT1',
+          expected: 'off-delay',
+          actual: 'on-delay',
+        },
+        context,
+      ),
+    ).toBe(
+      'KT1 está puesto a la conexión y el esquema lo pide a la desconexión: gira su selector de función.',
+    );
+    expect(
       issueText({ kind: 'no-slot', element: element('K1', 'contact'), panel: 'K1' }, context),
     ).toBe('K1 no tiene sitio libre para el contacto NA 13-14 de -K1.');
   });

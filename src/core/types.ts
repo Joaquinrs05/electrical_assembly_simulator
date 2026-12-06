@@ -1,3 +1,5 @@
+import type { TimerMode } from './electrical';
+
 /** A point on the panel in millimetres. The origin is the plate's top-left corner and y grows downwards, as in SVG. */
 export interface Point {
   readonly x: number;
@@ -27,8 +29,7 @@ export type DeviceType =
   | 'relay-2co'
   | 'relay-3co'
   | 'contactor'
-  | 'timer-on'
-  | 'timer-off'
+  | 'timer'
   | 'sensor-2w'
   | 'sensor-3w';
 
@@ -48,9 +49,10 @@ export interface PlateMount {
 
 export type Mount = RailMount | PlateMount;
 
-/** What the user has set on a device, such as the delay of a timer relay. */
+/** What the user has set on a device: a timer relay's delay and function. */
 export interface DeviceSettings {
   readonly delayS?: number;
+  readonly mode?: TimerMode;
 }
 
 /** A device placed on the panel. The `id` is internal and stable; the `label` is what the user sees (Q1, X3, S1…). */

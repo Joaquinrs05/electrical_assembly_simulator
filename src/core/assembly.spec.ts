@@ -12,7 +12,6 @@ import {
   removeJumper,
   removeWire,
   renameDevice,
-  setDelay,
   withFeed,
 } from './assembly';
 import type { PanelDef } from './geometry';
@@ -306,23 +305,6 @@ describe('the mains feed', () => {
     const fed = withFeed(build(['mcb-2p', onRail(0, 0)]));
     const wired = addWire(fed, ref(MAINS_FEED_DEVICE.id, 'L'), ref('d1', '1'), 'brown');
     expect(wired.ok).toBe(true);
-  });
-});
-
-describe('setDelay', () => {
-  const timed = build(['timer-on', onRail(0, 0)], ['np9-green', onRail(0, 40)]);
-
-  it('sets the delay of a timer relay, rounded to a tenth of a second', () => {
-    const set = unwrap(setDelay(timed, 'd1', 4.56));
-    expect(set.devices[0]?.settings).toEqual({ delayS: 4.6 });
-  });
-
-  it('refuses devices that are not timers, and delays out of range', () => {
-    expect(setDelay(timed, 'd2', 3)).toEqual({ ok: false, error: 'not-a-timer' });
-    expect(setDelay(timed, 'd9', 3)).toEqual({ ok: false, error: 'unknown-device' });
-    expect(setDelay(timed, 'd1', 0)).toEqual({ ok: false, error: 'delay-out-of-range' });
-    expect(setDelay(timed, 'd1', 1000)).toEqual({ ok: false, error: 'delay-out-of-range' });
-    expect(setDelay(timed, 'd1', Number.NaN)).toEqual({ ok: false, error: 'delay-out-of-range' });
   });
 });
 

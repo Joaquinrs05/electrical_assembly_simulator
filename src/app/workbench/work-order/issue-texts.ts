@@ -10,6 +10,7 @@ import {
   type Issue,
   type TerminalRef,
   type TestStep,
+  type TimerMode,
   type Verdict,
 } from '../../../core';
 
@@ -95,7 +96,13 @@ type MaterialIssue = Extract<
   Issue,
   {
     kind:
-      'missing-device' | 'wrong-type' | 'unavailable' | 'no-slot' | 'wrong-delay' | 'extra-device';
+      | 'missing-device'
+      | 'wrong-type'
+      | 'unavailable'
+      | 'no-slot'
+      | 'wrong-delay'
+      | 'wrong-mode'
+      | 'extra-device';
   }
 >;
 
@@ -105,6 +112,7 @@ const MATERIAL: readonly Issue['kind'][] = [
   'unavailable',
   'no-slot',
   'wrong-delay',
+  'wrong-mode',
   'extra-device',
 ];
 
@@ -130,6 +138,8 @@ function materialText(issue: MaterialIssue, { circuit, labelOf }: IssueContext):
       return noSlotText(circuit, issue.element, labelOf(issue.panel));
     case 'wrong-delay':
       return `${labelOf(issue.panel)} está a ${seconds(issue.actualS)} y el esquema pide ${seconds(issue.expectedS)}.`;
+    case 'wrong-mode':
+      return `${labelOf(issue.panel)} está puesto ${MODE_TEXT[issue.actual]} y el esquema lo pide ${MODE_TEXT[issue.expected]}: gira su selector de función.`;
     case 'extra-device':
       return `${labelOf(issue.panel)} no sale en el esquema.`;
   }
@@ -192,6 +202,11 @@ export function partName(element: CircuitElement | undefined): string {
       return `el contacto ${pins}`;
   }
 }
+
+const MODE_TEXT: Readonly<Record<TimerMode, string>> = {
+  'on-delay': 'a la conexión',
+  'off-delay': 'a la desconexión',
+};
 
 const SHOWN_STEPS = 4;
 

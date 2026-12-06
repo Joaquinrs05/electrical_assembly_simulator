@@ -66,6 +66,11 @@ const HANDLERS: Handlers = {
       elements: elementsOf(context, issue.device),
       terminals: context.terminalsOf(issue.panel),
     }),
+  'wrong-mode': (issue, context) =>
+    mark({
+      elements: elementsOf(context, issue.device),
+      terminals: context.terminalsOf(issue.panel),
+    }),
   'no-slot': (issue, context) =>
     mark({ elements: [issue.element], terminals: context.terminalsOf(issue.panel) }),
   'extra-device': (issue, context) => mark({ terminals: context.terminalsOf(issue.panel) }),

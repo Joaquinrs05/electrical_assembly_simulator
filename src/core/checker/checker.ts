@@ -1,11 +1,13 @@
-import type { Circuit } from '../cade-simu/circuit';
-import { delayOf, deviceDef } from '../catalog';
+import type { Circuit, CircuitDevice } from '../cade-simu/circuit';
+import { delayOf, deviceDef, modeOf } from '../catalog';
+import type { TimerMode } from '../electrical';
 import { buildNets } from '../nets';
 import type { Assembly, Device } from '../types';
 import { assign } from './assign';
 import { testBehaviour, type BehaviourFailure } from './behaviour';
 import { connectionIssues, type ConnectionIssue } from './connections';
 import { matchDevices, type DeviceMatch } from './matching';
+import { modeWanted } from './modes';
 import type { Placement } from './placements';
 import { slotsOf } from './slots';
 
@@ -21,6 +23,13 @@ export type Issue =
       readonly panel: string;
       readonly expectedS: number;
       readonly actualS: number;
+    }
+  | {
+      readonly kind: 'wrong-mode';
+      readonly device: number;
+      readonly panel: string;
+      readonly expected: TimerMode;
+      readonly actual: TimerMode;
     }
   | { readonly kind: 'extra-device'; readonly panel: string }
   | ConnectionIssue
@@ -47,7 +56,12 @@ const BLOCKING: readonly Issue['kind'][] = [
   'unavailable',
   'no-slot',
 ];
-const NOT_AS_DRAWN: readonly Issue['kind'][] = ['missing-join', 'wrong-join', 'wrong-delay'];
+const NOT_AS_DRAWN: readonly Issue['kind'][] = [
+  'missing-join',
+  'wrong-join',
+  'wrong-delay',
+  'wrong-mode',
+];
 
 /**
  * Checks a panel against the circuit of its schematic: the devices, by label; the wiring, net by
@@ -97,20 +111,28 @@ function deviceIssues(circuit: Circuit, matches: readonly DeviceMatch[]): Issue[
     if (problem === 'wrong-type') {
       return [{ kind: 'wrong-type', device, panel: panel.id }];
     }
-    return delayIssues(circuit.devices[device]?.delayS ?? null, device, panel);
+    return timerIssues(circuit.devices[device], device, panel);
   });
 }
 
-/** A timer relay set to another delay than the schematic's. */
-function delayIssues(expectedS: number | null, device: number, panel: Device): Issue[] {
+/** A timer relay set to another function or delay than the schematic's. */
+function timerIssues(wanted: CircuitDevice | undefined, device: number, panel: Device): Issue[] {
   const timer = deviceDef(panel.type).timer;
-  if (expectedS === null || timer === undefined) {
+  if (wanted === undefined || timer === undefined) {
     return [];
   }
+  const issues: Issue[] = [];
+  const expected = modeWanted(wanted);
+  const actual = modeOf(timer, panel.settings);
+  if (expected !== null && expected !== actual) {
+    issues.push({ kind: 'wrong-mode', device, panel: panel.id, expected, actual });
+  }
   const actualS = delayOf(timer, panel.settings);
-  return Math.abs(expectedS - actualS) > 1e-6
-    ? [{ kind: 'wrong-delay', device, panel: panel.id, expectedS, actualS }]
-    : [];
+  const expectedS = wanted.delayS;
+  if (expectedS !== null && Math.abs(expectedS - actualS) > 1e-6) {
+    issues.push({ kind: 'wrong-delay', device, panel: panel.id, expectedS, actualS });
+  }
+  return issues;
 }
 
 /** Parts whose device is on the panel but has no free slot for them. */

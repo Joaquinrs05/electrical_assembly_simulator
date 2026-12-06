@@ -116,17 +116,20 @@ describe('catalog', () => {
     expect(deviceDef('relay-3co').bridges).toBeUndefined();
   });
 
-  it.each(['timer-on', 'timer-off'] as const)(
-    '%s is the class timer: A1 S A2 above, one changeover 15-16-18 below, checked on a photo',
-    (type) => {
-      const def = deviceDef(type);
-      const row = (side: string) =>
-        def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
-      expect([row('top'), row('bottom')]).toEqual([
-        ['A1', 'S', 'A2'],
-        ['15', '16', '18'],
-      ]);
-      expect(def.numbering.verified).toBe(true);
-    },
-  );
+  it('has the class timer: A1 S A2 above, one changeover 15-16-18 below, checked on a photo', () => {
+    const def = deviceDef('timer');
+    const row = (side: string) =>
+      def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
+    expect([row('top'), row('bottom')]).toEqual([
+      ['A1', 'S', 'A2'],
+      ['15', '16', '18'],
+    ]);
+    expect(def.numbering.verified).toBe(true);
+    expect(def.timer).toEqual({
+      supply: 'A1-A2',
+      trigger: 'S-A2',
+      defaultMode: 'on-delay',
+      defaultDelayS: 3,
+    });
+  });
 });
