@@ -105,11 +105,13 @@ export {
 export {
   CLASS_PANEL,
   DIN_MODULE,
+  fittedPanel,
   RAIL_WIDTH,
   deviceBox,
   mountForDrop,
   railBox,
   terminalPoint,
+  type Duct,
   type PanelDef,
   type Rail,
 } from './geometry';
@@ -128,6 +130,7 @@ export {
   type DeviceType,
   type Jumper,
   type Mount,
+  type PanelExtra,
   type Point,
   type Result,
   type TerminalRef,
@@ -143,3 +146,4 @@ export {
   type WorkMode,
   type WorkOrder,
 } from './work-order';
+export { fitExtra, removeExtra } from './extras';

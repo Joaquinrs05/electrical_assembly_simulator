@@ -31,7 +31,7 @@ Modes:
 
 ## The class panel
 
-A perforated mounting plate with two DIN rails and three cable ducts, and the devices below. The terminal numbering is the usual one, and it is marked as unverified in the catalog until it is checked on the real devices.
+A perforated mounting plate with a cable duct along the top, a DIN rail and a duct under it, and the devices below. A shorter lower rail and a second duct can be fitted from the parts bin when an exercise needs them; without them the lower half of the plate is free for plate devices such as the sensor or the push-button station. The terminal numbering is the usual one, and it is marked as unverified in the catalog until it is checked on the real devices.
 
 | Device | Terminals | What it does |
 |---|---|---|

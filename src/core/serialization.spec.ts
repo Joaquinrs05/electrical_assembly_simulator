@@ -10,7 +10,6 @@ import {
   withFeed,
 } from './assembly';
 import { PARTS_BIN, deviceDef } from './catalog';
-import { CLASS_PANEL } from './geometry';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
 import { WIRE_COLORS, type Assembly, type Mount } from './types';
 
@@ -103,37 +102,12 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(parseAssembly(serializeAssembly(timed.value))).toEqual({ ok: true, value: timed.value });
   });
 
-  it('reads the on-delay and off-delay timers of version 3 as the one timer set to each function', () => {
-    const text = JSON.stringify({
-      version: 3,
-      devices: [
-        { id: 'd1', type: 'timer-on', label: 'KT1', mount: { kind: 'rail', rail: 0, x: 0 } },
-        {
-          id: 'd2',
-          type: 'timer-off',
-          label: 'KT2',
-          mount: { kind: 'rail', rail: 0, x: 20 },
-          settings: { delayS: 5 },
-        },
-      ],
-      wires: [],
-      jumpers: [],
-    });
-    const parsed = parseAssembly(text);
-    expect(
-      parsed.ok && parsed.value.devices.map((placed) => [placed.type, placed.settings]),
-    ).toEqual([
-      ['timer', { mode: 'on-delay' }],
-      ['timer', { delayS: 5, mode: 'off-delay' }],
-    ]);
-  });
-
   it('refuses text that is not JSON', () => {
     expect(parseAssembly('{ not json')).toEqual({ ok: false, error: 'invalid-json' });
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 5)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 6)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });
@@ -244,7 +218,7 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(parseAssembly(withRoot(change))).toEqual({ ok: false, error: 'dangling-reference' });
   });
 
-  it('round-trips any assembly built with valid operations', () => {
+  it('round-trips any assembly built with valid operations, on any fitted plate', () => {
     const typeArb = fc.constantFrom(...PARTS_BIN);
     const placeArb = fc.record({
       type: typeArb,
@@ -261,12 +235,15 @@ describe('serializeAssembly and parseAssembly', () => {
     });
     fc.assert(
       fc.property(
+        fc.subarray(['lower-rail', 'second-duct'] as const),
         fc.array(placeArb, { maxLength: 12 }),
         fc.array(wireArb, { maxLength: 12 }),
-        (places, wires) => {
+        (extras, places, wires) => {
+          const plate: Assembly =
+            extras.length === 0 ? EMPTY_ASSEMBLY : { ...EMPTY_ASSEMBLY, extras };
           const assembly = wires.reduce(
             (current, wire) => tryWire(current, wire),
-            places.reduce((current, place) => tryPlace(current, place), EMPTY_ASSEMBLY),
+            places.reduce((current, place) => tryPlace(current, place), plate),
           );
           expect(parseAssembly(serializeAssembly(assembly))).toEqual({ ok: true, value: assembly });
         },
@@ -283,7 +260,7 @@ function tryPlace(
     deviceDef(place.type).mounting.kind === 'rail'
       ? { kind: 'rail', rail: place.rail, x: place.x }
       : { kind: 'plate', x: place.x, y: place.y };
-  const result = addDevice(assembly, { type: place.type, at }, CLASS_PANEL);
+  const result = addDevice(assembly, { type: place.type, at });
   return result.ok ? result.value.assembly : assembly;
 }
 

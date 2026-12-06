@@ -30,7 +30,7 @@
     fill="url(#perforation)"
   />
 
-  @for (rail of panel.rails; track $index) {
+  @for (rail of store.layout().rails; track $index) {
     <g class="rail">
       <rect
         class="profile"
@@ -56,7 +56,7 @@
     </g>
   }
 
-  @for (duct of panel.ducts; track $index) {
+  @for (duct of store.layout().ducts; track $index) {
     <g class="duct">
       <rect
         class="body"

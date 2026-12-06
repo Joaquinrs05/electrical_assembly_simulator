@@ -129,3 +129,21 @@ li + li {
     display: none;
   }
 }
+
+.section {
+  padding: 0.6rem 1rem 0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.extra {
+  grid-template-columns: 1.6rem 1fr;
+  cursor: pointer;
+
+  &[aria-pressed='true'] .code {
+    color: #2f9e44;
+  }
+}

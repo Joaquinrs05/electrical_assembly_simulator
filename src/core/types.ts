@@ -99,11 +99,16 @@ export interface Jumper {
   readonly to: string;
 }
 
+/** A rail or duct that is not always on the plate: the user fits it from the parts bin. */
+export type PanelExtra = 'lower-rail' | 'second-duct';
+
 /** Everything the user has built on the panel. */
 export interface Assembly {
   readonly devices: readonly Device[];
   readonly wires: readonly Wire[];
   readonly jumpers: readonly Jumper[];
+  /** Extra rails and ducts fitted on the plate; none if absent. */
+  readonly extras?: readonly PanelExtra[];
 }
 
 /** The outcome of an operation that can fail with a known reason. */

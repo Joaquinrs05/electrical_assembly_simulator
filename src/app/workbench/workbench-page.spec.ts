@@ -30,7 +30,9 @@ async function render(): Promise<{
 describe('WorkbenchPage', () => {
   it('lists every device of the class panel in the parts bin', async () => {
     const { element } = await render();
-    expect(element.querySelectorAll('app-parts-bin .part')).toHaveLength(PARTS_BIN.length);
+    expect(element.querySelectorAll('app-parts-bin .part:not(.extra)')).toHaveLength(
+      PARTS_BIN.length,
+    );
   });
 
   it('suggests the first step while the panel is empty', async () => {
@@ -169,5 +171,24 @@ describe('WorkbenchPage', () => {
     const timer = store.assembly().devices.find((device) => device.type === 'timer');
     expect(timer?.settings).toEqual({ mode: 'off-delay' });
     expect(dial()?.getAttribute('aria-label')).toBe('Función de KT1: a la desconexión');
+  });
+
+  it('fits the lower rail and the second duct from the parts bin, and takes them off again', async () => {
+    const { element, store, refresh } = await render();
+    const count = (selector: string) => element.querySelectorAll(`app-panel ${selector}`).length;
+    const toggle = (name: string) =>
+      [...element.querySelectorAll<HTMLButtonElement>('app-parts-bin .extra')].find((button) =>
+        button.textContent.includes(name),
+      );
+    expect([count('.rail'), count('.duct')]).toEqual([1, 2]);
+    toggle('Carril DIN de abajo')?.click();
+    toggle('Segunda canaleta')?.click();
+    await refresh();
+    expect([count('.rail'), count('.duct')]).toEqual([2, 3]);
+    expect(store.assembly().extras).toEqual(['lower-rail', 'second-duct']);
+    expect(toggle('Carril DIN de abajo')?.getAttribute('aria-pressed')).toBe('true');
+    toggle('Carril DIN de abajo')?.click();
+    await refresh();
+    expect(count('.rail')).toBe(1);
   });
 });

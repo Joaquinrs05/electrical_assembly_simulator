@@ -29,6 +29,9 @@ export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
   'invalid-label':
     'La etiqueta lleva letras y números, hasta 12; si la pieza hace varios papeles, sepáralos con «/», como P/M.',
   'duplicate-label': 'Esa etiqueta ya la tiene otra pieza.',
+  'already-fitted': 'Eso ya está puesto en la placa.',
+  'not-fitted': 'Eso no está puesto en la placa.',
+  'rail-in-use': 'Quita antes las piezas de ese carril.',
 };
 
 /** What the user reads when a saved assembly cannot be loaded. */

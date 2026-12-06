@@ -26,4 +26,24 @@
       </button>
     </li>
   }
+  <li class="section">Placa</li>
+  @for (item of extras; track item.extra) {
+    <li>
+      <button
+        type="button"
+        class="part extra"
+        [attr.aria-pressed]="fitted(item.extra)"
+        [attr.aria-disabled]="store.locked()"
+        (click)="store.toggleExtra(item.extra)"
+      >
+        <span class="code" aria-hidden="true">{{ fitted(item.extra) ? '✓' : '+' }}</span>
+        <span class="text">
+          <span class="name">{{ item.name }}</span>
+          <span class="model">{{
+            fitted(item.extra) ? 'Puesto: tócalo para quitarlo' : 'Tócalo para ponerlo'
+          }}</span>
+        </span>
+      </button>
+    </li>
+  }
 </ul>

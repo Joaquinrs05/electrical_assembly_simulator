@@ -5,11 +5,14 @@ import {
   addJumper,
   addWire,
   deviceDef,
+  fitExtra,
+  fittedPanel,
   mountForDrop,
   moveDevice,
   overloadedTerminals,
   parseAssembly,
   removeDevice,
+  removeExtra,
   removeJumper,
   removeWire,
   renameDevice,
@@ -21,6 +24,7 @@ import {
   type AssemblyError,
   type Device,
   type DeviceType,
+  type PanelExtra,
   type Point,
   type Result,
   type TerminalRef,
@@ -79,6 +83,8 @@ export class AssemblyStore {
   readonly locked = computed(() => this.lockReason() !== null);
   readonly wireColor = signal<WireColor>('black');
   readonly overloaded = computed(() => overloadedTerminals(this.state()));
+  /** The plate with the rails and ducts fitted on it. */
+  readonly layout = computed(() => fittedPanel(this.state().extras));
   /** Whether the user has placed anything yet (the mains feed is always there). */
   readonly empty = computed(() =>
     this.state().devices.every((device) => deviceDef(device.type).fixed === true),
@@ -135,7 +141,7 @@ export class AssemblyStore {
   /** Where the device in hand would go if dropped with its centre at `centre`. */
   previewPlacement(centre: Point): Device | null {
     const type = this.placingType();
-    const at = type === null ? null : mountForDrop(type, centre);
+    const at = type === null ? null : mountForDrop(type, centre, this.layout());
     if (type === null || at === null) {
       return null;
     }
@@ -149,7 +155,7 @@ export class AssemblyStore {
     if (type === null || !this.editable()) {
       return;
     }
-    const at = mountForDrop(type, centre);
+    const at = mountForDrop(type, centre, this.layout());
     if (at === null) {
       this.board.error('Suelta la pieza sobre un carril DIN.');
       return;
@@ -166,7 +172,7 @@ export class AssemblyStore {
   /** Where a device would go if dragged so that its centre is at `centre`. */
   previewMove(id: string, centre: Point): Device | null {
     const device = this.device(id);
-    const at = device === undefined ? null : mountForDrop(device.type, centre);
+    const at = device === undefined ? null : mountForDrop(device.type, centre, this.layout());
     if (at === null || this.locked()) {
       return null;
     }
@@ -180,7 +186,7 @@ export class AssemblyStore {
       return;
     }
     const device = this.device(id);
-    const at = device === undefined ? null : mountForDrop(device.type, centre);
+    const at = device === undefined ? null : mountForDrop(device.type, centre, this.layout());
     if (at === null) {
       this.board.error('Suelta la pieza sobre un carril DIN.');
       return;
@@ -261,24 +267,12 @@ export class AssemblyStore {
    * is allowed with the power on. Returns whether it was set.
    */
   setTimerDelay(id: string, delayS: number): boolean {
-    const result = setDelay(this.state(), id, delayS);
-    if (!result.ok) {
-      this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
-      return false;
-    }
-    this.commit(result.value);
-    return true;
+    return this.apply(setDelay(this.state(), id, delayS));
   }
 
   /** Turns the function dial of a timer relay, allowed with the power on. Returns whether it was set. */
   setTimerMode(id: string, mode: TimerMode): boolean {
-    const result = setTimerMode(this.state(), id, mode);
-    if (!result.ok) {
-      this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
-      return false;
-    }
-    this.commit(result.value);
-    return true;
+    return this.apply(setTimerMode(this.state(), id, mode));
   }
 
   /**
@@ -286,13 +280,16 @@ export class AssemblyStore {
    * label is not wiring, so it can be changed with the power on. Returns whether it was changed.
    */
   rename(id: string, label: string): boolean {
-    const result = renameDevice(this.state(), id, label);
-    if (!result.ok) {
-      this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
-      return false;
+    return this.apply(renameDevice(this.state(), id, label));
+  }
+
+  /** Fits an extra rail or duct on the plate, or takes it off if it is fitted. */
+  toggleExtra(extra: PanelExtra): void {
+    if (!this.editable()) {
+      return;
     }
-    this.commit(result.value);
-    return true;
+    const fitted = (this.state().extras ?? []).includes(extra);
+    this.apply(fitted ? removeExtra(this.state(), extra) : fitExtra(this.state(), extra));
   }
 
   /** The assembly as a JSON file's contents. */

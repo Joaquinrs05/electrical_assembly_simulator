@@ -1,6 +1,6 @@
 import { deviceDef, isDeviceType } from './catalog';
 import type { TimerMode } from './electrical';
-import { CLASS_PANEL, type PanelDef } from './geometry';
+import { CLASS_PANEL, fittedPanel, type PanelDef } from './geometry';
 import {
   WIRE_COLORS,
   fail,
@@ -11,6 +11,7 @@ import {
   type DeviceType,
   type Jumper,
   type Mount,
+  type PanelExtra,
   type Result,
   type TerminalRef,
   type Wire,
@@ -22,9 +23,11 @@ import {
  * Version 2 added the fixed mains feed (device `feed`) and wires to it. Version 3 added device
  * settings, such as the delay of a timer relay. Version 4 made the on-delay and off-delay timers
  * one multifunction timer with its function in its settings; older timers are read as it.
+ * Version 5 made the lower rail and the second duct extras the user fits; an older panel keeps
+ * the lower rail if devices are on it.
  */
-export const ASSEMBLY_FORMAT_VERSION = 4;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, ASSEMBLY_FORMAT_VERSION];
+export const ASSEMBLY_FORMAT_VERSION = 5;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, ASSEMBLY_FORMAT_VERSION];
 
 /** The timers of version 3, one device per function, and the function each one is. */
 const OLD_TIMERS: Readonly<Record<string, TimerMode>> = {
@@ -46,8 +49,13 @@ type Fields = Readonly<Record<string, unknown>>;
 
 /** The assembly as versioned JSON, for localStorage and for exporting to a file. */
 export function serializeAssembly(assembly: Assembly): string {
-  const { devices, wires, jumpers } = assembly;
-  return JSON.stringify({ version: ASSEMBLY_FORMAT_VERSION, devices, wires, jumpers }, null, 2);
+  const { devices, wires, jumpers, extras } = assembly;
+  const fitted = extras === undefined || extras.length === 0 ? {} : { extras };
+  return JSON.stringify(
+    { version: ASSEMBLY_FORMAT_VERSION, devices, wires, jumpers, ...fitted },
+    null,
+    2,
+  );
 }
 
 /** Reads an assembly saved by `serializeAssembly`, checking its shape and every reference in it. */
@@ -82,7 +90,12 @@ function readAssembly(root: Fields, panel: PanelDef): Result<Assembly, ParseErro
   if (!Array.isArray(devices) || !Array.isArray(wires) || !Array.isArray(jumpers)) {
     return fail('invalid-shape');
   }
-  const readDevices = readAll(devices, (value) => readDevice(value, panel));
+  const extras = readExtras(root, devices, panel);
+  if (extras === null) {
+    return fail('invalid-shape');
+  }
+  const fitted = fittedPanel(extras, panel);
+  const readDevices = readAll(devices, (value) => readDevice(value, fitted));
   if (!readDevices.ok) {
     return readDevices;
   }
@@ -94,7 +107,41 @@ function readAssembly(root: Fields, panel: PanelDef): Result<Assembly, ParseErro
   if (!readJumpers.ok) {
     return readJumpers;
   }
-  return ok({ devices: readDevices.value, wires: readWires.value, jumpers: readJumpers.value });
+  const assembly = {
+    devices: readDevices.value,
+    wires: readWires.value,
+    jumpers: readJumpers.value,
+  };
+  return ok(extras.length === 0 ? assembly : { ...assembly, extras });
+}
+
+/**
+ * The extras fitted on the plate. Version 5 lists them; before, every rail and duct was on the
+ * plate, and a panel keeps the extra rails that devices are on.
+ */
+function readExtras(
+  root: Fields,
+  devices: readonly unknown[],
+  panel: PanelDef,
+): PanelExtra[] | null {
+  const known = [...panel.rails, ...panel.ducts].flatMap((item) =>
+    item.extra === undefined ? [] : [item.extra],
+  );
+  if (root['version'] === ASSEMBLY_FORMAT_VERSION) {
+    const listed = root['extras'] ?? [];
+    return Array.isArray(listed) && listed.every((extra) => known.includes(extra as PanelExtra))
+      ? (listed as PanelExtra[])
+      : null;
+  }
+  const rails = new Set(
+    devices.flatMap((value) => {
+      const mount = isFields(value) ? value['mount'] : undefined;
+      return isFields(mount) && typeof mount['rail'] === 'number' ? [mount['rail']] : [];
+    }),
+  );
+  return panel.rails.flatMap((rail, index) =>
+    rail.extra !== undefined && rails.has(index) ? [rail.extra] : [],
+  );
 }
 
 function readAll<T>(
