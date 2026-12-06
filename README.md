@@ -8,24 +8,25 @@ The interface is in Spanish, the language of the course.
 
 _The class panel, the first one to be simulated._
 
-![The simulator's workbench with the panel powered: relay K1 holds itself on, the on-delay timer KT1 has switched and the red light of H1 is lit](docs/workbench.png)
+![The simulator's workbench with a work order open: the schematic of a start-stop beside the panel, and the check marking a missing wire from K1:24 to H1:X1 on both](docs/workbench.png)
 
-_The simulator today (phase F2): a start-stop circuit with self-holding. S1 has started relay K1, which holds itself on, and three seconds later the on-delay timer KT1 has switched and lit the red light of H1. K2, the contactor KM1 and the off-delay timer KT2 are placed but not wired yet._
+_The simulator today (phase F3a): a work order opened from a CADe_SIMU file, with its schematic beside the panel and every device labelled as in it. The check has found a missing wire, from K1:24 to H1:X1, and marks it in red on the schematic and on the panel; without it, H1 does not light when M is pressed. The schematic in the picture is one of the test circuits, not a class exercise._
 
 ## How it is used
 
-1. **Work order.** You get the schematic and the bill of materials, for example "start-stop of a relay with a pilot light".
-2. **Assembly.** You drag each device from the parts bin to a DIN rail, where it snaps into place.
+1. **Work order.** You open the exercise's CADe_SIMU schematic (`.cad`) from your computer. The simulator redraws it beside the panel and lists the material it needs.
+2. **Assembly.** You drag each device from the parts bin to a DIN rail, where it snaps into place, and give it its label in the schematic (K1, M, H1…).
 3. **Wiring.** You click a terminal and then another, and a wire of the chosen colour runs between them. Terminal blocks are joined with jumpers, and a terminal with more than two wires raises a warning.
-4. **Review.** It checks that every connection in the schematic is there, that none is extra, and how tidy the wiring is.
+4. **Review.** It checks the material, that every connection in the schematic is there and none is extra, and that the panel behaves like the schematic. How tidy the wiring is comes in F3b.
 5. **Power on.** You switch the circuit breaker on and test: you press the buttons, the pilot lights turn on, the relay clicks and the timer runs. A short circuit trips the breaker.
 6. **Result.** It shows which tests pass and what fails, marked on the schematic and on the panel.
 
 Modes:
 
-- **Guided:** highlights the next connection.
-- **Exam:** you only get the schematic, and it is checked at the end.
-- **Free:** you build whatever you want.
+- **Practice:** the schematic and its material; you check whenever you like.
+- **Exam:** you only get the schematic, and it is checked when you hand it in.
+- **Free:** you build whatever you want, with no work order open.
+- **Guided** (F3b): highlights the next connection.
 - **Fault** (later): the panel comes with a fault, and you find it with the multimeter.
 
 ## The class panel
@@ -41,8 +42,9 @@ A perforated mounting plate with two DIN rails and three cable ducts, and the de
 | Double pilot light (CHNT ND9) | X1-X2 per light | Lights at its rated voltage (24 V or 230 V); burns out above it |
 | Push-button station: emergency stop, start, stop | NC, NO, NC | Mounted on the plate, not on the rail. The emergency stop stays latched until it is turned |
 | Relay with socket, 2 or 3 changeover contacts | A1-A2, 11-12-14, 21-22-24, 31-32-34 | With the coil energized, each changeover switches: x1 is the common, x2 the NC and x4 the NO contact |
-| Timer relay | A1-A2, 15-16-18 | On-delay: switches T s after it is powered. Off-delay: switches at once and switches back T s after power is removed |
+| Timer relay | A1-A2, 15-16-18 | On-delay: switches T s after it is powered. Off-delay: switches at once and switches back T s after power is removed. One changeover for now: exercise 7 and one exam need two, pending a photo of the class timer |
 | Contactor | A1-A2, 1-2 / 3-4 / 5-6, 13-14, 21-22 | Like a relay, with power contacts |
+| Three-wire sensor | BN +, BU −, BK output | Its output gives +24 V while it is powered and detects (PNP assumed) |
 | LOGO! 12/24RCE | L+, M, I1-I8, Q1-Q4 (1-2) | Runs the exercise's program |
 
 ## Why build it
@@ -88,15 +90,11 @@ type TerminalRef = `${string}:${string}`;      // 'K1:A1'
 interface DeviceState { pressed?: boolean; energized?: boolean; elapsed?: number; tripped?: boolean; burnt?: boolean }
 interface Net { terminals: TerminalRef[]; potential: 'L' | 'N' | '+24' | '0V' | null }
 
-// WORK ORDER
-interface WorkOrder {
-  title: string;
-  schematic: string;                               // the CADe_SIMU .cad file it comes from
-  materials: { kind: DeviceKind; label: string }[];
-  nets: TerminalRef[][];                           // [['S1:14', 'K1:14', 'K1:A1'], …]
-  steps: Step[];                                   // press S1 · wait 3 s · press S0
-  logo?: LogoProgram;                              // the LOGO program, if the exercise has one
-}
+// WORK ORDER: a CADe_SIMU schematic the user opens, and the circuit it asks for
+interface WorkOrder { name: string; schematic: Schematic; circuit: Circuit }
+interface Circuit { devices: CircuitDevice[]; elements: CircuitElement[]; netCount: number }
+interface CircuitDevice { name: string; kind: 'relay' | 'timer-on' | …; types: DeviceType[]; delayS: number | null }
+interface CircuitElement { device: number; kind: 'coil' | 'contact' | 'lamp' | …; contact: 'no' | 'nc' | null; nets: number[] }
 ```
 
 The key is `DeviceDef`. The engine doesn't know what a contactor is: it only asks each device what it joins inside, which loads it has and how it updates. Adding a new device takes one file in the catalog, without touching the engine.
@@ -114,34 +112,36 @@ It is a switch-level model: it says what is connected to what and what is live, 
 
 ### Checker
 
-- **Connections:** it uses the same union-find, but only with wires, jumpers and terminal blocks, without the contacts. Each net of the exercise has to end up in a single group, and no group may join two nets. Any way of joining them is valid, as a chain or as a star, and passing through terminal blocks doesn't count as an error. It compares graphs, not drawings.
-- **Contact assignment:** CADe_SIMU draws relay contacts as 13-14 (NO) and 11-12 (NC), but the class relays have changeover contacts (11-12-14, 21-22-24, …). The checker tries every valid assignment of the schematic's contacts to the changeovers and keeps the best one, just as you choose which changeover to use on the real panel.
-- **Function:** the `steps` run on your assembly and on the solution, which is built automatically by joining each net. Then the pilot lights and coils are compared at each step, like integration tests. Nobody has to write the expected result by hand.
-- **Workmanship:** like the review sheet used in class, it flags untidy wiring even when the circuit works: more than two wires on a terminal, wrong colours, wires outside the ducts, or field devices that aren't wired through terminal blocks.
+- **Devices:** each schematic device is found by its label on the panel: K1 for −K1. A device can carry several names separated by «/», like the push-button station (P/M) or a double pilot (L1/L2). The mains, the breaker and the power supply are also found by type when there is just one.
+- **Connections:** it uses the same union-find, but only with wires, jumpers and what is joined for good inside a device (the clamps of a terminal block, the twin outputs of the power supply), without the contacts. Each net of the schematic has to end up in a single group, and no group may join two nets. Any way of joining them is valid, as a chain or as a star, and passing through terminal blocks doesn't count as an error. It compares graphs, not drawings.
+- **Contact assignment:** CADe_SIMU draws relay contacts as 13-14 (NO) and 11-12 (NC), but the class relays have changeover contacts (11-12-14, 21-22-24, …). A depth-first search places every part of the schematic in a slot of its device: any changeover, either way round, and an NO and an NC contact on one changeover when they share their common, just as you choose on the real panel. With mistakes in the wiring no placement fits perfectly, and each part goes where it agrees best with the wiring, so the mistakes can be named.
+- **Function:** nobody writes test steps or expected results. The checker operates your panel and the ideal wiring of your same devices side by side: each button and sensor, pairs of them, and a fixed pseudo-random sequence, waiting for the timers. The first time a lamp, a coil or a trip differs, it shows the steps that led there.
+- **Verdict:** correct; works but not as drawn; does not work; or incomplete, when devices are missing or wrong and the function cannot be tested.
+- **Workmanship** (F3b): like the review sheet used in class, it will flag untidy wiring even when the circuit works: more than two wires on a terminal, wrong colours, wires outside the ducts, or field devices that aren't wired through terminal blocks.
 
 ### Work orders and the CADe_SIMU reader
 
-The exercises come from the course's CADe_SIMU circuits: relay circuits 1 to 8, the contactor circuit, the exam reviews, and the LOGO practices 3.1 and 3.2.
+The exercises are the course's CADe_SIMU circuits. They are not in this repository: you open your own `.cad` from your computer, and it stays in your browser. The specs use small schematics written for them in the same format.
 
-The reader merges the symbols that share a label into one device (coil -K1 and contact -K1) and joins the wires by their coordinates, so the `materials` and the `nets` come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Only the `steps`, and the LOGO program if there is one, are written by hand, because `.lsc` files aren't read. Every relay exercise also gets the common power section (mains → breaker → power supply), even if the `.cad` doesn't draw it. If a `.cad` doesn't parse, that exercise is written by hand.
+The reader merges the symbols that share a label into one device (coil −K1 and contact −K1) and joins the wires by their coordinates, so the material and the nets come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Every L and N symbol is the same line and neutral, a breaker drawn twice (over the control and the power circuits) is one device, and when the `.cad` draws no breaker the mains feeds the rest through one, as on the class panel. A lamp that contacts can bring the mains asks for a 230 V pilot. LOGO schematics come in F4.
 
 > [!NOTE]
 > **The `.cad` format (CADe_SIMU V4.2)**
 >
-> - It is a single line of ASCII text. Each symbol carries its code, its label and the names of its pins: `*idx*code#label##pin1#pin2#...*flags*x*y*...`
+> - It is a single line of `*`-separated text. Each record is an index, `code#label##name#name#…` and numbers up to one that ends in `#`: the symbol's origin is at fields 8 and 9, a wire's ends at 8 to 11. The records end with `$$$`. Files are written in Windows-1252.
 > - Codes:
->   - push buttons and switches: 8000/8001 NO/NC push button, 8004/8005 another push button style, 8008 NO switch;
->   - contacts: 7000/7001 NO/NC auxiliary contact, 7004/7005 on-delay timed contact NO/NC, 7008/7009 off-delay timed contact NO/NC, 2001 contactor power contacts;
->   - coils and loads: 9000 coil, 9004/9005 on-delay/off-delay timer coil (with its seconds), 9008 pilot light;
->   - sensors: 7506 two-wire detector, 7501/7507 other sensors;
->   - supply and protection: 6008 circuit breaker, 3000/3001 L/N, 3014 24 V power supply;
+>   - push buttons: 8000/8001 NO/NC, 8004/8005 another NO/NC style;
+>   - contacts: 7000/7001 NO/NC auxiliary contact, 7004/7005 on-delay timed contact NO/NC, 7008/7009 off-delay timed contact NO/NC, 2001 contactor main contacts;
+>   - coils and loads: 9000 coil, 9004/9005 on-delay/off-delay timer coil, 9008 pilot light;
+>   - sensors: 7506 two-wire, 7501/7507 three-wire (+, −, output);
+>   - supply and protection: 6008 two-pole breaker, 3000/3001 L/N, 3014 24 V power supply;
 >   - controller: 10202 LOGO;
 >   - wiring: 4000/4009 wire on +/L and −/N, 4018 plain wire, 4001 junction point;
 >   - drawing: 20000 title block.
+> - Pins, all upright: two-pin symbols at (x, y) and (x, y+12); the power supply's L and N at (x, y) and (x+6, y), + and − 18 below; the breaker's 1 and 3 above, 2 and 4 21 below; the main contacts' 1 3 5 above, 2 4 6 12 below; the three-wire sensor's output at (x+9, y+6). A timer coil writes its seconds after its pins: `A1#A2#0#3` is 3 s.
+> - Wires join at their ends and at junction points. A wire that reaches the middle of another one, or crosses it, does not join it.
 >
->   The meanings of 8004/8005, 7005/7009, 7501/7507 and 4018 are inferred from the files and will be confirmed when the reader is written.
-> - Two-pin symbols have their pins at (x, y) and (x, y+12), on a grid of 3.
-> - Wires are stored normalized (x1 ≤ x2, y1 ≤ y2). A wire that reaches the middle of another one only connects if there is a junction point (4001).
+> All of it was checked on the twelve class files: every wire ends on a pin, and every circuit reads as drawn.
 
 ### Folders
 
@@ -153,11 +153,11 @@ src/core/             pure TypeScript + tests
 ├─ assembly.ts        placing devices and running wires
 ├─ nets.ts            union-find
 ├─ simulator.ts       the cycle
-├─ checker.ts
-└─ cade-simu/         CADe_SIMU reader
-src/app/              Angular: panel, device, wire, parts bin, work order, result,
-                      and the assembly store (signals)
-public/work-orders/   the .cad and the steps of each work order
+├─ cade-simu/         CADe_SIMU reader: records, symbols, schematic, circuit
+├─ checker/           matching by label, placement, connections, behaviour test
+└─ work-order.ts      the open work order and how it is saved
+src/app/              Angular: panel, device, wire, parts bin, work order (schematic,
+                      material, result), and the stores (signals)
 ```
 
 ### First tests
@@ -171,7 +171,7 @@ They act as the specification of the core:
 5. A 3 s on-delay timer switches at 3 s, not before.
 6. A relay that cuts its own coil raises the chattering warning.
 7. The checker accepts the same circuit wired as a chain and as a star, accepts any valid contact assignment, and detects two nets joined together.
-8. `Ejercicio 1.cad` yields the right materials and nets.
+8. A schematic written in the CADe_SIMU format yields the right devices and nets.
 
 ## Roadmap
 
@@ -182,14 +182,14 @@ Each phase leaves something that can already be used.
 | F0 · Panel | Angular project with the core and Vitest. Plate, DIN rails and ducts like the class panel. Parts bin with the breaker, power supply, terminal blocks, push buttons, pilot lights and push-button station. Coloured wires. Save and load | Done |
 | F1 · Power | The simulation cycle: you press, the pilot lights turn on, and the protection trips on a short circuit | Done |
 | F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | Done |
-| F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | Next |
-| F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | — |
+| F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | Done |
+| F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Next |
 | F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2 | — |
-| F5 · Extras | Multimeter and fault mode, selector switch, limit switch, three-wire sensor, thermal relay and motor, offline use | Whenever there's time |
+| F5 · Extras | Multimeter and fault mode, selector switch, limit switch, thermal relay and motor, offline use | Whenever there's time |
 
 ## Still to verify on the real panel
 
-The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, timer relays, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending.
+The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, timer relays, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so are the number of changeovers of the timer relay (exercise 7 and one exam need two) and whether the three-wire sensors are PNP.
 
 ## Development
 
