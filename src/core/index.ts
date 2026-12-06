@@ -5,7 +5,9 @@
 export {
   EMPTY_ASSEMBLY,
   MAINS_FEED_DEVICE,
+  MAX_DELAY_S,
   MAX_WIRES_PER_TERMINAL,
+  MIN_DELAY_S,
   addDevice,
   addJumper,
   addWire,
@@ -14,6 +16,7 @@ export {
   removeDevice,
   removeJumper,
   removeWire,
+  setDelay,
   withFeed,
   type Added,
   type AssemblyError,
@@ -22,10 +25,13 @@ export {
 export { type MountError, type PlaceRequest } from './mounting';
 export {
   CATALOG,
+  DEFAULT_DELAY_S,
   PARTS_BIN,
   STATION_BUTTONS,
+  delayOf,
   deviceDef,
   isDeviceType,
+  timerSwitched,
   type DeviceDef,
   type TerminalDef,
   type TerminalSide,
@@ -36,13 +42,17 @@ export {
   type ActuatorKind,
   type DeviceState,
   type LoadDef,
+  type LoadKind,
   type Potential,
+  type TimerDef,
+  type TimerMode,
 } from './electrical';
 export { terminalKey } from './nets';
 export { DC_V, MAINS_V } from './potentials';
 export {
   INITIAL_SIM,
   actuate,
+  advance,
   deviceState,
   plugIn,
   resetSimulation,
@@ -76,6 +86,7 @@ export {
   type Assembly,
   type Box,
   type Device,
+  type DeviceSettings,
   type DeviceType,
   type Jumper,
   type Mount,

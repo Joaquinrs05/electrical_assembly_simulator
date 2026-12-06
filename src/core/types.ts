@@ -23,7 +23,13 @@ export type DeviceType =
   | 'nd9-24v'
   | 'nd9-230v'
   | 'push-button-station'
-  | 'mains-feed';
+  | 'mains-feed'
+  | 'relay-2co'
+  | 'relay-3co'
+  | 'contactor'
+  | 'timer-on'
+  | 'timer-off'
+  | 'sensor-2w';
 
 /** A device clipped onto a DIN rail: `x` is its left edge, measured from the start of the rail. */
 export interface RailMount {
@@ -41,12 +47,18 @@ export interface PlateMount {
 
 export type Mount = RailMount | PlateMount;
 
+/** What the user has set on a device, such as the delay of a timer relay. */
+export interface DeviceSettings {
+  readonly delayS?: number;
+}
+
 /** A device placed on the panel. The `id` is internal and stable; the `label` is what the user sees (Q1, X3, S1…). */
 export interface Device {
   readonly id: string;
   readonly type: DeviceType;
   readonly label: string;
   readonly mount: Mount;
+  readonly settings?: DeviceSettings;
 }
 
 /** One terminal of one placed device. */

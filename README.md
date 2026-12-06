@@ -8,9 +8,9 @@ The interface is in Spanish, the language of the course.
 
 _The class panel, the first one to be simulated._
 
-![The simulator's workbench with the panel powered: the breaker is on, the push button S1 is held and the red light of H1 is lit](docs/workbench.png)
+![The simulator's workbench with the panel powered: relay K1 holds itself on, the on-delay timer KT1 has switched and the red light of H1 is lit](docs/workbench.png)
 
-_The simulator today (phase F1): the panel is assembled, wired and powered. The breaker is on, S1 is held and the red light of H1 is lit._
+_The simulator today (phase F2): a start-stop circuit with self-holding. S1 has started relay K1, which holds itself on, and three seconds later the on-delay timer KT1 has switched and lit the red light of H1. K2, the contactor KM1 and the off-delay timer KT2 are placed but not wired yet._
 
 ## How it is used
 
@@ -181,8 +181,8 @@ Each phase leaves something that can already be used.
 |---|---|---|
 | F0 · Panel | Angular project with the core and Vitest. Plate, DIN rails and ducts like the class panel. Parts bin with the breaker, power supply, terminal blocks, push buttons, pilot lights and push-button station. Coloured wires. Save and load | Done |
 | F1 · Power | The simulation cycle: you press, the pilot lights turn on, and the protection trips on a short circuit | Done |
-| F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | Next |
-| F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | — |
+| F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | Done |
+| F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | Next |
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | — |
 | F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2 | — |
 | F5 · Extras | Multimeter and fault mode, selector switch, limit switch, three-wire sensor, thermal relay and motor, offline use | Whenever there's time |

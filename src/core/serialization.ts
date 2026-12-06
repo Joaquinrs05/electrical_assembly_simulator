@@ -6,6 +6,7 @@ import {
   ok,
   type Assembly,
   type Device,
+  type DeviceSettings,
   type Jumper,
   type Mount,
   type Result,
@@ -16,11 +17,12 @@ import {
 
 /**
  * Version of the saved-assembly format. Changing the format means a new version and a migration.
- * Version 2 added the fixed mains feed (device `feed`) and wires to it; version 1 files are read
- * as they are, since they simply do not have it.
+ * Version 2 added the fixed mains feed (device `feed`) and wires to it. Version 3 added device
+ * settings, such as the delay of a timer relay. Older files are read as they are, since they
+ * simply do not have those.
  */
-export const ASSEMBLY_FORMAT_VERSION = 2;
-const READABLE_VERSIONS: readonly unknown[] = [1, ASSEMBLY_FORMAT_VERSION];
+export const ASSEMBLY_FORMAT_VERSION = 3;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, ASSEMBLY_FORMAT_VERSION];
 
 /** Why a saved assembly could not be read. */
 export type ParseError =
@@ -116,10 +118,28 @@ function readDevice(value: unknown, panel: PanelDef): Result<Device, ParseError>
     return fail('unknown-device-type');
   }
   const mount = readMount(value['mount'], panel);
-  if (mount?.kind !== deviceDef(type).mounting.kind) {
+  const settings = readSettings(value['settings']);
+  if (mount?.kind !== deviceDef(type).mounting.kind || settings === null) {
     return fail('invalid-shape');
   }
-  return ok({ id, type, label, mount });
+  return ok(
+    settings === undefined ? { id, type, label, mount } : { id, type, label, mount, settings },
+  );
+}
+
+/** Settings are optional; when present, a delay must be a positive number of seconds. */
+function readSettings(value: unknown): DeviceSettings | undefined | null {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!isFields(value)) {
+    return null;
+  }
+  const delayS = value['delayS'];
+  if (delayS === undefined) {
+    return {};
+  }
+  return typeof delayS === 'number' && Number.isFinite(delayS) && delayS > 0 ? { delayS } : null;
 }
 
 function readMount(value: unknown, panel: PanelDef): Mount | null {

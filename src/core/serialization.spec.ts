@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_ASSEMBLY, addDevice, addJumper, addWire, withFeed } from './assembly';
+import { EMPTY_ASSEMBLY, addDevice, addJumper, addWire, setDelay, withFeed } from './assembly';
 import { PARTS_BIN, deviceDef } from './catalog';
 import { CLASS_PANEL } from './geometry';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
@@ -73,12 +73,32 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(parseAssembly(serializeAssembly(assembly))).toEqual({ ok: true, value: assembly });
   });
 
+  it('reads assemblies saved before devices had settings (version 2)', () => {
+    const text = withRoot((root) => (root['version'] = 2));
+    expect(parseAssembly(text)).toEqual({ ok: true, value: sample() });
+  });
+
+  it('round-trips the delay set on a timer relay', () => {
+    const placed = addDevice(EMPTY_ASSEMBLY, {
+      type: 'timer-off',
+      at: { kind: 'rail', rail: 0, x: 0 },
+    });
+    if (!placed.ok) {
+      throw new Error(placed.error);
+    }
+    const timed = setDelay(placed.value.assembly, 'd1', 7.5);
+    if (!timed.ok) {
+      throw new Error(timed.error);
+    }
+    expect(parseAssembly(serializeAssembly(timed.value))).toEqual({ ok: true, value: timed.value });
+  });
+
   it('refuses text that is not JSON', () => {
     expect(parseAssembly('{ not json')).toEqual({ ok: false, error: 'invalid-json' });
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 3)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 4)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });
@@ -135,6 +155,13 @@ describe('serializeAssembly and parseAssembly', () => {
       (root: Record<string, unknown>) => {
         const wires = root['wires'] as Record<string, unknown>[];
         wires[0] = { ...wires[0], from: 'Q1:2' };
+      },
+    ],
+    [
+      'settings that are not a number of seconds',
+      (root: Record<string, unknown>) => {
+        const devices = root['devices'] as Record<string, unknown>[];
+        devices[0] = { ...devices[0], settings: { delayS: 'tres' } };
       },
     ],
     [

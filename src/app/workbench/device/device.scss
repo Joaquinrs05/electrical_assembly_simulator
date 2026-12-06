@@ -96,6 +96,11 @@
   fill: #c9cbc7;
 }
 
+.symbol,
+.symbol-bar {
+  pointer-events: none;
+}
+
 .symbol {
   fill: none;
   stroke: #fff;
@@ -268,6 +273,80 @@
 
 .print.light {
   fill: #e9ecee;
+}
+
+.relay-case {
+  fill: rgb(214 226 236 / 55%);
+  stroke: rgb(255 255 255 / 35%);
+  stroke-width: 0.4;
+}
+
+.coil {
+  fill: #b87333;
+}
+
+.armature {
+  stroke: #9aa3ab;
+  stroke-width: 1.6;
+}
+
+.schrack-cap {
+  fill: #f08a1c;
+}
+
+.relay-led,
+.timer-led,
+.sensor-led {
+  fill: #3a2a26;
+
+  &.on {
+    fill: #ff4636;
+    filter: url('#glow');
+  }
+}
+
+.timer-led.switched.on,
+.sensor-led.on {
+  fill: #ffc21a;
+}
+
+.contactor-face {
+  fill: #c9cac4;
+}
+
+.contactor-flag {
+  fill: #f3f3ef;
+
+  &.on {
+    fill: #2f9e44;
+  }
+}
+
+.dial {
+  fill: #2c3034;
+}
+
+.dial-pointer {
+  stroke: #fff;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.print.tiny {
+  font-size: 2.4px;
+  font-weight: 400;
+}
+
+.sensor-thread {
+  fill: #9fa6ad;
+}
+
+.sensor-face {
+  fill: #e07a1f;
+
+  &.detecting {
+    fill: #ffb347;
+  }
 }
 
 .supply-led {

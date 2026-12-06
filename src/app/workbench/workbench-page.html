@@ -13,6 +13,20 @@
   @for (problem of powerProblems(); track problem) {
     <p class="error">{{ problem }}</p>
   }
+  @if (selectedTimer(); as timer) {
+    <label class="setting">
+      Tiempo de {{ timer.label }}
+      <input
+        type="number"
+        [min]="delayRange.min"
+        [max]="delayRange.max"
+        step="0.1"
+        [value]="timer.delayS"
+        (change)="setDelay(timer.id, $event)"
+      />
+      s
+    </label>
+  }
   @if (busy()) {
     <button type="button" (click)="store.cancel()">Cancelar</button>
   }

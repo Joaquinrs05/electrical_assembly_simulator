@@ -21,12 +21,26 @@ export interface ActuatorDef {
   readonly name: string;
 }
 
-/** A lamp between two terminals that lights at its rated voltage and burns out above it. */
+/** A lamp lights up; a coil pulls in its contacts. */
+export type LoadKind = 'lamp' | 'coil';
+
+/** A lamp or a coil between two terminals: it works at its rated voltage and burns out above it. */
 export interface LoadDef {
   readonly id: string;
+  readonly kind: LoadKind;
   readonly a: string;
   readonly b: string;
   readonly ratedV: number;
+}
+
+/** On-delay: the contacts switch T s after the coil is energized. Off-delay: they switch at once and come back T s after it is released. */
+export type TimerMode = 'on-delay' | 'off-delay';
+
+/** The timing of a timer relay: which coil starts it and its default delay. */
+export interface TimerDef {
+  readonly mode: TimerMode;
+  readonly coil: string;
+  readonly defaultDelayS: number;
 }
 
 /** A terminal that a source holds at a potential. */
@@ -57,10 +71,20 @@ export interface DeviceState {
   readonly tripped: boolean;
   /** Loads that burnt out. */
   readonly burnt: readonly string[];
+  /** Coils that are energized. */
+  readonly energized: readonly string[];
+  /** Seconds since the coils last changed, which is what a timer counts. */
+  readonly sinceS: number;
 }
 
-/** A device nobody has touched yet. */
-export const DEFAULT_DEVICE_STATE: DeviceState = { actuated: [], tripped: false, burnt: [] };
+/** A device nobody has touched yet, whose coils have been off for ever. */
+export const DEFAULT_DEVICE_STATE: DeviceState = {
+  actuated: [],
+  tripped: false,
+  burnt: [],
+  energized: [],
+  sinceS: Number.POSITIVE_INFINITY,
+};
 
 /** A pair of terminals joined inside a device right now. */
 export type Link = readonly [string, string];

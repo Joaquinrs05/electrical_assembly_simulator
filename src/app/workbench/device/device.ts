@@ -2,8 +2,11 @@ import { Component, computed, input, output } from '@angular/core';
 import {
   DEFAULT_DEVICE_STATE,
   STATION_BUTTONS,
+  delayOf,
+  timerSwitched,
   type Box,
   type DeviceDef,
+  type DeviceSettings,
   type DeviceState,
   type DeviceType,
   type TerminalDef,
@@ -22,9 +25,18 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'nd9-230v': '#f3f3ef',
   'push-button-station': '#e4e5e1',
   'mains-feed': '#3a3f44',
+  'relay-2co': '#1f2124',
+  'relay-3co': '#1f2124',
+  contactor: '#dcdcd6',
+  'timer-on': '#eceae4',
+  'timer-off': '#eceae4',
+  'sensor-2w': '#c9ced3',
 };
 
 const TERMINAL_TEXT_GAP = 5.4;
+
+/** The timer dial goes from 0 to 10 s over three quarters of a turn, like the real potentiometers. */
+const DIAL = { cx: 9, cy: 34, length: 4.6, fullScaleS: 10, sweepDeg: 270 };
 
 /** Label tags are 14 mm wide, or as wide as the device when it is narrower, like a terminal block. */
 const TAG_WIDTH = 14;
@@ -32,10 +44,11 @@ const TAG_FONT = 5;
 const NARROW_TAG_FONT = 2.8;
 
 /**
- * Which part of the device to draw. The panel draws every body, then the wires, then every set of
- * terminals, so the screws sit on top of the wire ends, as on a real panel, and stay clickable.
+ * Which part of the device to draw. The panel draws every body, then the wires, then the controls
+ * (terminals, buttons, levers, slots) of every device, so the wires never cover what is clicked:
+ * the screws sit on top of the wire ends, as on a real panel.
  */
-export type DeviceLayer = 'whole' | 'body' | 'terminals';
+export type DeviceLayer = 'whole' | 'body' | 'controls';
 
 /** Pressing or letting go of one of the device's actuators. */
 export interface Operation {
@@ -83,6 +96,8 @@ export class DeviceComponent {
   readonly protecting = input(false);
   /** The classroom supply, shown by the indicator on the mains feed. */
   readonly supply = input<SupplyState>('off');
+  /** What the user has set on the device, such as a timer's delay. */
+  readonly settings = input<DeviceSettings | undefined>(undefined);
 
   readonly terminalPick = output<string>();
   readonly bodyGrab = output<PointerEvent>();
@@ -95,9 +110,32 @@ export class DeviceComponent {
   );
   protected readonly housing = computed(() => HOUSING[this.def().type]);
   protected readonly interactive = computed(() => !this.still() && !this.ghost());
-  protected readonly showBody = computed(() => this.layer() !== 'terminals');
-  protected readonly showTerminals = computed(() => this.layer() !== 'body');
+  protected readonly showBody = computed(() => this.layer() !== 'controls');
+  protected readonly showControls = computed(() => this.layer() !== 'body');
   protected readonly tabIndex = computed(() => (this.interactive() ? 0 : -1));
+  /** Any coil of the device is energized. */
+  protected readonly coilOn = computed(() => this.state().energized.length > 0);
+  /** For a timer relay: its delay, its coil and its contacts, and where the dial points. */
+  protected readonly timerFace = computed(() => {
+    const timer = this.def().timer;
+    if (timer === undefined) {
+      return null;
+    }
+    const delayS = delayOf(timer, this.settings());
+    const angle =
+      ((Math.min(delayS, DIAL.fullScaleS) / DIAL.fullScaleS) * DIAL.sweepDeg - 135) *
+      (Math.PI / 180);
+    return {
+      delay: String(delayS).replace('.', ','),
+      onDelay: timer.mode === 'on-delay',
+      energized: this.state().energized.includes(timer.coil),
+      switched: timerSwitched(timer, this.state(), delayS),
+      pointer: {
+        x: DIAL.cx + DIAL.length * Math.sin(angle),
+        y: DIAL.cy - DIAL.length * Math.cos(angle),
+      },
+    };
+  });
   protected readonly tag = computed(() => {
     const narrow = this.def().width < TAG_WIDTH;
     return {

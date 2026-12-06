@@ -40,6 +40,20 @@
     color: var(--signal-red);
   }
 
+  .setting {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    input {
+      width: 5rem;
+      padding: 0.2rem 0.4rem;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      font: inherit;
+    }
+  }
+
   .warning {
     padding-left: 0.5rem;
     border-left: 3px solid var(--signal-red);

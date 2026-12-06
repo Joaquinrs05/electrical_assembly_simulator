@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, type Point } from '../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
+import { FRAME_SCHEDULER } from './frame-scheduler';
 import { SimulationStore } from './simulation-store';
 
 const RAIL_Y = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
@@ -10,7 +11,12 @@ function at(x: number): Point {
 }
 
 function setup(): { assembly: AssemblyStore; simulation: SimulationStore } {
-  TestBed.configureTestingModule({ providers: [{ provide: ASSEMBLY_STORAGE, useValue: null }] });
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: ASSEMBLY_STORAGE, useValue: null },
+      { provide: FRAME_SCHEDULER, useValue: null },
+    ],
+  });
   return { assembly: TestBed.inject(AssemblyStore), simulation: TestBed.inject(SimulationStore) };
 }
 
@@ -113,5 +119,90 @@ describe('SimulationStore: a short before every breaker', () => {
     const { simulation } = setup();
     simulation.togglePower();
     expect(simulation.supply()).toBe('on');
+  });
+});
+
+/** Q1, V1, S1, the on-delay timer KT1 and H1: S1 starts KT1, whose 15-18 contact lights H1. */
+function buildTimerCircuit(assembly: AssemblyStore): void {
+  for (const [type, x] of [
+    ['mcb-2p', 80],
+    ['psu-24v', 200],
+    ['np9-green', 300],
+    ['timer-on', 330],
+    ['nd9-24v', 360],
+  ] as const) {
+    assembly.startPlacing(type);
+    assembly.placeAt(at(x));
+  }
+  for (const [from, to] of [
+    ['feed:L', 'd1:1'],
+    ['feed:N', 'd1:3'],
+    ['d1:2', 'd2:L'],
+    ['d1:4', 'd2:N'],
+    ['d2:+V1', 'd3:13'],
+    ['d3:14', 'd4:A1'],
+    ['d4:A2', 'd2:-V1'],
+    ['d2:+V2', 'd4:15'],
+    ['d4:18', 'd5:X1'],
+    ['d5:X2', 'd2:-V2'],
+  ] as const) {
+    wire(assembly, from, to);
+  }
+}
+
+describe('SimulationStore: relays and timers', () => {
+  it('lights H1 three seconds after S1 starts the on-delay timer', () => {
+    const { assembly, simulation } = setup();
+    buildTimerCircuit(assembly);
+    simulation.togglePower();
+    simulation.operate('d1', 'lever', 'press');
+    simulation.operate('d3', 'button', 'press');
+    expect(simulation.stateOf('d4').energized).toEqual(['A1-A2']);
+    simulation.advanceBy(2.9);
+    expect(simulation.simulation().lit).toEqual([]);
+    simulation.advanceBy(0.2);
+    expect(simulation.simulation().lit).toEqual([{ device: 'd5', load: 'X1-X2' }]);
+  });
+
+  it('lets the delay be turned with the power on', () => {
+    const { assembly, simulation } = setup();
+    buildTimerCircuit(assembly);
+    simulation.togglePower();
+    simulation.operate('d1', 'lever', 'press');
+    simulation.operate('d3', 'button', 'press');
+    simulation.advanceBy(3.5);
+    simulation.adjustDelay('d4', 10);
+    expect(assembly.assembly().devices.find((device) => device.id === 'd4')?.settings).toEqual({
+      delayS: 10,
+    });
+    expect(simulation.simulation().lit).toEqual([]);
+  });
+
+  it('says when a relay chatters', () => {
+    const { assembly, simulation } = setup();
+    for (const [type, x] of [
+      ['mcb-2p', 80],
+      ['psu-24v', 200],
+      ['relay-3co', 300],
+    ] as const) {
+      assembly.startPlacing(type);
+      assembly.placeAt(at(x));
+    }
+    for (const [from, to] of [
+      ['feed:L', 'd1:1'],
+      ['feed:N', 'd1:3'],
+      ['d1:2', 'd2:L'],
+      ['d1:4', 'd2:N'],
+      ['d2:+V1', 'd3:11'],
+      ['d3:12', 'd3:A1'],
+      ['d3:A2', 'd2:-V1'],
+    ] as const) {
+      wire(assembly, from, to);
+    }
+    simulation.togglePower();
+    simulation.operate('d1', 'lever', 'press');
+    expect(assembly.notice()?.text).toBe(
+      'K1 vibra: un contacto corta su propia bobina, así que no para de conectar y desconectar.',
+    );
   });
 });

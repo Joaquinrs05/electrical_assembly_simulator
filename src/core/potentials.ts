@@ -40,7 +40,8 @@ interface Marks {
 export function evaluate(assembly: Assembly, state: SimState): Evaluation {
   const graph = buildNets(
     assembly,
-    (device) => deviceDef(device.type).links?.(deviceState(state, device.id)) ?? [],
+    (device) =>
+      deviceDef(device.type).links?.(deviceState(state, device.id), device.settings ?? {}) ?? [],
   );
   const marks: Marks = { graph, sets: graph.nets.map(() => new Set<Potential>()) };
   if (state.supply) {
