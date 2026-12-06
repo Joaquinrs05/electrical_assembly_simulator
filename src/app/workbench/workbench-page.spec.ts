@@ -1,0 +1,69 @@
+import { TestBed } from '@angular/core/testing';
+import { CLASS_PANEL, PARTS_BIN } from '../../core';
+import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
+import { WorkbenchPage } from './workbench-page';
+
+async function render(): Promise<{
+  element: HTMLElement;
+  store: AssemblyStore;
+  refresh: () => Promise<void>;
+}> {
+  TestBed.configureTestingModule({
+    imports: [WorkbenchPage],
+    providers: [{ provide: ASSEMBLY_STORAGE, useValue: null }],
+  });
+  const fixture = TestBed.createComponent(WorkbenchPage);
+  await fixture.whenStable();
+  return {
+    element: fixture.nativeElement as HTMLElement,
+    store: TestBed.inject(AssemblyStore),
+    refresh: () => fixture.whenStable(),
+  };
+}
+
+describe('WorkbenchPage', () => {
+  it('lists every device of the class panel in the parts bin', async () => {
+    const { element } = await render();
+    expect(element.querySelectorAll('app-parts-bin .part')).toHaveLength(PARTS_BIN.length);
+  });
+
+  it('suggests the first step while the panel is empty', async () => {
+    const { element } = await render();
+    expect(element.querySelector('.status')?.textContent).toContain(
+      'Empieza por el magnetotérmico',
+    );
+  });
+
+  it('draws the devices and wires of the assembly on the panel', async () => {
+    const { element, store, refresh } = await render();
+    const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
+    store.startPlacing('mcb-2p');
+    store.placeAt({ x: 100, y: railY });
+    store.startPlacing('np9-green');
+    store.placeAt({ x: 200, y: railY });
+    store.pickTerminal({ device: 'd1', terminal: '2' });
+    store.pickTerminal({ device: 'd2', terminal: '13' });
+    await refresh();
+    const panel = element.querySelector('app-panel svg.panel');
+    expect(panel?.querySelectorAll('g[app-device]')).toHaveLength(2);
+    expect(panel?.querySelectorAll('g[app-wire]')).toHaveLength(1);
+    expect(panel?.querySelector('g[app-wire] [aria-label]')?.getAttribute('aria-label')).toBe(
+      'Cable negro de Q1:2 a S1:13',
+    );
+  });
+
+  it('warns about a terminal with more than two wires', async () => {
+    const { element, store, refresh } = await render();
+    const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
+    store.startPlacing('np9-green');
+    store.placeAt({ x: 200, y: railY });
+    for (const other of ['14', 'X1', 'X2']) {
+      store.pickTerminal({ device: 'd1', terminal: '13' });
+      store.pickTerminal({ device: 'd1', terminal: other });
+    }
+    await refresh();
+    expect(element.querySelector('.status .warning')?.textContent).toContain(
+      'S1:13 tiene 3 cables',
+    );
+  });
+});

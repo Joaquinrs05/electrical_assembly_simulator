@@ -2,8 +2,14 @@ import type { DeviceDef, TerminalDef } from './device-def';
 
 const SIZE = { width: 70, height: 190 };
 
-/** Vertical centres of the three buttons, from the top: stop, start, emergency stop. */
-const BUTTON_Y = { stop: 35, start: 95, emergency: 155 };
+/** The three buttons of the station, from the top, with the height of their centres. */
+export const STATION_BUTTONS = [
+  { role: 'stop', y: 35 },
+  { role: 'start', y: 95 },
+  { role: 'emergency', y: 155 },
+] as const;
+
+const [STOP, START, EMERGENCY] = STATION_BUTTONS;
 const TERMINAL_X = SIZE.width - 6;
 const TERMINAL_GAP = 7;
 
@@ -23,9 +29,9 @@ export const PUSH_BUTTON_STATION: DeviceDef = {
   mounting: { kind: 'plate' },
   ...SIZE,
   terminals: [
-    ...contactPair(['11', '12'], BUTTON_Y.stop),
-    ...contactPair(['23', '24'], BUTTON_Y.start),
-    ...contactPair(['31', '32'], BUTTON_Y.emergency),
+    ...contactPair(['11', '12'], STOP.y),
+    ...contactPair(['23', '24'], START.y),
+    ...contactPair(['31', '32'], EMERGENCY.y),
   ],
   numbering: {
     source:

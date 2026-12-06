@@ -7,6 +7,8 @@ import { PUSH_BUTTON_GREEN, PUSH_BUTTON_RED } from './push-button';
 import { PUSH_BUTTON_STATION } from './push-button-station';
 import { EARTH_TERMINAL_BLOCK, TERMINAL_BLOCK } from './terminal-block';
 
+export { STATION_BUTTONS } from './push-button-station';
+
 export type {
   DeviceDef,
   Numbering,

@@ -1,0 +1,41 @@
+// Lengths are in millimetres: the SVG's user unit.
+
+:host {
+  cursor: pointer;
+}
+
+path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.reach {
+  stroke: transparent;
+  stroke-width: 7;
+}
+
+.sheath {
+  stroke: rgb(0 0 0 / 55%);
+  stroke-width: 2.7;
+}
+
+.core {
+  stroke-width: 1.9;
+}
+
+.stripe {
+  stroke: #f2d40f;
+  stroke-width: 1.9;
+  stroke-dasharray: 3 3;
+  stroke-linecap: butt;
+}
+
+:host(.selected) .sheath,
+g:focus-visible .sheath {
+  stroke: var(--signal-yellow);
+  stroke-width: 3.6;
+}
+
+g:focus-visible {
+  outline: none;
+}

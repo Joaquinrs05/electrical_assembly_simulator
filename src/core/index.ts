@@ -21,6 +21,7 @@ export { type MountError, type PlaceRequest } from './mounting';
 export {
   CATALOG,
   PARTS_BIN,
+  STATION_BUTTONS,
   deviceDef,
   isDeviceType,
   type DeviceDef,

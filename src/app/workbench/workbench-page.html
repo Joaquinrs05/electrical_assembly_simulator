@@ -1,0 +1,17 @@
+<app-toolbar class="toolbar" />
+<app-parts-bin class="bin" />
+<app-panel class="panel" />
+
+<footer class="status" aria-live="polite">
+  @if (store.notice(); as notice) {
+    <p [class.error]="notice.tone === 'error'">{{ notice.text }}</p>
+  } @else if (empty()) {
+    <p>Empieza por el magnetotérmico: arrástralo al carril de arriba.</p>
+  }
+  @if (busy()) {
+    <button type="button" (click)="store.cancel()">Cancelar</button>
+  }
+  @for (warning of warnings(); track warning) {
+    <p class="warning">{{ warning }}</p>
+  }
+</footer>
