@@ -1,5 +1,6 @@
 import { deviceDef } from './catalog';
 import type { ActuatorDef, ActuatorKind, Potential } from './electrical';
+import { terminalKey } from './nets';
 import { evaluate, voltageAcross, type Evaluation, type Fault } from './potentials';
 import { deviceState, unplug, withDevice, type SimState } from './sim-state';
 import type { Assembly, TerminalRef } from './types';
@@ -143,13 +144,32 @@ export function simulate(assembly: Assembly, state: SimState): Simulation {
       break;
     }
     current = trip(current, breaker.id);
-    events.push({ kind: 'tripped', device: breaker.id, ...describe(fault) });
+    events.push({
+      kind: 'tripped',
+      device: breaker.id,
+      between: fault.potentials,
+      terminals: beyondBreaker(assembly, current, fault.terminals),
+    });
   }
   return cutSupply(assembly, current, events);
 }
 
 function clears(assembly: Assembly, state: SimState): boolean {
   return evaluate(assembly, state).faults.length === 0;
+}
+
+/** The fault's terminals that the open breaker leaves dead: the part of the circuit with the short. */
+function beyondBreaker(
+  assembly: Assembly,
+  opened: SimState,
+  terminals: readonly TerminalRef[],
+): readonly TerminalRef[] {
+  const { graph, potentials } = evaluate(assembly, opened);
+  const dead = terminals.filter((ref) => {
+    const net = graph.netOf.get(terminalKey(ref));
+    return net === undefined || (potentials[net] ?? []).length === 0;
+  });
+  return dead.length > 0 ? dead : terminals;
 }
 
 function trip(state: SimState, id: string): SimState {

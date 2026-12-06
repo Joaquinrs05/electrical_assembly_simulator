@@ -141,12 +141,14 @@ describe('simulate: test 2, short circuits', () => {
     expect(deviceState(simulate(shorted, rearmed).state, 'Q1').tripped).toBe(true);
   });
 
-  it('tells which terminals were joined', () => {
+  it('points at the terminals beyond the breaker, where the short is', () => {
     const shorted = withWires(PILOT_CIRCUIT, ['Q1:2', 'Q1:4']);
     const [event] = simulate(shorted, powered(shorted)).events;
-    expect(
-      event?.kind === 'tripped' ? event.terminals.map((t) => `${t.device}:${t.terminal}`) : [],
-    ).toEqual(expect.arrayContaining(['Q1:2', 'Q1:4', 'V1:L', 'V1:N']));
+    const keys =
+      event?.kind === 'tripped' ? event.terminals.map((t) => `${t.device}:${t.terminal}`) : [];
+    expect(keys).toEqual(expect.arrayContaining(['Q1:2', 'Q1:4', 'V1:L', 'V1:N']));
+    expect(keys).not.toContain(`${FEED}:L`);
+    expect(keys).not.toContain('Q1:1');
   });
 
   it('cuts the supply, without latching, when the short is before every breaker', () => {
