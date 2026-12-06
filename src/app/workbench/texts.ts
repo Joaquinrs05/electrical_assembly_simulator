@@ -71,7 +71,7 @@ export function eventText(
     case 'tripped':
       return `Ha saltado ${labelOf(event.device)}: hay un cortocircuito entre ${between(event.between)} (${sample(event.terminals, describe)}).`;
     case 'supply-cut':
-      return `Cortocircuito antes del magnetotérmico, entre ${between(event.between)} (${sample(event.terminals, describe)}): no llega tensión hasta que lo arregles.`;
+      return `Ha saltado la protección del aula: hay un cortocircuito entre ${between(event.between)} antes del magnetotérmico (${sample(event.terminals, describe)}). Quita la tensión y arréglalo.`;
     case 'burnt':
       return `Se ha fundido el piloto ${event.load} de ${labelOf(event.device)}: le llegan ${String(event.volts)} V y es de ${String(event.ratedV)} V.`;
   }

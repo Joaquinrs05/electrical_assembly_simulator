@@ -92,3 +92,26 @@ describe('SimulationStore', () => {
     expect(simulation.anyBurnt()).toBe(false);
   });
 });
+
+describe('SimulationStore: a short before every breaker', () => {
+  it('cuts the supply, says so once and shows it on the mains feed', () => {
+    const { assembly, simulation } = setup();
+    assembly.startPlacing('terminal-block');
+    assembly.placeAt(at(120));
+    wire(assembly, 'feed:L', 'd1:1');
+    wire(assembly, 'feed:N', 'd1:2');
+    simulation.togglePower();
+    expect(simulation.supply()).toBe('cut');
+    expect(assembly.notice()?.text).toBe(
+      'Ha saltado la protección del aula: hay un cortocircuito entre fase L y neutro N antes del magnetotérmico (Red:L, Red:N, X1:1, X1:2). Quita la tensión y arréglalo.',
+    );
+    simulation.togglePower();
+    expect(simulation.supply()).toBe('off');
+  });
+
+  it('shows the supply as on when the panel is plugged in and healthy', () => {
+    const { simulation } = setup();
+    simulation.togglePower();
+    expect(simulation.supply()).toBe('on');
+  });
+});

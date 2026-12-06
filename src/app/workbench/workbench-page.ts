@@ -21,17 +21,15 @@ export class WorkbenchPage {
   protected readonly busy = computed(
     () => this.store.placing() !== null || this.store.pending() !== null,
   );
-  /** What is wrong with the power right now, for as long as it lasts. */
-  protected readonly powerProblems = computed(() => {
-    const simulation = this.simulation.simulation();
-    const problems = simulation.protecting.map(
-      (id) =>
-        `La fuente ${this.store.labelOf(id)} se ha protegido: +V y −V están unidos. Quita la tensión y busca el cortocircuito.`,
-    );
-    return simulation.supplyCut
-      ? ['No llega tensión: hay un cortocircuito antes del magnetotérmico.', ...problems]
-      : problems;
-  });
+  /** What is wrong with the power supply right now, for as long as it lasts. */
+  protected readonly powerProblems = computed(() =>
+    this.simulation
+      .simulation()
+      .protecting.map(
+        (id) =>
+          `La fuente ${this.store.labelOf(id)} se ha protegido: +V y −V están unidos. Quita la tensión y busca el cortocircuito.`,
+      ),
+  );
   protected readonly warnings = computed(() =>
     this.store
       .overloaded()
