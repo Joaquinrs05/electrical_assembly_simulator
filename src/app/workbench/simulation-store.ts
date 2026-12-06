@@ -5,6 +5,7 @@ import {
   advance,
   deviceDef,
   deviceState,
+  modeOf,
   plugIn,
   simulate,
   terminalKey,
@@ -105,6 +106,16 @@ export class SimulationStore {
   adjustMode(device: string, mode: TimerMode): void {
     if (this.assemblyStore.setTimerMode(device, mode)) {
       this.publish(simulate(this.assemblyStore.assembly(), this.current));
+    }
+  }
+
+  /** Turns a timer's function dial to the other function. */
+  toggleMode(device: string): void {
+    const placed = this.assemblyStore.assembly().devices.find((other) => other.id === device);
+    const timer = placed === undefined ? undefined : deviceDef(placed.type).timer;
+    if (placed !== undefined && timer !== undefined) {
+      const current = modeOf(timer, placed.settings);
+      this.adjustMode(device, current === 'on-delay' ? 'off-delay' : 'on-delay');
     }
   }
 

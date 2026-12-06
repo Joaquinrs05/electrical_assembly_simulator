@@ -106,6 +106,8 @@ export class DeviceComponent {
   readonly bodyGrab = output<PointerEvent>();
   readonly slotPick = output();
   readonly operate = output<Operation>();
+  /** The function dial of a timer relay was turned. */
+  readonly dialTurn = output();
 
   protected readonly stationButtons = STATION_BUTTONS;
   protected readonly transform = computed(
@@ -189,6 +191,14 @@ export class DeviceComponent {
   }
 
   /** Keeps a press on a terminal, a slot or a lever from starting a pan or a drag. */
+  protected turnDial(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.interactive()) {
+      this.dialTurn.emit();
+    }
+  }
+
   protected hold(event: Event): void {
     event.stopPropagation();
   }

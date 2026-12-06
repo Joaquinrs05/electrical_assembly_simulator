@@ -155,4 +155,19 @@ describe('WorkbenchPage', () => {
       mode: 'off-delay',
     });
   });
+
+  it('switches the function of a timer by clicking its function on the device itself', async () => {
+    const { element, store, refresh } = await render();
+    store.startPlacing('timer');
+    store.placeAt({ x: 200, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
+    await refresh();
+    const dial = () =>
+      element.querySelector<SVGElement>('app-panel g[layer="controls"] .function-switch');
+    expect(dial()?.getAttribute('aria-label')).toBe('Función de KT1: a la conexión');
+    dial()?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await refresh();
+    const timer = store.assembly().devices.find((device) => device.type === 'timer');
+    expect(timer?.settings).toEqual({ mode: 'off-delay' });
+    expect(dial()?.getAttribute('aria-label')).toBe('Función de KT1: a la desconexión');
+  });
 });

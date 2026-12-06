@@ -376,6 +376,25 @@
       }
     }
 
+    @if (timerFace(); as timer) {
+      <rect
+        class="function-switch actuator"
+        x="1.5"
+        y="50.5"
+        width="15"
+        height="6.5"
+        rx="1.2"
+        role="button"
+        [attr.tabindex]="tabIndex()"
+        [attr.aria-label]="
+          'Función de ' + label() + ': ' + (timer.onDelay ? 'a la conexión' : 'a la desconexión')
+        "
+        (pointerdown)="hold($event)"
+        (click)="turnDial($event)"
+        (keydown.enter)="turnDial($event)"
+      />
+    }
+
     @for (terminal of def().terminals; track terminal.id) {
       <g
         class="terminal"

@@ -19,6 +19,20 @@
   pointer-events: none;
 }
 
+// The timer's function, which turns like the dial of the real one.
+.function-switch {
+  fill: transparent;
+  stroke: #8b9196;
+  stroke-width: 0.3;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    fill: rgb(242 183 5 / 25%);
+    outline: none;
+  }
+}
+
 .housing {
   stroke: rgb(0 0 0 / 35%);
   stroke-width: 0.4;
