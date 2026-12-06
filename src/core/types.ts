@@ -1,0 +1,105 @@
+/** A point on the panel in millimetres. The origin is the plate's top-left corner and y grows downwards, as in SVG. */
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** An axis-aligned rectangle on the panel, in millimetres. */
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Catalog key of a kind of device. */
+export type DeviceType =
+  | 'mcb-2p'
+  | 'psu-24v'
+  | 'terminal-block'
+  | 'terminal-block-pe'
+  | 'np9-green'
+  | 'np9-red'
+  | 'nd9-24v'
+  | 'nd9-230v'
+  | 'push-button-station';
+
+/** A device clipped onto a DIN rail: `x` is its left edge, measured from the start of the rail. */
+export interface RailMount {
+  readonly kind: 'rail';
+  readonly rail: number;
+  readonly x: number;
+}
+
+/** A device screwed onto the plate: (`x`, `y`) is its top-left corner. */
+export interface PlateMount {
+  readonly kind: 'plate';
+  readonly x: number;
+  readonly y: number;
+}
+
+export type Mount = RailMount | PlateMount;
+
+/** A device placed on the panel. The `id` is internal and stable; the `label` is what the user sees (Q1, X3, S1…). */
+export interface Device {
+  readonly id: string;
+  readonly type: DeviceType;
+  readonly label: string;
+  readonly mount: Mount;
+}
+
+/** One terminal of one placed device. */
+export interface TerminalRef {
+  readonly device: string;
+  readonly terminal: string;
+}
+
+/** Wire insulation colours available in the parts bin. */
+export const WIRE_COLORS = [
+  'black',
+  'brown',
+  'grey',
+  'blue',
+  'dark-blue',
+  'red',
+  'white',
+  'green-yellow',
+] as const;
+
+export type WireColor = (typeof WIRE_COLORS)[number];
+
+/** A wire run between two terminals. */
+export interface Wire {
+  readonly id: string;
+  readonly from: TerminalRef;
+  readonly to: TerminalRef;
+  readonly color: WireColor;
+}
+
+/** A plug-in jumper joining two neighbouring terminal blocks (device ids). */
+export interface Jumper {
+  readonly id: string;
+  readonly from: string;
+  readonly to: string;
+}
+
+/** Everything the user has built on the panel. */
+export interface Assembly {
+  readonly devices: readonly Device[];
+  readonly wires: readonly Wire[];
+  readonly jumpers: readonly Jumper[];
+}
+
+/** The outcome of an operation that can fail with a known reason. */
+export type Result<T, E> =
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
+
+/** Wraps a value in a successful result. */
+export function ok<T>(value: T): { readonly ok: true; readonly value: T } {
+  return { ok: true, value };
+}
+
+/** Wraps an error in a failed result. */
+export function fail<E>(error: E): { readonly ok: false; readonly error: E } {
+  return { ok: false, error };
+}
