@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, PARTS_BIN } from '../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
 import { FRAME_SCHEDULER } from './frame-scheduler';
+import { START_STOP } from '../../core/cade-simu/test-cad';
+import { WorkOrderStore } from './work-order/work-order-store';
 import { WorkbenchPage } from './workbench-page';
 
 async function render(): Promise<{
@@ -105,5 +107,34 @@ describe('WorkbenchPage', () => {
     await refresh();
     expect(input.value).toBe('M');
     expect(store.notice()?.text).toBe('Esa etiqueta ya la tiene otra pieza.');
+  });
+
+  it('shows the open work order with its schematic, its material and the check', async () => {
+    const { element, refresh } = await render();
+    TestBed.inject(WorkOrderStore).openText('Marcha-paro.cad', START_STOP);
+    await refresh();
+    const column = element.querySelector('app-work-order');
+    expect(column?.querySelector('h2')?.textContent).toContain('Marcha-paro');
+    expect(column?.querySelector('app-schematic svg')).not.toBeNull();
+    expect(column?.querySelectorAll('.materials li').length).toBe(6);
+    column?.querySelector<HTMLButtonElement>('.check .primary')?.click();
+    await refresh();
+    expect(column?.querySelector('.verdict')?.textContent).toContain('Falta material');
+    expect(column?.querySelectorAll('.issues li').length).toBeGreaterThan(0);
+  });
+
+  it('says for each device of the schematic whether the panel has it', async () => {
+    const { element, store, refresh } = await render();
+    TestBed.inject(WorkOrderStore).openText('Marcha-paro.cad', START_STOP);
+    store.startPlacing('relay-3co');
+    store.placeAt({ x: 200, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
+    await refresh();
+    const states = [...element.querySelectorAll('.materials li')].map((item) => [
+      item.querySelector('.name')?.textContent.trim(),
+      item.querySelector('.state')?.textContent.trim(),
+    ]);
+    expect(states).toContainEqual(['-K1', 'en el panel: K1']);
+    expect(states).toContainEqual(['-H1', 'falta']);
+    expect(states).toContainEqual(['·', 'falta']);
   });
 });

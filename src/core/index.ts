@@ -20,13 +20,16 @@ export {
 } from './cade-simu';
 export {
   checkAssembly,
+  matchDevices,
   slotsOf,
   terminalsByNet,
   type BehaviourFailure,
   type CheckResult,
   type ConnectionIssue,
+  type DeviceMatch,
   type Difference,
   type Issue,
+  type MatchProblem,
   type Placement,
   type Slot,
   type SlotKind,
@@ -129,3 +132,12 @@ export {
   type Wire,
   type WireColor,
 } from './types';
+export {
+  WORK_ORDER_FORMAT_VERSION,
+  parseWorkOrder,
+  readWorkOrder,
+  serializeWorkOrder,
+  type SavedWorkOrder,
+  type WorkMode,
+  type WorkOrder,
+} from './work-order';

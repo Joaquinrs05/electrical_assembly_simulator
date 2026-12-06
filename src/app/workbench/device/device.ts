@@ -88,6 +88,8 @@ export class DeviceComponent {
   readonly pendingTerminal = input<string | null>(null);
   readonly pendingSlot = input(false);
   readonly overloaded = input<readonly string[]>([]);
+  /** Terminals marked by the work order's checker. */
+  readonly flagged = input<readonly string[]>([]);
   readonly state = input<DeviceState>(DEFAULT_DEVICE_STATE);
   /** Loads that are lit right now. */
   readonly lit = input<readonly string[]>([]);

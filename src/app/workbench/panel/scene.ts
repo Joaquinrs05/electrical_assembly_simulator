@@ -27,6 +27,8 @@ export interface DeviceView {
   readonly pendingTerminal: string | null;
   readonly pendingSlot: boolean;
   readonly overloaded: readonly string[];
+  /** Terminals marked by the work order's checker. */
+  readonly flagged: readonly string[];
   readonly state: DeviceState;
   readonly lit: readonly string[];
   readonly active: boolean;
@@ -59,6 +61,8 @@ export interface SceneState {
   readonly overloaded: readonly OverloadedTerminal[];
   readonly simulation: Simulation;
   readonly stateOf: (device: string) => DeviceState;
+  /** The terminals of a device that the work order's checker marks. */
+  readonly flaggedOn: (device: string) => readonly string[];
 }
 
 /** How the wires are named and coloured. */
@@ -85,6 +89,7 @@ export function deviceViews(assembly: Assembly, state: SceneState): DeviceView[]
     overloaded: overloaded
       .filter((entry) => entry.ref.device === device.id)
       .map((entry) => entry.ref.terminal),
+    flagged: state.flaggedOn(device.id),
     state: state.stateOf(device.id),
     lit: simulation.lit.filter((entry) => entry.device === device.id).map((entry) => entry.load),
     active: simulation.active.includes(device.id),

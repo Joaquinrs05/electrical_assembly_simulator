@@ -15,8 +15,8 @@ export type ConnectionIssue =
   | {
       readonly kind: 'wrong-join';
       readonly nets: readonly number[];
-      /** The panel terminals of those nets that are joined. */
-      readonly terminals: readonly TerminalRef[];
+      /** The panel terminals of each of those nets, in the same order, that are joined. */
+      readonly groups: readonly (readonly TerminalRef[])[];
     }
   | { readonly kind: 'extra-wire'; readonly terminal: TerminalRef };
 
@@ -69,19 +69,19 @@ function splitNets(byNet: ReadonlyMap<number, TerminalRef[]>, graph: NetGraph): 
 }
 
 function joinedNets(byNet: ReadonlyMap<number, TerminalRef[]>, graph: NetGraph): ConnectionIssue[] {
-  const byGroup = new Map<number, { nets: number[]; terminals: TerminalRef[] }>();
+  const byGroup = new Map<number, Map<number, TerminalRef[]>>();
   for (const [net, terminals] of byNet) {
     for (const ref of terminals) {
       const group = graph.netOf.get(terminalKey(ref)) ?? -1;
-      const found = byGroup.get(group) ?? { nets: [], terminals: [] };
-      byGroup.set(group, {
-        nets: found.nets.includes(net) ? found.nets : [...found.nets, net],
-        terminals: [...found.terminals, ref],
-      });
+      const nets = byGroup.get(group) ?? new Map<number, TerminalRef[]>();
+      nets.set(net, [...(nets.get(net) ?? []), ref]);
+      byGroup.set(group, nets);
     }
   }
-  return [...byGroup.values()].flatMap(({ nets, terminals }) =>
-    nets.length > 1 ? [{ kind: 'wrong-join', nets, terminals }] : [],
+  return [...byGroup.values()].flatMap((nets) =>
+    nets.size > 1
+      ? [{ kind: 'wrong-join', nets: [...nets.keys()], groups: [...nets.values()] }]
+      : [],
   );
 }
 

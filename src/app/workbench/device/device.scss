@@ -13,6 +13,12 @@
   opacity: 0.55;
 }
 
+// What is printed or moulded on a body is not a control: a press on it goes to the housing below,
+// to select or drag the device.
+.decor {
+  pointer-events: none;
+}
+
 .housing {
   stroke: rgb(0 0 0 / 35%);
   stroke-width: 0.4;
@@ -181,6 +187,16 @@
   &.overloaded .screw {
     stroke: var(--signal-red);
     stroke-width: 1.1;
+  }
+
+  &.flagged .reach {
+    fill: rgb(179 38 30 / 35%);
+    stroke: var(--signal-red);
+    stroke-width: 0.6;
+  }
+
+  &.flagged .screw {
+    fill: #ffb3ad;
   }
 }
 

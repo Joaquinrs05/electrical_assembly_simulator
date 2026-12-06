@@ -1,6 +1,9 @@
 <app-toolbar class="toolbar" />
 <app-parts-bin class="bin" />
 <app-panel class="panel" />
+@if (workOrders.order() !== null) {
+  <app-work-order class="order" />
+}
 
 <footer class="status" aria-live="polite">
   @if (store.notice(); as notice) {
@@ -22,8 +25,14 @@
         autocomplete="off"
         [maxLength]="maxLabelLength"
         [value]="device.label"
+        list="schematic-names"
         (change)="rename(device.id, $event)"
       />
+      <datalist id="schematic-names">
+        @for (name of labelSuggestions(); track name) {
+          <option [value]="name"></option>
+        }
+      </datalist>
     </label>
   }
   @if (selectedTimer(); as timer) {

@@ -152,6 +152,7 @@
       [pendingTerminal]="item.pendingTerminal"
       [pendingSlot]="item.pendingSlot"
       [overloaded]="item.overloaded"
+      [flagged]="item.flagged"
       [state]="item.state"
       (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
       (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"

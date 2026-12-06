@@ -10,6 +10,18 @@
   min-height: 0;
 }
 
+:host(.with-order) {
+  grid-template-areas:
+    'toolbar toolbar toolbar'
+    'bin panel order'
+    'bin status order';
+  grid-template-columns: 17rem minmax(0, 1fr) minmax(20rem, 28rem);
+}
+
+.order {
+  grid-area: order;
+}
+
 .toolbar {
   grid-area: toolbar;
 }

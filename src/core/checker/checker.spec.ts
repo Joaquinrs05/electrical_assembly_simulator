@@ -100,11 +100,19 @@ describe('checkAssembly: wiring mistakes', () => {
     const result = check(START_STOP, startStopPanel({ extra: [['M:13', 'M:14']] }));
     expect(result.verdict).toBe('does-not-work');
     const joined = result.issues.find((issue) => issue.kind === 'wrong-join');
-    expect(joined?.kind === 'wrong-join' ? joined.terminals : []).toEqual(
+    expect(joined?.kind === 'wrong-join' ? joined.groups.flat() : []).toEqual(
       expect.arrayContaining([
         { device: 'M', terminal: '13' },
         { device: 'M', terminal: '14' },
       ]),
+    );
+  });
+
+  it('groups the joined terminals by the net each one belongs to', () => {
+    const result = check(START_STOP, startStopPanel({ extra: [['M:13', 'M:14']] }));
+    const joined = result.issues.find((issue) => issue.kind === 'wrong-join');
+    expect(joined?.kind === 'wrong-join' ? joined.groups.length : 0).toBe(
+      joined?.kind === 'wrong-join' ? joined.nets.length : -1,
     );
   });
 

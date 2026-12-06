@@ -6,24 +6,31 @@ import {
   MIN_DELAY_S,
   delayOf,
   deviceDef,
+  labelNames,
 } from '../../core';
 import { AssemblyStore } from './assembly-store';
 import { SimulationStore } from './simulation-store';
 import { PanelComponent } from './panel/panel';
 import { PartsBinComponent } from './parts-bin/parts-bin';
 import { ToolbarComponent } from './toolbar/toolbar';
+import { WorkOrderComponent } from './work-order/work-order';
+import { WorkOrderStore } from './work-order/work-order-store';
 
-/** The workbench: parts bin, toolbar, the panel and a status line. Free mode, for now. */
+/** The workbench: parts bin, toolbar, the panel, the open work order and a status line. */
 @Component({
   selector: 'app-workbench-page',
-  imports: [PanelComponent, PartsBinComponent, ToolbarComponent],
+  imports: [PanelComponent, PartsBinComponent, ToolbarComponent, WorkOrderComponent],
   templateUrl: './workbench-page.html',
   styleUrl: './workbench-page.scss',
-  host: { '(window:keydown)': 'onKey($event)' },
+  host: {
+    '(window:keydown)': 'onKey($event)',
+    '[class.with-order]': 'workOrders.order() !== null',
+  },
 })
 export class WorkbenchPage {
   protected readonly store = inject(AssemblyStore);
   protected readonly simulation = inject(SimulationStore);
+  protected readonly workOrders = inject(WorkOrderStore);
   protected readonly delayRange = { min: MIN_DELAY_S, max: MAX_DELAY_S };
   protected readonly maxLabelLength = MAX_LABEL_LENGTH;
 
@@ -35,6 +42,25 @@ export class WorkbenchPage {
         ? this.store.assembly().devices.find((candidate) => candidate.id === selection.id)
         : undefined;
     return device === undefined || deviceDef(device.type).fixed === true ? null : device;
+  });
+
+  /** Labels of the open schematic that the selected device could take and no other device has. */
+  protected readonly labelSuggestions = computed(() => {
+    const device = this.selectedDevice();
+    const order = this.workOrders.order();
+    if (device === null || order === null) {
+      return [];
+    }
+    const taken = new Set(
+      this.store
+        .assembly()
+        .devices.filter((other) => other.id !== device.id)
+        .flatMap((other) => labelNames(other.label)),
+    );
+    return order.circuit.devices
+      .filter((wanted) => wanted.name !== '' && wanted.types.includes(device.type))
+      .map((wanted) => wanted.name)
+      .filter((name) => !taken.has(name));
   });
 
   /** The selected timer relay, if any, with its delay. */

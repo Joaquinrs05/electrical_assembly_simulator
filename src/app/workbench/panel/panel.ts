@@ -10,6 +10,7 @@ import {
 } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
 import { SimulationStore } from '../simulation-store';
+import { WorkOrderStore } from '../work-order/work-order-store';
 import { LIVE_STYLE } from '../texts';
 import { DeviceComponent } from '../device/device';
 import { WireComponent } from '../wire/wire';
@@ -64,6 +65,7 @@ interface Pinch {
 export class PanelComponent {
   protected readonly store = inject(AssemblyStore);
   protected readonly simulation = inject(SimulationStore);
+  private readonly workOrders = inject(WorkOrderStore);
   protected readonly panel = CLASS_PANEL;
   protected readonly legend = Object.values(LIVE_STYLE);
   protected readonly railHalf = RAIL_WIDTH / 2;
@@ -107,6 +109,7 @@ export class PanelComponent {
       overloaded: this.store.overloaded(),
       simulation: this.simulation.simulation(),
       stateOf: (device) => this.simulation.stateOf(device),
+      flaggedOn: (device) => this.workOrders.flaggedOn(device),
     }),
   );
 

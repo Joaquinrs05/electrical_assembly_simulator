@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 45vh;
+}
+
+.wire,
+.symbol path,
+.symbol rect,
+.symbol circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+}
+
+.symbol .terminal,
+.junction {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.symbol .link {
+  stroke-dasharray: 0.9 0.7;
+}
+
+.wire.flagged,
+.symbol.flagged path,
+.symbol.flagged rect,
+.symbol.flagged circle {
+  stroke: var(--signal-red);
+  stroke-width: 0.9;
+}
+
+.symbol.flagged .label {
+  fill: var(--signal-red);
+}
+
+text {
+  fill: var(--ink);
+  font-family: inherit;
+}
+
+.label {
+  font-size: 3.2px;
+  font-weight: 600;
+  text-anchor: end;
+}
+
+.pin {
+  font-size: 1.9px;
+  fill: var(--ink-soft);
+}
+
+.note {
+  font-size: 2.4px;
+  text-anchor: middle;
+}
