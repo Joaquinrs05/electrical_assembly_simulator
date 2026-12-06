@@ -18,6 +18,7 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'nd9-24v': '#f3f3ef',
   'nd9-230v': '#f3f3ef',
   'push-button-station': '#e4e5e1',
+  'mains-feed': '#3a3f44',
 };
 
 const TERMINAL_TEXT_GAP = 5.4;

@@ -1,3 +1,4 @@
+import type { DeviceState, Link } from '../electrical';
 import type { DeviceDef, TerminalDef } from './device-def';
 
 const SIZE = { width: 70, height: 190 };
@@ -20,6 +21,22 @@ function contactPair(ids: readonly [string, string], centreY: number): TerminalD
   ];
 }
 
+/** Stop and emergency are NC: closed unless operated. Start is NO: closed only while held. */
+function links(state: DeviceState): readonly Link[] {
+  const operated = (id: string): boolean => state.actuated.includes(id);
+  const closed: Link[] = [];
+  if (!operated(STOP.role)) {
+    closed.push(['11', '12']);
+  }
+  if (operated(START.role)) {
+    closed.push(['23', '24']);
+  }
+  if (!operated(EMERGENCY.role)) {
+    closed.push(['31', '32']);
+  }
+  return closed;
+}
+
 /** Box with three buttons screwed onto the plate: stop (NC), start (NO) and a latching emergency stop (NC). */
 export const PUSH_BUTTON_STATION: DeviceDef = {
   type: 'push-button-station',
@@ -38,4 +55,10 @@ export const PUSH_BUTTON_STATION: DeviceDef = {
       'Contact blocks numbered by position: stop 11-12, start 23-24, emergency 31-32 (assumed); pending a photo.',
     verified: false,
   },
+  actuators: [
+    { id: STOP.role, kind: 'momentary', name: 'Paro' },
+    { id: START.role, kind: 'momentary', name: 'Marcha' },
+    { id: EMERGENCY.role, kind: 'latching', name: 'Seta de emergencia' },
+  ],
+  links,
 };

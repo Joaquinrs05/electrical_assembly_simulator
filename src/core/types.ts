@@ -22,7 +22,8 @@ export type DeviceType =
   | 'np9-red'
   | 'nd9-24v'
   | 'nd9-230v'
-  | 'push-button-station';
+  | 'push-button-station'
+  | 'mains-feed';
 
 /** A device clipped onto a DIN rail: `x` is its left edge, measured from the start of the rail. */
 export interface RailMount {

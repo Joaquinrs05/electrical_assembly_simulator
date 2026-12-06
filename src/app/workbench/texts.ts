@@ -2,6 +2,7 @@ import type { AssemblyError, ParseError, WireColor } from '../../core';
 
 /** What the user reads when the panel refuses an action. */
 export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
+  'fixed-device': 'La entrada de red está fija: no se puede mover ni quitar.',
   'wrong-mount': 'Esa pieza no se monta ahí.',
   'out-of-bounds': 'Eso queda fuera del panel.',
   'no-room': 'No cabe en ese carril: deja hueco o usa el otro carril.',

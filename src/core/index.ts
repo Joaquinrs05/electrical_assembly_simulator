@@ -4,6 +4,7 @@
  */
 export {
   EMPTY_ASSEMBLY,
+  MAINS_FEED_DEVICE,
   MAX_WIRES_PER_TERMINAL,
   addDevice,
   addJumper,
@@ -13,6 +14,7 @@ export {
   removeDevice,
   removeJumper,
   removeWire,
+  withFeed,
   type Added,
   type AssemblyError,
   type OverloadedTerminal,
@@ -28,6 +30,30 @@ export {
   type TerminalDef,
   type TerminalSide,
 } from './catalog';
+export {
+  DEFAULT_DEVICE_STATE,
+  type ActuatorDef,
+  type ActuatorKind,
+  type DeviceState,
+  type LoadDef,
+  type Potential,
+} from './electrical';
+export { terminalKey } from './nets';
+export { DC_V, MAINS_V } from './potentials';
+export {
+  INITIAL_SIM,
+  actuate,
+  deviceState,
+  plugIn,
+  resetSimulation,
+  simulate,
+  unplug,
+  type Actuation,
+  type LoadRef,
+  type SimEvent,
+  type SimState,
+  type Simulation,
+} from './simulator';
 export {
   CLASS_PANEL,
   DIN_MODULE,

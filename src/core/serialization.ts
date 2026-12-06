@@ -14,8 +14,13 @@ import {
   type WireColor,
 } from './types';
 
-/** Version of the saved-assembly format. Changing the format means a new version and a migration. */
-export const ASSEMBLY_FORMAT_VERSION = 1;
+/**
+ * Version of the saved-assembly format. Changing the format means a new version and a migration.
+ * Version 2 added the fixed mains feed (device `feed`) and wires to it; version 1 files are read
+ * as they are, since they simply do not have it.
+ */
+export const ASSEMBLY_FORMAT_VERSION = 2;
+const READABLE_VERSIONS: readonly unknown[] = [1, ASSEMBLY_FORMAT_VERSION];
 
 /** Why a saved assembly could not be read. */
 export type ParseError =
@@ -45,7 +50,7 @@ export function parseAssembly(
   if (!isFields(root.value)) {
     return fail('invalid-shape');
   }
-  if (root.value['version'] !== ASSEMBLY_FORMAT_VERSION) {
+  if (!READABLE_VERSIONS.includes(root.value['version'])) {
     return fail('unsupported-version');
   }
   const assembly = readAssembly(root.value, panel);
