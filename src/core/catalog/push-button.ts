@@ -7,7 +7,7 @@ const NUMBERING = {
     'Usual contact numbering (NO 13-14, NC 11-12) and a 24 V light X1-X2; pending a photo of the NP9.',
   verified: false,
 };
-const LIGHT: readonly LoadDef[] = [{ id: 'X1-X2', a: 'X1', b: 'X2', ratedV: 24 }];
+const LIGHT: readonly LoadDef[] = [{ id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV: 24 }];
 const BUTTON = [{ id: 'button', kind: 'momentary', name: 'Pulsador' }] as const;
 const NO_CONTACT: readonly Link[] = [['13', '14']];
 const NC_CONTACT: readonly Link[] = [['11', '12']];

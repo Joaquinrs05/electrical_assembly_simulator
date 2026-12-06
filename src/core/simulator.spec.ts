@@ -1,83 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { MAINS_FEED_DEVICE } from './assembly';
+import { DEFAULT_DEVICE_STATE } from './electrical';
+import { INITIAL_SIM, deviceState, resetSimulation, simulate, unplug } from './simulator';
 import {
-  INITIAL_SIM,
-  actuate,
-  deviceState,
-  plugIn,
-  resetSimulation,
-  simulate,
-  unplug,
-  type SimState,
-  type Simulation,
-} from './simulator';
-import type { Assembly, Device, DeviceType, TerminalRef, Wire } from './types';
-
-function device(id: string, type: DeviceType): Device {
-  return { id, type, label: id, mount: { kind: 'rail', rail: 0, x: 0 } };
-}
-
-function ref(text: string): TerminalRef {
-  const [deviceId = '', terminal = ''] = text.split(':');
-  return { device: deviceId, terminal };
-}
-
-function wires(...pairs: (readonly [string, string])[]): Wire[] {
-  return pairs.map(([from, to], index) => ({
-    id: `w${String(index + 1)}`,
-    from: ref(from),
-    to: ref(to),
-    color: 'black',
-  }));
-}
-
-const FEED = MAINS_FEED_DEVICE.id;
-
-/** Mains → Q1 → power supply V1, as at the start of every relay exercise. */
-const SUPPLY_WIRING: (readonly [string, string])[] = [
-  [`${FEED}:L`, 'Q1:1'],
-  [`${FEED}:N`, 'Q1:3'],
-  ['Q1:2', 'V1:L'],
-  ['Q1:4', 'V1:N'],
-];
+  FEED,
+  SUPPLY_WIRING,
+  circuit,
+  device,
+  isLit,
+  powered,
+  press,
+  release,
+  wires,
+  withWires,
+} from './test-circuits';
+import type { Assembly } from './types';
 
 /** Test 1 of the design: an NO push button S1 lights a 24 V pilot light H1. */
-const PILOT_CIRCUIT: Assembly = {
-  devices: [
-    MAINS_FEED_DEVICE,
-    device('Q1', 'mcb-2p'),
-    device('V1', 'psu-24v'),
-    device('S1', 'np9-green'),
-    device('H1', 'nd9-24v'),
-  ],
-  wires: wires(...SUPPLY_WIRING, ['V1:+V1', 'S1:13'], ['S1:14', 'H1:X1'], ['H1:X2', 'V1:-V1']),
-  jumpers: [],
-};
-
-function withWires(assembly: Assembly, ...pairs: (readonly [string, string])[]): Assembly {
-  const extra = wires(...pairs).map((wire, index) => ({
-    ...wire,
-    id: `x${String(index + 1)}`,
-  }));
-  return { ...assembly, wires: [...assembly.wires, ...extra] };
-}
-
-function press(assembly: Assembly, state: SimState, device: string, actuator: string): SimState {
-  return actuate(assembly, state, { device, actuator, action: 'press' });
-}
-
-function release(assembly: Assembly, state: SimState, device: string, actuator: string): SimState {
-  return actuate(assembly, state, { device, actuator, action: 'release' });
-}
-
-/** Plugged in, with the breaker switched on. */
-function powered(assembly: Assembly): SimState {
-  return press(assembly, plugIn(INITIAL_SIM), 'Q1', 'lever');
-}
-
-function isLit(simulation: Simulation, device: string, load: string): boolean {
-  return simulation.lit.some((entry) => entry.device === device && entry.load === load);
-}
+const PILOT_CIRCUIT: Assembly = circuit(
+  [device('S1', 'np9-green'), device('H1', 'nd9-24v')],
+  ['V1:+V1', 'S1:13'],
+  ['S1:14', 'H1:X1'],
+  ['H1:X2', 'V1:-V1'],
+);
 
 describe('simulate: test 1, push button and 24 V pilot light', () => {
   it('lights the pilot while the button is held, and not before or after', () => {
@@ -129,7 +74,7 @@ describe('simulate: test 2, short circuits', () => {
     expect(simulation.events).toContainEqual(
       expect.objectContaining({ kind: 'tripped', device: 'Q1', between: ['L', 'N'] }),
     );
-    expect(deviceState(simulation.state, 'Q1')).toEqual({ actuated: [], tripped: true, burnt: [] });
+    expect(deviceState(simulation.state, 'Q1')).toEqual({ ...DEFAULT_DEVICE_STATE, tripped: true });
     expect(simulation.active).toEqual([]);
   });
 
@@ -191,6 +136,7 @@ describe('simulate: test 3, pilot lights and their voltage', () => {
       kind: 'burnt',
       device: 'H1',
       load: 'X3-X4',
+      loadKind: 'lamp',
       volts: 230,
       ratedV: 24,
     });

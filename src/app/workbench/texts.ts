@@ -23,6 +23,8 @@ export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
   'not-adjacent': 'Un puente solo une dos bornas que estén juntas.',
   'duplicate-jumper': 'Esas dos bornas ya tienen un puente.',
   'unknown-jumper': 'Ese puente ya no está.',
+  'not-a-timer': 'Solo los temporizados tienen tiempo que ajustar.',
+  'delay-out-of-range': 'El tiempo tiene que estar entre 0,1 y 600 segundos.',
 };
 
 /** What the user reads when a saved assembly cannot be loaded. */
@@ -73,7 +75,9 @@ export function eventText(
     case 'supply-cut':
       return `Ha saltado la protección del aula: hay un cortocircuito entre ${between(event.between)} antes del magnetotérmico (${sample(event.terminals, describe)}). Quita la tensión y arréglalo.`;
     case 'burnt':
-      return `Se ha fundido el piloto ${event.load} de ${labelOf(event.device)}: le llegan ${String(event.volts)} V y es de ${String(event.ratedV)} V.`;
+      return `${event.loadKind === 'coil' ? 'Se ha quemado la bobina' : 'Se ha fundido el piloto'} ${event.load} de ${labelOf(event.device)}: le llegan ${String(event.volts)} V y es de ${String(event.ratedV)} V.`;
+    case 'chatter':
+      return `${event.devices.map(labelOf).join(', ')} vibra: un contacto corta su propia bobina, así que no para de conectar y desconectar.`;
   }
 }
 

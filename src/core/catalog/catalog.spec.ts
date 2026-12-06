@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, PARTS_BIN, deviceDef } from './index';
+import { DEFAULT_DEVICE_STATE } from '../electrical';
 import { DIN_MODULE } from '../geometry';
 import type { DeviceType } from '../types';
 
@@ -22,10 +23,15 @@ describe('catalog', () => {
     const def = deviceDef(type);
     const own = new Set(def.terminals.map((terminal) => terminal.id));
     const everyState = [
-      { actuated: [], tripped: false, burnt: [] },
-      { actuated: (def.actuators ?? []).map((actuator) => actuator.id), tripped: false, burnt: [] },
+      DEFAULT_DEVICE_STATE,
+      {
+        ...DEFAULT_DEVICE_STATE,
+        actuated: (def.actuators ?? []).map((actuator) => actuator.id),
+        energized: (def.loads ?? []).map((load) => load.id),
+        sinceS: 0,
+      },
     ];
-    const linked = everyState.flatMap((state) => def.links?.(state) ?? []).flat();
+    const linked = everyState.flatMap((state) => def.links?.(state, {}) ?? []).flat();
     const loaded = (def.loads ?? []).flatMap((load) => [load.a, load.b]);
     const source = def.source;
     const fed = source === undefined ? [] : source.outputs.map((output) => output.terminal);
@@ -80,9 +86,11 @@ describe('catalog', () => {
     expect(ids('np9-red')).toEqual(expect.arrayContaining(['11', '12', 'X1', 'X2']));
   });
 
-  it('mounts the station and the mains feed on the plate and everything else on a rail', () => {
+  it('mounts the station, the mains feed and the sensor on the plate, the rest on a rail', () => {
     for (const type of ALL_TYPES) {
-      const expected = ['push-button-station', 'mains-feed'].includes(type) ? 'plate' : 'rail';
+      const expected = ['push-button-station', 'mains-feed', 'sensor-2w'].includes(type)
+        ? 'plate'
+        : 'rail';
       expect(deviceDef(type).mounting.kind).toBe(expected);
     }
   });

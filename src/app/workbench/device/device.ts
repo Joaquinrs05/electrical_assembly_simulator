@@ -22,6 +22,12 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'nd9-230v': '#f3f3ef',
   'push-button-station': '#e4e5e1',
   'mains-feed': '#3a3f44',
+  'relay-2co': '#1f2124',
+  'relay-3co': '#1f2124',
+  contactor: '#dcdcd6',
+  'timer-on': '#eceae4',
+  'timer-off': '#eceae4',
+  'sensor-2w': '#c9ced3',
 };
 
 const TERMINAL_TEXT_GAP = 5.4;

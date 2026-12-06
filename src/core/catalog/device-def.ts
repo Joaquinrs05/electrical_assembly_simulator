@@ -1,5 +1,5 @@
-import type { ActuatorDef, DeviceState, Link, LoadDef, SourceDef } from '../electrical';
-import type { DeviceType } from '../types';
+import type { ActuatorDef, DeviceState, Link, LoadDef, SourceDef, TimerDef } from '../electrical';
+import type { DeviceSettings, DeviceType } from '../types';
 
 /** The edge of the device a terminal faces, which is where its wire leaves from. */
 export type TerminalSide = 'top' | 'bottom' | 'left' | 'right';
@@ -47,13 +47,15 @@ export interface DeviceDef {
   /** What the user operates by hand: buttons, levers, the emergency stop. */
   readonly actuators?: readonly ActuatorDef[];
   /** The pairs of terminals joined inside the device in a given state: ['13', '14'] while pressed. */
-  readonly links?: (state: DeviceState) => readonly Link[];
+  readonly links?: (state: DeviceState, settings: DeviceSettings) => readonly Link[];
   /** Lamps (and, later, coils) between two of its terminals. */
   readonly loads?: readonly LoadDef[];
   /** Where it gets or makes voltage, if it is a source. */
   readonly source?: SourceDef;
   /** A breaker: a fault opens it by letting go of this actuator. */
   readonly breaker?: { readonly lever: string };
+  /** A timer relay: how its contacts follow its coil over time. */
+  readonly timer?: TimerDef;
 }
 
 /** Distance from the top or bottom edge of a modular device to its terminal screws. */

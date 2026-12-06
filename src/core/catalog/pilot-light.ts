@@ -9,8 +9,8 @@ const NUMBERING = {
 
 function lights(ratedV: number): readonly LoadDef[] {
   return [
-    { id: 'X1-X2', a: 'X1', b: 'X2', ratedV },
-    { id: 'X3-X4', a: 'X3', b: 'X4', ratedV },
+    { id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV },
+    { id: 'X3-X4', kind: 'lamp', a: 'X3', b: 'X4', ratedV },
   ];
 }
 

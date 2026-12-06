@@ -48,7 +48,9 @@ export type AssemblyError =
   | 'not-terminal-blocks'
   | 'not-adjacent'
   | 'duplicate-jumper'
-  | 'unknown-jumper';
+  | 'unknown-jumper'
+  | 'not-a-timer'
+  | 'delay-out-of-range';
 
 /** The assembly after adding something, and what was added. */
 export interface Added<T> {
@@ -63,6 +65,10 @@ export interface OverloadedTerminal {
 }
 
 const ADJACENT_TOLERANCE = 0.05;
+
+/** Shortest and longest delay a timer relay can be set to, in seconds. */
+export const MIN_DELAY_S = 0.1;
+export const MAX_DELAY_S = 600;
 
 /** Adds a device where it was dropped: clipped into the nearest gap of a rail, or onto the plate. */
 export function addDevice(
@@ -197,6 +203,29 @@ export function removeJumper(assembly: Assembly, id: string): Result<Assembly, A
     return fail('unknown-jumper');
   }
   return ok({ ...assembly, jumpers: assembly.jumpers.filter((jumper) => jumper.id !== id) });
+}
+
+/** Sets the delay of a timer relay, to a tenth of a second. */
+export function setDelay(
+  assembly: Assembly,
+  id: string,
+  delayS: number,
+): Result<Assembly, AssemblyError> {
+  const device = assembly.devices.find((candidate) => candidate.id === id);
+  if (device === undefined) {
+    return fail('unknown-device');
+  }
+  if (deviceDef(device.type).timer === undefined) {
+    return fail('not-a-timer');
+  }
+  const rounded = Math.round(delayS * 10) / 10;
+  if (!(rounded >= MIN_DELAY_S && rounded <= MAX_DELAY_S)) {
+    return fail('delay-out-of-range');
+  }
+  const devices = assembly.devices.map((other) =>
+    other.id === id ? { ...other, settings: { ...other.settings, delayS: rounded } } : other,
+  );
+  return ok({ ...assembly, devices });
 }
 
 /** The terminals with more than `MAX_WIRES_PER_TERMINAL` wires, in the order they were first wired. */
