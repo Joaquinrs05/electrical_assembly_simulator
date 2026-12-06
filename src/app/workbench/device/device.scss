@@ -1,0 +1,180 @@
+// Lengths are in millimetres: the SVG's user unit.
+
+:host {
+  cursor: grab;
+}
+
+:host(.still),
+:host(.ghost) {
+  pointer-events: none;
+}
+
+:host(.ghost) {
+  opacity: 0.55;
+}
+
+.housing {
+  stroke: rgb(0 0 0 / 35%);
+  stroke-width: 0.4;
+}
+
+:host(.selected) .housing {
+  stroke: var(--signal-yellow);
+  stroke-width: 1.4;
+}
+
+.print {
+  fill: #50575c;
+  font-size: 4.2px;
+  font-weight: 600;
+  text-anchor: middle;
+
+  &.small {
+    font-size: 3.2px;
+    font-weight: 400;
+  }
+
+  &.start {
+    text-anchor: start;
+  }
+}
+
+.window {
+  fill: #d6d8d4;
+}
+
+.lever {
+  fill: #2c3034;
+}
+
+.terminal-strip {
+  fill: #6f767c;
+}
+
+.led {
+  fill: #5ad16a;
+}
+
+.slot {
+  fill: #4a5054;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &.pending {
+    fill: var(--signal-yellow);
+    outline: none;
+  }
+}
+
+.earth-stripe {
+  fill: #f2d40f;
+}
+
+.button.green {
+  fill: #2f9e44;
+}
+
+.button.red {
+  fill: #c8352c;
+}
+
+.lens.green {
+  fill: #bfe3c4;
+}
+
+.lens.red {
+  fill: #f1c6c1;
+}
+
+.lens {
+  stroke: rgb(0 0 0 / 20%);
+  stroke-width: 0.4;
+}
+
+.bezel {
+  fill: #c9cbc7;
+}
+
+.symbol {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+
+.symbol-bar {
+  fill: #fff;
+}
+
+.emergency-ring {
+  fill: #f2d40f;
+}
+
+.mushroom {
+  fill: #c8352c;
+  stroke: #8f241e;
+  stroke-width: 1;
+}
+
+.tag {
+  pointer-events: none;
+
+  rect {
+    fill: #fbfbf8;
+    stroke: #8b9196;
+    stroke-width: 0.3;
+  }
+
+  text {
+    fill: var(--ink);
+    font-weight: 600;
+    text-anchor: middle;
+  }
+}
+
+.terminal {
+  cursor: crosshair;
+
+  .reach {
+    fill: transparent;
+  }
+
+  .screw {
+    fill: #d2d6da;
+    stroke: #6b7277;
+    stroke-width: 0.4;
+  }
+
+  .screw-slot {
+    stroke: #6b7277;
+    stroke-width: 0.45;
+  }
+
+  .number {
+    fill: #3d4448;
+    font-size: 2.9px;
+    font-weight: 600;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  &:hover .screw,
+  &:focus-visible .screw {
+    stroke: var(--signal-yellow);
+    stroke-width: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &.pending .screw {
+    fill: var(--signal-yellow);
+    stroke: #6b5200;
+  }
+
+  &.overloaded .screw {
+    stroke: var(--signal-red);
+    stroke-width: 1.1;
+  }
+}

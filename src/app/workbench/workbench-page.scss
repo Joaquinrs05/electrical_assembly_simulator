@@ -1,0 +1,59 @@
+:host {
+  flex: 1;
+  display: grid;
+  grid-template-areas:
+    'toolbar toolbar'
+    'bin panel'
+    'bin status';
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  min-height: 0;
+}
+
+.toolbar {
+  grid-area: toolbar;
+}
+
+.bin {
+  grid-area: bin;
+}
+
+.panel {
+  grid-area: panel;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  grid-area: status;
+  min-height: 2.6rem;
+  padding: 0.4rem 1rem;
+  border-top: 1px solid var(--rule);
+
+  p {
+    margin: 0;
+  }
+
+  .error {
+    color: var(--signal-red);
+  }
+
+  .warning {
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--signal-red);
+  }
+}
+
+@media (width <= 700px) {
+  :host {
+    grid-template-areas:
+      'toolbar'
+      'panel'
+      'status'
+      'bin';
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

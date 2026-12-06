@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { CATALOG, PARTS_BIN, deviceDef } from './index';
+import { DIN_MODULE } from '../geometry';
+import type { DeviceType } from '../types';
+
+const ALL_TYPES = Object.keys(CATALOG) as DeviceType[];
+
+describe('catalog', () => {
+  it('registers every device under its own type', () => {
+    for (const type of ALL_TYPES) {
+      expect(deviceDef(type).type).toBe(type);
+    }
+  });
+
+  it('offers every device in the parts bin exactly once', () => {
+    expect([...PARTS_BIN].sort()).toEqual([...ALL_TYPES].sort());
+  });
+
+  it.each(ALL_TYPES)('%s has unique terminal ids inside its body', (type) => {
+    const def = deviceDef(type);
+    const ids = def.terminals.map((terminal) => terminal.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const terminal of def.terminals) {
+      expect(terminal.x).toBeGreaterThan(0);
+      expect(terminal.x).toBeLessThan(def.width);
+      expect(terminal.y).toBeGreaterThan(0);
+      expect(terminal.y).toBeLessThan(def.height);
+    }
+  });
+
+  it.each(ALL_TYPES)('%s says where its numbering comes from', (type) => {
+    expect(deviceDef(type).numbering.source.length).toBeGreaterThan(10);
+  });
+
+  it.each(ALL_TYPES)('%s clips onto the rail within its own height', (type) => {
+    const { mounting, height } = deviceDef(type);
+    if (mounting.kind === 'rail') {
+      expect(mounting.railOffset).toBeGreaterThan(0);
+      expect(mounting.railOffset).toBeLessThan(height);
+    }
+  });
+
+  it('gives modular devices whole DIN modules', () => {
+    expect(deviceDef('mcb-2p').width).toBe(2 * DIN_MODULE);
+    expect(deviceDef('np9-green').width).toBe(DIN_MODULE);
+    expect(deviceDef('nd9-24v').width).toBe(DIN_MODULE);
+  });
+
+  it('numbers the push buttons like their contacts: NO 13-14, NC 11-12, light X1-X2', () => {
+    const ids = (type: DeviceType) => deviceDef(type).terminals.map((terminal) => terminal.id);
+    expect(ids('np9-green')).toEqual(expect.arrayContaining(['13', '14', 'X1', 'X2']));
+    expect(ids('np9-red')).toEqual(expect.arrayContaining(['11', '12', 'X1', 'X2']));
+  });
+
+  it('mounts the push-button station on the plate and everything else on a rail', () => {
+    for (const type of ALL_TYPES) {
+      const expected = type === 'push-button-station' ? 'plate' : 'rail';
+      expect(deviceDef(type).mounting.kind).toBe(expected);
+    }
+  });
+});

@@ -1,0 +1,203 @@
+import { deviceDef, isDeviceType } from './catalog';
+import { CLASS_PANEL, type PanelDef } from './geometry';
+import {
+  WIRE_COLORS,
+  fail,
+  ok,
+  type Assembly,
+  type Device,
+  type Jumper,
+  type Mount,
+  type Result,
+  type TerminalRef,
+  type Wire,
+  type WireColor,
+} from './types';
+
+/** Version of the saved-assembly format. Changing the format means a new version and a migration. */
+export const ASSEMBLY_FORMAT_VERSION = 1;
+
+/** Why a saved assembly could not be read. */
+export type ParseError =
+  | 'invalid-json'
+  | 'invalid-shape'
+  | 'unsupported-version'
+  | 'unknown-device-type'
+  | 'dangling-reference';
+
+type Fields = Readonly<Record<string, unknown>>;
+
+/** The assembly as versioned JSON, for localStorage and for exporting to a file. */
+export function serializeAssembly(assembly: Assembly): string {
+  const { devices, wires, jumpers } = assembly;
+  return JSON.stringify({ version: ASSEMBLY_FORMAT_VERSION, devices, wires, jumpers }, null, 2);
+}
+
+/** Reads an assembly saved by `serializeAssembly`, checking its shape and every reference in it. */
+export function parseAssembly(
+  text: string,
+  panel: PanelDef = CLASS_PANEL,
+): Result<Assembly, ParseError> {
+  const root = parseJson(text);
+  if (!root.ok) {
+    return root;
+  }
+  if (!isFields(root.value)) {
+    return fail('invalid-shape');
+  }
+  if (root.value['version'] !== ASSEMBLY_FORMAT_VERSION) {
+    return fail('unsupported-version');
+  }
+  const assembly = readAssembly(root.value, panel);
+  return assembly.ok ? checkReferences(assembly.value) : assembly;
+}
+
+function parseJson(text: string): Result<unknown, ParseError> {
+  try {
+    return ok(JSON.parse(text) as unknown);
+  } catch {
+    return fail('invalid-json');
+  }
+}
+
+function readAssembly(root: Fields, panel: PanelDef): Result<Assembly, ParseError> {
+  const [devices, wires, jumpers] = [root['devices'], root['wires'], root['jumpers']];
+  if (!Array.isArray(devices) || !Array.isArray(wires) || !Array.isArray(jumpers)) {
+    return fail('invalid-shape');
+  }
+  const readDevices = readAll(devices, (value) => readDevice(value, panel));
+  if (!readDevices.ok) {
+    return readDevices;
+  }
+  const readWires = readAll(wires, (value) => required(readWire(value)));
+  if (!readWires.ok) {
+    return readWires;
+  }
+  const readJumpers = readAll(jumpers, (value) => required(readJumper(value)));
+  if (!readJumpers.ok) {
+    return readJumpers;
+  }
+  return ok({ devices: readDevices.value, wires: readWires.value, jumpers: readJumpers.value });
+}
+
+function readAll<T>(
+  values: readonly unknown[],
+  read: (value: unknown) => Result<T, ParseError>,
+): Result<T[], ParseError> {
+  const items: T[] = [];
+  for (const value of values) {
+    const item = read(value);
+    if (!item.ok) {
+      return item;
+    }
+    items.push(item.value);
+  }
+  return ok(items);
+}
+
+function required<T>(value: T | null): Result<T, ParseError> {
+  return value === null ? fail('invalid-shape') : ok(value);
+}
+
+function readDevice(value: unknown, panel: PanelDef): Result<Device, ParseError> {
+  if (!isFields(value)) {
+    return fail('invalid-shape');
+  }
+  const [id, type, label] = [value['id'], value['type'], value['label']];
+  if (typeof id !== 'string' || typeof type !== 'string' || typeof label !== 'string') {
+    return fail('invalid-shape');
+  }
+  if (!isDeviceType(type)) {
+    return fail('unknown-device-type');
+  }
+  const mount = readMount(value['mount'], panel);
+  if (mount?.kind !== deviceDef(type).mounting.kind) {
+    return fail('invalid-shape');
+  }
+  return ok({ id, type, label, mount });
+}
+
+function readMount(value: unknown, panel: PanelDef): Mount | null {
+  if (!isFields(value) || typeof value['x'] !== 'number') {
+    return null;
+  }
+  const x = value['x'];
+  const [kind, rail, y] = [value['kind'], value['rail'], value['y']];
+  if (kind === 'rail' && isRailIndex(rail, panel)) {
+    return { kind, rail, x };
+  }
+  if (kind === 'plate' && typeof y === 'number') {
+    return { kind, x, y };
+  }
+  return null;
+}
+
+function readWire(value: unknown): Wire | null {
+  if (!isFields(value)) {
+    return null;
+  }
+  const [id, color] = [value['id'], value['color']];
+  const from = readRef(value['from']);
+  const to = readRef(value['to']);
+  if (typeof id !== 'string' || !isWireColor(color) || from === null || to === null) {
+    return null;
+  }
+  return { id, from, to, color };
+}
+
+function readRef(value: unknown): TerminalRef | null {
+  if (!isFields(value)) {
+    return null;
+  }
+  const [device, terminal] = [value['device'], value['terminal']];
+  return typeof device === 'string' && typeof terminal === 'string' ? { device, terminal } : null;
+}
+
+function readJumper(value: unknown): Jumper | null {
+  if (!isFields(value)) {
+    return null;
+  }
+  const [id, from, to] = [value['id'], value['from'], value['to']];
+  if (typeof id !== 'string' || typeof from !== 'string' || typeof to !== 'string') {
+    return null;
+  }
+  return { id, from, to };
+}
+
+function checkReferences(assembly: Assembly): Result<Assembly, ParseError> {
+  const ids = [assembly.devices, assembly.wires, assembly.jumpers].map((items) =>
+    items.map((item) => item.id),
+  );
+  if (ids.some((list) => new Set(list).size !== list.length)) {
+    return fail('invalid-shape');
+  }
+  const devices = new Map(assembly.devices.map((device) => [device.id, device]));
+  const terminalExists = (ref: TerminalRef): boolean => {
+    const device = devices.get(ref.device);
+    return (
+      device !== undefined &&
+      deviceDef(device.type).terminals.some((terminal) => terminal.id === ref.terminal)
+    );
+  };
+  const wiresOk = assembly.wires.every(
+    (wire) => terminalExists(wire.from) && terminalExists(wire.to),
+  );
+  const jumpersOk = assembly.jumpers.every(
+    (jumper) => devices.has(jumper.from) && devices.has(jumper.to),
+  );
+  return wiresOk && jumpersOk ? ok(assembly) : fail('dangling-reference');
+}
+
+function isFields(value: unknown): value is Fields {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isRailIndex(value: unknown, panel: PanelDef): value is number {
+  return (
+    typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < panel.rails.length
+  );
+}
+
+function isWireColor(value: unknown): value is WireColor {
+  return typeof value === 'string' && (WIRE_COLORS as readonly string[]).includes(value);
+}

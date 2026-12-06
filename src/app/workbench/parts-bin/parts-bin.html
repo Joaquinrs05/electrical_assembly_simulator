@@ -1,0 +1,28 @@
+<h2>Almacén</h2>
+<p class="hint">Arrastra una pieza a un carril, o tócala y toca el panel.</p>
+
+<ul>
+  @for (item of items; track item.type) {
+    <li>
+      <button
+        type="button"
+        class="part"
+        [class.in-hand]="store.placing() === item.type"
+        [attr.aria-pressed]="store.placing() === item.type"
+        (pointerdown)="grab(item.type, $event)"
+        (click)="take(item.type)"
+      >
+        <span class="code" title="Letra de su referencia en el esquema">{{
+          item.def.labelPrefix
+        }}</span>
+        <svg class="picture" [attr.viewBox]="item.viewBox" aria-hidden="true">
+          <g app-device [def]="item.def" [box]="item.box" [still]="true" />
+        </svg>
+        <span class="text">
+          <span class="name">{{ item.def.name }}</span>
+          <span class="model">{{ item.def.model }}</span>
+        </span>
+      </button>
+    </li>
+  }
+</ul>

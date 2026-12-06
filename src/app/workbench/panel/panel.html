@@ -1,0 +1,148 @@
+<svg
+  #svg
+  class="panel"
+  [attr.viewBox]="viewBox()"
+  role="application"
+  aria-label="Panel de montaje"
+  (pointerdown)="onPlatePointerDown($event)"
+  (wheel)="onWheel($event)"
+>
+  <defs>
+    <pattern id="perforation" width="10" height="8.66" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.17" r="2.1" />
+      <circle cx="7.5" cy="6.5" r="2.1" />
+    </pattern>
+  </defs>
+
+  <rect class="plate" [attr.width]="panel.width" [attr.height]="panel.height" rx="3" />
+  <rect
+    class="holes"
+    [attr.width]="panel.width"
+    [attr.height]="panel.height"
+    rx="3"
+    fill="url(#perforation)"
+  />
+
+  @for (rail of panel.rails; track $index) {
+    <g class="rail">
+      <rect
+        class="profile"
+        [attr.x]="rail.x"
+        [attr.y]="rail.y - railHalf"
+        [attr.width]="rail.length"
+        [attr.height]="railHalf * 2"
+      />
+      <rect
+        class="crown"
+        [attr.x]="rail.x"
+        [attr.y]="rail.y - railHalf + 5"
+        [attr.width]="rail.length"
+        [attr.height]="railHalf * 2 - 10"
+      />
+      <line
+        class="slots"
+        [attr.x1]="rail.x + 6"
+        [attr.x2]="rail.x + rail.length - 6"
+        [attr.y1]="rail.y"
+        [attr.y2]="rail.y"
+      />
+    </g>
+  }
+
+  @for (duct of panel.ducts; track $index) {
+    <g class="duct">
+      <rect
+        class="body"
+        [attr.x]="duct.x"
+        [attr.y]="duct.y"
+        [attr.width]="duct.width"
+        [attr.height]="duct.height"
+      />
+      <rect
+        class="channel"
+        [attr.x]="duct.x"
+        [attr.y]="duct.y + 10"
+        [attr.width]="duct.width"
+        [attr.height]="duct.height - 20"
+      />
+      <line
+        class="gaps"
+        [attr.x1]="duct.x + 4"
+        [attr.x2]="duct.x + duct.width"
+        [attr.y1]="duct.y + 5"
+        [attr.y2]="duct.y + 5"
+      />
+      <line
+        class="gaps"
+        [attr.x1]="duct.x + 4"
+        [attr.x2]="duct.x + duct.width"
+        [attr.y1]="duct.y + duct.height - 5"
+        [attr.y2]="duct.y + duct.height - 5"
+      />
+    </g>
+  }
+
+  @for (item of devices(); track item.device.id) {
+    <g
+      app-device
+      [def]="item.def"
+      [box]="item.box"
+      [label]="item.device.label"
+      [selected]="item.selected"
+      [pendingTerminal]="item.pendingTerminal"
+      [pendingSlot]="item.pendingSlot"
+      [overloaded]="item.overloaded"
+      (bodyGrab)="onDeviceGrab(item.device.id, item.box, $event)"
+      (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
+      (slotPick)="store.pickSlot(item.device.id)"
+    />
+  }
+
+  @for (item of jumpers(); track item.id) {
+    <line
+      class="jumper"
+      [class.selected]="item.selected"
+      [attr.x1]="item.from.x"
+      [attr.y1]="item.from.y"
+      [attr.x2]="item.to.x"
+      [attr.y2]="item.to.y"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="item.name"
+      (pointerdown)="hold($event)"
+      (click)="selectJumper(item.id, $event)"
+      (keydown.enter)="selectJumper(item.id, $event)"
+    />
+  }
+
+  @for (item of wires(); track item.wire.id) {
+    <g
+      app-wire
+      [path]="item.path"
+      [color]="item.wire.color"
+      [selected]="item.selected"
+      [name]="item.name"
+      (pick)="store.select({ kind: 'wire', id: item.wire.id })"
+    />
+  }
+
+  @if (pendingLine(); as line) {
+    <line
+      class="pending-wire"
+      [attr.x1]="line.from.x"
+      [attr.y1]="line.from.y"
+      [attr.x2]="line.to.x"
+      [attr.y2]="line.to.y"
+    />
+  }
+
+  @if (placingGhost(); as ghost) {
+    <g app-device [def]="ghost.def" [box]="ghost.box" [label]="ghost.label" [ghost]="true" />
+  }
+</svg>
+
+<div class="zoom" role="group" aria-label="Zoom">
+  <button type="button" aria-label="Acercar" (click)="zoomIn()">+</button>
+  <button type="button" aria-label="Alejar" (click)="zoomOut()">−</button>
+  <button type="button" (click)="showAll()">Ver todo</button>
+</div>

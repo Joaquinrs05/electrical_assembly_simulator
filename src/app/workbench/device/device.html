@@ -1,0 +1,110 @@
+<svg:g>
+  <rect
+    class="housing"
+    [attr.width]="def().width"
+    [attr.height]="def().height"
+    [attr.fill]="housing()"
+    rx="1.2"
+    (pointerdown)="grab($event)"
+  />
+
+  @switch (def().type) {
+    @case ('mcb-2p') {
+      <rect class="window" x="11" y="31" width="14" height="19" rx="1.5" />
+      <rect class="lever" x="13" y="33" width="10" height="8" rx="1" />
+      <text class="print" x="18" y="62">C10</text>
+    }
+    @case ('psu-24v') {
+      <rect class="terminal-strip" x="0" y="0" [attr.width]="def().width" height="12" />
+      <text class="print start" x="9" y="44">OMRON S8FS-G</text>
+      <text class="print small start" x="9" y="52">24 V DC 4,5 A</text>
+      <circle class="led" cx="87" cy="24" r="1.8" />
+    }
+    @case ('terminal-block') {
+      <rect
+        class="slot"
+        [class.pending]="pendingSlot()"
+        x="1.1"
+        [attr.y]="def().height / 2 - 4"
+        width="4"
+        height="8"
+        rx="0.6"
+        role="button"
+        [attr.tabindex]="tabIndex()"
+        [attr.aria-label]="'Ranura de puente de ' + label()"
+        (pointerdown)="hold($event)"
+        (click)="pickSlot($event)"
+        (keydown.enter)="pickSlot($event)"
+      />
+    }
+    @case ('terminal-block-pe') {
+      <rect class="earth-stripe" x="2.1" y="12" width="2" [attr.height]="def().height - 24" />
+    }
+    @case ('np9-green') {
+      <rect class="button green" x="3" y="20" width="12" height="12" rx="1.6" />
+      <circle class="lens green" cx="9" cy="48" r="5" />
+    }
+    @case ('np9-red') {
+      <rect class="button red" x="3" y="20" width="12" height="12" rx="1.6" />
+      <circle class="lens red" cx="9" cy="48" r="5" />
+    }
+    @case ('nd9-24v') {
+      <circle class="lens red" cx="9" cy="32" r="5" />
+      <circle class="lens green" cx="9" cy="52" r="5" />
+    }
+    @case ('nd9-230v') {
+      <circle class="lens red" cx="9" cy="32" r="5" />
+      <circle class="lens green" cx="9" cy="52" r="5" />
+      <text class="print small" x="9" y="66">230 V</text>
+    }
+    @case ('push-button-station') {
+      @for (button of stationButtons; track button.role) {
+        @switch (button.role) {
+          @case ('stop') {
+            <circle class="bezel" cx="30" [attr.cy]="button.y" r="15" />
+            <circle class="button red" cx="30" [attr.cy]="button.y" r="11" />
+            <circle class="symbol" cx="30" [attr.cy]="button.y" r="4.5" />
+          }
+          @case ('start') {
+            <circle class="bezel" cx="30" [attr.cy]="button.y" r="15" />
+            <circle class="button green" cx="30" [attr.cy]="button.y" r="11" />
+            <rect class="symbol-bar" x="29" [attr.y]="button.y - 5" width="2" height="10" />
+          }
+          @case ('emergency') {
+            <circle class="emergency-ring" cx="30" [attr.cy]="button.y" r="22" />
+            <circle class="mushroom" cx="30" [attr.cy]="button.y" r="16" />
+          }
+        }
+      }
+    }
+  }
+
+  @if (label()) {
+    <g class="tag" [attr.transform]="'translate(' + def().width / 2 + ' -6)'">
+      <rect [attr.x]="-tag().width / 2" y="-4.6" [attr.width]="tag().width" height="7.4" rx="0.8" />
+      <text y="1.2" [style.font-size.px]="tag().fontSize">{{ label() }}</text>
+    </g>
+  }
+
+  @for (terminal of def().terminals; track terminal.id) {
+    <g
+      class="terminal"
+      [class.pending]="pendingTerminal() === terminal.id"
+      [class.overloaded]="isOverloaded(terminal)"
+      [attr.transform]="terminalAt(terminal)"
+      role="button"
+      [attr.tabindex]="tabIndex()"
+      [attr.aria-label]="'Borne ' + label() + ':' + terminal.id"
+      (pointerdown)="hold($event)"
+      (click)="pick(terminal.id, $event)"
+      (keydown.enter)="pick(terminal.id, $event)"
+    >
+      <circle class="reach" r="3.8" />
+      <circle class="screw" r="2.1" />
+      <line class="screw-slot" x1="-1.3" y1="0" x2="1.3" y2="0" />
+      <text class="number" [attr.x]="numberAt(terminal).x" [attr.y]="numberAt(terminal).y">
+        {{ terminal.id }}
+      </text>
+    </g>
+  }
+</svg:g>

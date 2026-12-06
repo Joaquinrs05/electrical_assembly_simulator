@@ -1,0 +1,73 @@
+import type { DeviceType } from '../types';
+
+/** The edge of the device a terminal faces, which is where its wire leaves from. */
+export type TerminalSide = 'top' | 'bottom' | 'left' | 'right';
+
+/** A screw terminal, positioned in millimetres from the device's top-left corner. */
+export interface TerminalDef {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly side: TerminalSide;
+}
+
+/** The device clips onto a DIN rail; `railOffset` is the distance from its top edge to the rail centre line. */
+export interface RailMounting {
+  readonly kind: 'rail';
+  readonly railOffset: number;
+}
+
+/** The device is screwed onto the plate. */
+export interface PlateMounting {
+  readonly kind: 'plate';
+}
+
+/** Where a device's terminal numbering comes from, and whether it was checked on the real class device. */
+export interface Numbering {
+  readonly source: string;
+  readonly verified: boolean;
+}
+
+/** What a kind of device is like: its size, its terminals and how it mounts. Lengths in millimetres. */
+export interface DeviceDef {
+  readonly type: DeviceType;
+  /** Name shown in the parts bin, in Spanish. */
+  readonly name: string;
+  readonly model: string;
+  /** Letter code for automatic labels: Q1, V1, X1, S1, H1… */
+  readonly labelPrefix: string;
+  readonly mounting: RailMounting | PlateMounting;
+  readonly width: number;
+  readonly height: number;
+  readonly terminals: readonly TerminalDef[];
+  readonly numbering: Numbering;
+}
+
+/** Distance from the top or bottom edge of a modular device to its terminal screws. */
+export const TERMINAL_INSET = 5;
+
+/** Spreads terminals evenly across the width of a device, along one edge. */
+export function terminalRow(
+  ids: readonly string[],
+  options: { readonly width: number; readonly y: number; readonly side: TerminalSide },
+): TerminalDef[] {
+  const pitch = options.width / ids.length;
+  return ids.map((id, index) => ({
+    id,
+    x: pitch * (index + 0.5),
+    y: options.y,
+    side: options.side,
+  }));
+}
+
+/** Terminals of a modular DIN device: one row along the top edge and one along the bottom edge. */
+export function modularTerminals(
+  size: { readonly width: number; readonly height: number },
+  top: readonly string[],
+  bottom: readonly string[],
+): TerminalDef[] {
+  return [
+    ...terminalRow(top, { width: size.width, y: TERMINAL_INSET, side: 'top' }),
+    ...terminalRow(bottom, { width: size.width, y: size.height - TERMINAL_INSET, side: 'bottom' }),
+  ];
+}

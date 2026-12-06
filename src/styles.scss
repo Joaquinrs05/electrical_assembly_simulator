@@ -1,0 +1,71 @@
+// Colours of the control cabinet: grey housings, black perforated plate, PVC ducts, and signal
+// yellow and red for what needs attention.
+:root {
+  --ink: #1f2a30;
+  --ink-soft: #55616a;
+  --cabinet: #d9dbd8;
+  --paper: #f3f3ef;
+  --rule: #b4b8b5;
+  --workshop: #c4c7c3;
+  --plate: #2a2d31;
+  --duct: #c9ccc8;
+  --signal-yellow: #f2b705;
+  --signal-red: #b3261e;
+
+  // DIN 1451 lettering where the system has it (Bahnschrift on Windows, DIN Alternate on Apple),
+  // then condensed fallbacks.
+  font-family:
+    Bahnschrift, 'DIN Alternate', 'D-DIN', 'Barlow Semi Condensed', 'Roboto Condensed',
+    'Arial Narrow', sans-serif;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--cabinet);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+button {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: #858b90;
+    background: #fff;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal-yellow);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
