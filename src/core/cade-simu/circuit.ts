@@ -83,7 +83,7 @@ function joinKind(nets: NetUnion, parts: readonly Part[], kind: ElementKind): vo
   }
 }
 
-/** Keeps one of each coil, power supply and pole drawn more than once, joining their nets. */
+/** Keeps one line, one neutral, and one of each coil, power supply and pole drawn more than once, joining their nets. */
 function mergeDuplicates(parts: readonly Part[], nets: NetUnion): Part[] {
   const kept: Part[] = [];
   for (const part of parts) {
@@ -102,6 +102,9 @@ const POLES: readonly ElementKind[] = ['breaker-pole', 'main-pole'];
 
 /** The part already kept that `part` draws again, if any. */
 function twinOf(part: Part, kept: readonly Part[], nets: NetUnion): Part | null {
+  if (part.kind === 'line' || part.kind === 'neutral') {
+    return kept.find((other) => other.kind === part.kind) ?? null;
+  }
   const same = kept.filter(
     (other) => other.name === part.name && other.kind === part.kind && part.name !== '',
   );

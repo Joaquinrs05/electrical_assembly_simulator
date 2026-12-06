@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCircuit, type Circuit, type CircuitDevice } from './circuit';
 import { readSchematic } from './schematic';
-import { START_STOP, cad, junction, path, symbol } from './test-cad';
+import { CONTACTOR, START_STOP, TIMED_SENSOR, cad, path, symbol } from './test-cad';
 
 function circuitOf(text: string): Circuit {
   const schematic = readSchematic(text);
@@ -43,61 +43,6 @@ function netsAround(circuit: Circuit, device: string, pins: readonly string[]): 
   );
   return (element?.nets ?? []).map((net) => terminalsOf(circuit, net));
 }
-
-/**
- * A contactor whose breaker is drawn twice, once over the control circuit and once over the power
- * circuit, with its poles crossed: N reaches pole 1 above and pole 3 below.
- */
-const CONTACTOR = cad(
-  symbol(3000, '-X', [], [10, 10]),
-  symbol(3001, '-X', [], [10, 20]),
-  symbol(6008, '-Q', ['1', '3', '2', '4'], [20, 30]),
-  symbol(8001, '-Paro', ['11', '12'], [26, 60]),
-  symbol(8000, '-Marc', ['13', '14'], [26, 80]),
-  symbol(9000, '-KM1', ['A1', 'A2'], [26, 100]),
-  symbol(7000, '-KM1', ['13', '14'], [40, 80]),
-  symbol(3000, '-X', [], [100, 10]),
-  symbol(3001, '-X', [], [100, 20]),
-  symbol(6008, '-Q', ['1', '3', '2', '4'], [110, 30]),
-  symbol(2001, '-KM1', ['1', '3', '5', '2', '4', '6'], [110, 60]),
-  symbol(9008, '-H1', ['X1', 'X2', '0'], [110, 80]),
-  ...path([10, 20], [20, 20], [20, 30]),
-  ...path([10, 10], [26, 10], [26, 30]),
-  ...path([26, 51], [26, 60]),
-  ...path([26, 72], [26, 80]),
-  ...path([26, 92], [26, 100]),
-  ...path([26, 112], [26, 120], [20, 120], [20, 51]),
-  junction([26, 76]),
-  ...path([26, 76], [40, 76], [40, 80]),
-  junction([26, 96]),
-  ...path([26, 96], [40, 96], [40, 92]),
-  ...path([100, 10], [110, 10], [110, 30]),
-  ...path([100, 20], [116, 20], [116, 30]),
-  ...path([110, 51], [110, 60]),
-  ...path([110, 72], [110, 80]),
-  ...path([110, 92], [110, 100], [130, 100], [130, 45], [116, 45], [116, 51]),
-);
-
-/** A three-wire sensor starts an off-delay timer of 5 s, whose NC timed contact lights H1 at 24 V. */
-const TIMED_SENSOR = cad(
-  symbol(3000, '-X', [], [10, 10]),
-  symbol(3001, '-X', [], [10, 20]),
-  symbol(3014, '-V', ['1', '2', '3', '4', 'PE'], [30, 30]),
-  symbol(7507, '-B1', ['+', '-', 'S'], [30, 60]),
-  symbol(9005, '-KT1', ['A1', 'A2', '0', '5'], [50, 70]),
-  symbol(7009, '-KT1', ['55', '56'], [70, 40]),
-  symbol(9008, '-H1', ['X1', 'X2', '0'], [70, 60]),
-  ...path([10, 10], [30, 10], [30, 30]),
-  ...path([10, 20], [36, 20], [36, 30]),
-  ...path([30, 48], [30, 60]),
-  ...path([30, 72], [30, 80], [36, 80], [36, 48]),
-  ...path([39, 66], [50, 66], [50, 70]),
-  ...path([50, 82], [50, 90], [36, 90], [36, 80]),
-  junction([30, 54]),
-  ...path([30, 54], [44, 54], [44, 36], [70, 36], [70, 40]),
-  ...path([70, 52], [70, 60]),
-  ...path([70, 72], [70, 95], [36, 95], [36, 90]),
-);
 
 describe('buildCircuit: devices', () => {
   it('groups the symbols by label into the devices of the schematic', () => {
@@ -173,12 +118,17 @@ describe('buildCircuit: nets', () => {
       ['Q', 2, false],
     ]);
     expect(netsAround(circuit, 'Q', ['3', '4'])).toEqual([
-      ['Q:3', 'mains:L', 'mains:L'],
+      ['Q:3', 'mains:L'],
       ['KM1:1', 'PARO:11', 'Q:4'],
     ]);
     expect(netsAround(circuit, 'Q', ['1', '2'])).toEqual([
-      ['Q:1', 'mains:N', 'mains:N'],
+      ['Q:1', 'mains:N'],
       ['H1:X2', 'KM1:A2', 'Q:2'],
+    ]);
+    const mains = circuit.devices.find((device) => device.kind === 'mains');
+    expect(mains?.elements.map((index) => circuit.elements[index]?.kind)).toEqual([
+      'line',
+      'neutral',
     ]);
   });
 
@@ -215,11 +165,11 @@ describe('buildCircuit: nets', () => {
       ),
     );
     expect(netsAround(circuit, 'Q', ['1', '2'])).toEqual([
-      ['Q:1', 'mains:L', 'mains:L'],
+      ['Q:1', 'mains:L'],
       ['H1:X1', 'H2:X2', 'Q:2'],
     ]);
     expect(netsAround(circuit, 'Q', ['3', '4'])).toEqual([
-      ['Q:3', 'mains:N', 'mains:N'],
+      ['Q:3', 'mains:N'],
       ['H1:X2', 'H2:X1', 'Q:4'],
     ]);
   });

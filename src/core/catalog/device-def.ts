@@ -46,6 +46,8 @@ export interface DeviceDef {
   readonly fixed?: true;
   /** What the user operates by hand: buttons, levers, the emergency stop. */
   readonly actuators?: readonly ActuatorDef[];
+  /** Terminals joined inside the device whatever its state: the clamps of a terminal block, the twin outputs of a power supply. */
+  readonly bridges?: readonly Link[];
   /** The pairs of terminals joined inside the device in a given state: ['13', '14'] while pressed. */
   readonly links?: (state: DeviceState, settings: DeviceSettings) => readonly Link[];
   /** Lamps (and, later, coils) between two of its terminals. */

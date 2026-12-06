@@ -27,7 +27,7 @@ export const POWER_SUPPLY_24V: DeviceDef = {
     source: 'Omron S8FS-G terminal names (L, N, PE, −V, +V); order and size pending a photo.',
     verified: false,
   },
-  links: () => OUTPUT_BUSES,
+  bridges: OUTPUT_BUSES,
   source: {
     kind: 'converter',
     inputs: ['L', 'N'],

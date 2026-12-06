@@ -31,7 +31,10 @@ describe('catalog', () => {
         sinceS: 0,
       },
     ];
-    const linked = everyState.flatMap((state) => def.links?.(state, {}) ?? []).flat();
+    const linked = [
+      ...everyState.flatMap((state) => def.links?.(state, {}) ?? []),
+      ...(def.bridges ?? []),
+    ].flat();
     const loaded = (def.loads ?? []).flatMap((load) => [load.a, load.b]);
     const source = def.source;
     const fed = source === undefined ? [] : source.outputs.map((output) => output.terminal);
@@ -101,5 +104,15 @@ describe('catalog', () => {
     const def = deviceDef('sensor-3w');
     expect(def.terminals.map((terminal) => terminal.id)).toEqual(['BN', 'BU', 'BK']);
     expect(def.loads).toEqual([{ id: 'BN-BU', kind: 'electronics', a: 'BN', b: 'BU', ratedV: 24 }]);
+  });
+
+  it('joins for good the clamps of a terminal block and the twin outputs of the power supply', () => {
+    expect(deviceDef('terminal-block').bridges).toEqual([['1', '2']]);
+    expect(deviceDef('terminal-block-pe').bridges).toEqual([['1', '2']]);
+    expect(deviceDef('psu-24v').bridges).toEqual([
+      ['+V1', '+V2'],
+      ['-V1', '-V2'],
+    ]);
+    expect(deviceDef('relay-3co').bridges).toBeUndefined();
   });
 });

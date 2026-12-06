@@ -19,6 +19,21 @@ export {
   type SymbolKind,
 } from './cade-simu';
 export {
+  checkAssembly,
+  slotsOf,
+  terminalsByNet,
+  type BehaviourFailure,
+  type CheckResult,
+  type ConnectionIssue,
+  type Difference,
+  type Issue,
+  type Placement,
+  type Slot,
+  type SlotKind,
+  type TestStep,
+  type Verdict,
+} from './checker';
+export {
   EMPTY_ASSEMBLY,
   MAINS_FEED_DEVICE,
   MAX_DELAY_S,

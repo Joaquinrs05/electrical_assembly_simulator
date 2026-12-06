@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import { THREE_CONTACTS, START_STOP, TIMED_SENSOR, cad, symbol } from '../cade-simu/test-cad';
+import { circuit, device } from '../test-circuits';
+import type { Device } from '../types';
+import { START_STOP_DEVICES, check, circuitOf, startStopPanel } from './test-check';
+
+function replacing(label: string, replacement: Device): Device[] {
+  return START_STOP_DEVICES.map((placed) => (placed.id === label ? replacement : placed));
+}
+
+/** B1 starts the off-delay timer KT1, whose NC contact lights H1 at 24 V. */
+function timedSensorPanel(delayS: number) {
+  return circuit(
+    [device('B1', 'sensor-3w'), device('KT1', 'timer-off', { delayS }), device('H1', 'nd9-24v')],
+    ['V1:+V1', 'B1:BN'],
+    ['B1:BU', 'V1:-V1'],
+    ['B1:BK', 'KT1:A1'],
+    ['KT1:A2', 'V1:-V1'],
+    ['V1:+V2', 'KT1:15'],
+    ['KT1:16', 'H1:X1'],
+    ['H1:X2', 'V1:-V2'],
+  );
+}
+
+describe('checkAssembly: materials', () => {
+  it('asks for a device the schematic has and the panel does not', () => {
+    const devices = START_STOP_DEVICES.filter((placed) => placed.id !== 'H1');
+    const result = check(START_STOP, startStopPanel({ devices }));
+    expect(result.verdict).toBe('incomplete');
+    expect(result.tested).toBe(false);
+    const missing = result.issues.find((issue) => issue.kind === 'missing-device');
+    const circuitDevices = circuitOf(START_STOP).devices;
+    expect(missing?.kind === 'missing-device' ? circuitDevices[missing.device]?.name : '').toBe(
+      'H1',
+    );
+  });
+
+  it('refuses a 24 V pilot where the schematic puts the lamp on 230 V', () => {
+    const result = check(
+      START_STOP,
+      startStopPanel({ devices: replacing('H1', device('H1', 'nd9-24v')) }),
+    );
+    expect(result.verdict).toBe('incomplete');
+    expect(result.issues).toContainEqual({
+      kind: 'wrong-type',
+      device: expect.any(Number) as number,
+      panel: 'H1',
+    });
+  });
+
+  it('matches by label, so a lamp called otherwise is missing and left over', () => {
+    const renamed = START_STOP_DEVICES.map((placed) =>
+      placed.id === 'H1' ? { ...placed, label: 'H2' } : placed,
+    );
+    const result = check(START_STOP, startStopPanel({ devices: renamed }));
+    expect(result.issues.map((issue) => issue.kind)).toEqual(
+      expect.arrayContaining(['missing-device', 'extra-device']),
+    );
+  });
+
+  it('lets the push-button station play the stop and start buttons with the label P/M', () => {
+    const devices = [
+      { ...device('S', 'push-button-station'), label: 'P/M' },
+      device('K1', 'relay-3co'),
+      device('H1', 'nd9-230v'),
+    ];
+    const wiring = [
+      ['V1:+V1', 'S:11'],
+      ['S:12', 'S:23'],
+      ['S:24', 'K1:A1'],
+      ['K1:A2', 'V1:-V1'],
+      ['S:12', 'K1:11'],
+      ['K1:14', 'K1:A1'],
+      ['Q1:2', 'K1:21'],
+      ['K1:24', 'H1:X1'],
+      ['H1:X2', 'Q1:4'],
+    ] as const;
+    const result = check(START_STOP, circuit(devices, ...wiring));
+    expect(result.issues).toEqual([]);
+    expect(result.verdict).toBe('correct');
+  });
+
+  it('finds the breaker and the power supply whatever their labels', () => {
+    const panel = startStopPanel();
+    const renamed = {
+      ...panel,
+      devices: panel.devices.map((placed) =>
+        placed.id === 'Q1' || placed.id === 'V1' ? { ...placed, label: `Z${placed.id}` } : placed,
+      ),
+    };
+    expect(check(START_STOP, renamed).verdict).toBe('correct');
+  });
+
+  it('says when a relay has no changeover left for a contact', () => {
+    const result = check(
+      THREE_CONTACTS,
+      startStopPanel({ devices: replacing('K1', device('K1', 'relay-2co')) }),
+    );
+    expect(result.verdict).toBe('incomplete');
+    expect(result.issues.map((issue) => issue.kind)).toContain('no-slot');
+  });
+
+  it('says when no class device can play a part of the schematic', () => {
+    const odd = cad(
+      symbol(9008, '-X1', ['X1', 'X2'], [10, 10]),
+      symbol(6008, '-X1', ['1', '3', '2', '4'], [30, 10]),
+    );
+    const result = check(odd, circuit([]));
+    expect(result.issues.map((issue) => issue.kind)).toContain('unavailable');
+  });
+
+  it('checks the delay of a timer relay, which changes how the circuit behaves', () => {
+    expect(check(TIMED_SENSOR, timedSensorPanel(5)).verdict).toBe('correct');
+    const result = check(TIMED_SENSOR, timedSensorPanel(3));
+    expect(result.issues).toContainEqual({
+      kind: 'wrong-delay',
+      device: expect.any(Number) as number,
+      panel: 'KT1',
+      expectedS: 5,
+      actualS: 3,
+    });
+    expect(result.verdict).toBe('does-not-work');
+  });
+
+  it('cannot tell which breaker feeds the panel when there are two and none is labelled', () => {
+    const devices = [...START_STOP_DEVICES, device('Q2', 'mcb-2p')];
+    const result = check(START_STOP, startStopPanel({ devices }));
+    expect(result.verdict).toBe('incomplete');
+    expect(result.issues.map((issue) => issue.kind)).toContain('missing-device');
+  });
+});
