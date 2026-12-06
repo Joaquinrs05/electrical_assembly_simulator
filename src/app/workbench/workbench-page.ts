@@ -1,5 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
-import { MAX_DELAY_S, MAX_WIRES_PER_TERMINAL, MIN_DELAY_S, delayOf, deviceDef } from '../../core';
+import {
+  MAX_DELAY_S,
+  MAX_LABEL_LENGTH,
+  MAX_WIRES_PER_TERMINAL,
+  MIN_DELAY_S,
+  delayOf,
+  deviceDef,
+} from '../../core';
 import { AssemblyStore } from './assembly-store';
 import { SimulationStore } from './simulation-store';
 import { PanelComponent } from './panel/panel';
@@ -18,16 +25,23 @@ export class WorkbenchPage {
   protected readonly store = inject(AssemblyStore);
   protected readonly simulation = inject(SimulationStore);
   protected readonly delayRange = { min: MIN_DELAY_S, max: MAX_DELAY_S };
+  protected readonly maxLabelLength = MAX_LABEL_LENGTH;
 
-  /** The selected timer relay, if any, with its delay. */
-  protected readonly selectedTimer = computed(() => {
+  /** The selected device, if it can be renamed (the mains feed cannot). */
+  protected readonly selectedDevice = computed(() => {
     const selection = this.store.selection();
     const device =
       selection?.kind === 'device'
         ? this.store.assembly().devices.find((candidate) => candidate.id === selection.id)
         : undefined;
-    const timer = device === undefined ? undefined : deviceDef(device.type).timer;
-    if (device === undefined || timer === undefined) {
+    return device === undefined || deviceDef(device.type).fixed === true ? null : device;
+  });
+
+  /** The selected timer relay, if any, with its delay. */
+  protected readonly selectedTimer = computed(() => {
+    const device = this.selectedDevice();
+    const timer = device === null ? undefined : deviceDef(device.type).timer;
+    if (device === null || timer === undefined) {
       return null;
     }
     return { id: device.id, label: device.label, delayS: delayOf(timer, device.settings) };
@@ -53,6 +67,14 @@ export class WorkbenchPage {
           `${this.store.describe(entry.ref)} tiene ${String(entry.wires)} cables: el máximo son ${String(MAX_WIRES_PER_TERMINAL)} por borne.`,
       ),
   );
+
+  protected rename(id: string, event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || this.store.rename(id, input.value)) {
+      return;
+    }
+    input.value = this.selectedDevice()?.label ?? input.value;
+  }
 
   protected setDelay(id: string, event: Event): void {
     if (event.target instanceof HTMLInputElement) {

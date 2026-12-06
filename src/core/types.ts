@@ -29,7 +29,8 @@ export type DeviceType =
   | 'contactor'
   | 'timer-on'
   | 'timer-off'
-  | 'sensor-2w';
+  | 'sensor-2w'
+  | 'sensor-3w';
 
 /** A device clipped onto a DIN rail: `x` is its left edge, measured from the start of the rail. */
 export interface RailMount {

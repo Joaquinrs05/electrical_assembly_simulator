@@ -31,6 +31,7 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'timer-on': '#eceae4',
   'timer-off': '#eceae4',
   'sensor-2w': '#c9ced3',
+  'sensor-3w': '#c9ced3',
 };
 
 const TERMINAL_TEXT_GAP = 5.4;

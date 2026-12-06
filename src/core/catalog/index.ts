@@ -8,7 +8,7 @@ import { POWER_SUPPLY_24V } from './power-supply';
 import { PUSH_BUTTON_GREEN, PUSH_BUTTON_RED } from './push-button';
 import { PUSH_BUTTON_STATION } from './push-button-station';
 import { RELAY_2CO, RELAY_3CO } from './relay';
-import { SENSOR_2_WIRE } from './sensor';
+import { SENSOR_2_WIRE, SENSOR_3_WIRE } from './sensor';
 import { EARTH_TERMINAL_BLOCK, TERMINAL_BLOCK } from './terminal-block';
 import { TIMER_OFF_DELAY, TIMER_ON_DELAY } from './timer-relay';
 
@@ -42,6 +42,7 @@ export const CATALOG: Readonly<Record<DeviceType, DeviceDef>> = {
   'timer-on': TIMER_ON_DELAY,
   'timer-off': TIMER_OFF_DELAY,
   'sensor-2w': SENSOR_2_WIRE,
+  'sensor-3w': SENSOR_3_WIRE,
 };
 
 /** The order in which the parts bin lists the devices. Fixed devices, like the mains feed, are not in it. */
@@ -61,6 +62,7 @@ export const PARTS_BIN: readonly DeviceType[] = [
   'timer-off',
   'push-button-station',
   'sensor-2w',
+  'sensor-3w',
 ];
 
 /** The definition of a kind of device. */

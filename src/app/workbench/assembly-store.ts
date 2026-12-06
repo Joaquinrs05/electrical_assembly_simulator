@@ -12,6 +12,7 @@ import {
   removeDevice,
   removeJumper,
   removeWire,
+  renameDevice,
   serializeAssembly,
   setDelay,
   withFeed,
@@ -259,6 +260,20 @@ export class AssemblyStore {
    */
   setTimerDelay(id: string, delayS: number): boolean {
     const result = setDelay(this.state(), id, delayS);
+    if (!result.ok) {
+      this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
+      return false;
+    }
+    this.commit(result.value);
+    return true;
+  }
+
+  /**
+   * Gives a device a new label, such as the one it has in the schematic. Like a timer's dial, the
+   * label is not wiring, so it can be changed with the power on. Returns whether it was changed.
+   */
+  rename(id: string, label: string): boolean {
+    const result = renameDevice(this.state(), id, label);
     if (!result.ok) {
       this.board.error(ASSEMBLY_ERROR_TEXT[result.error]);
       return false;

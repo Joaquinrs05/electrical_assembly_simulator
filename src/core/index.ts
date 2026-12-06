@@ -16,12 +16,14 @@ export {
   removeDevice,
   removeJumper,
   removeWire,
+  renameDevice,
   setDelay,
   withFeed,
   type Added,
   type AssemblyError,
   type OverloadedTerminal,
 } from './assembly';
+export { MAX_LABEL_LENGTH, isValidLabel, labelNames, normalName, sameName } from './labels';
 export { type MountError, type PlaceRequest } from './mounting';
 export {
   CATALOG,

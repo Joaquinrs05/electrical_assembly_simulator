@@ -13,8 +13,21 @@
   @for (problem of powerProblems(); track problem) {
     <p class="error">{{ problem }}</p>
   }
+  @if (selectedDevice(); as device) {
+    <label class="setting label-setting">
+      Etiqueta
+      <input
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        [maxLength]="maxLabelLength"
+        [value]="device.label"
+        (change)="rename(device.id, $event)"
+      />
+    </label>
+  }
   @if (selectedTimer(); as timer) {
-    <label class="setting">
+    <label class="setting delay-setting">
       Tiempo de {{ timer.label }}
       <input
         type="number"

@@ -77,8 +77,33 @@ describe('WorkbenchPage', () => {
     store.startPlacing('timer-off');
     store.placeAt({ x: 200, y: railY });
     await refresh();
-    const input = element.querySelector<HTMLInputElement>('.status .setting input');
+    const input = element.querySelector<HTMLInputElement>('.status .delay-setting input');
     expect(input?.value).toBe('3');
-    expect(element.querySelector('.status .setting')?.textContent).toContain('Tiempo de KT1');
+    expect(element.querySelector('.status .delay-setting')?.textContent).toContain('Tiempo de KT1');
+  });
+
+  it('renames the selected device from the status bar, and keeps its label when refused', async () => {
+    const { element, store, refresh } = await render();
+    const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
+    store.startPlacing('np9-green');
+    store.placeAt({ x: 200, y: railY });
+    store.startPlacing('np9-red');
+    store.placeAt({ x: 230, y: railY });
+    store.select({ kind: 'device', id: 'd1' });
+    await refresh();
+    const input = element.querySelector<HTMLInputElement>('.status .label-setting input');
+    expect(input?.value).toBe('S1');
+    if (input === null) {
+      return;
+    }
+    input.value = 'M';
+    input.dispatchEvent(new Event('change'));
+    await refresh();
+    expect(store.assembly().devices.find((device) => device.id === 'd1')?.label).toBe('M');
+    input.value = 's2';
+    input.dispatchEvent(new Event('change'));
+    await refresh();
+    expect(input.value).toBe('M');
+    expect(store.notice()?.text).toBe('Esa etiqueta ya la tiene otra pieza.');
   });
 });

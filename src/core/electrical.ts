@@ -21,10 +21,10 @@ export interface ActuatorDef {
   readonly name: string;
 }
 
-/** A lamp lights up; a coil pulls in its contacts. */
-export type LoadKind = 'lamp' | 'coil';
+/** A lamp lights up; a coil pulls in its contacts; a sensor's electronics wake up and can switch its output. */
+export type LoadKind = 'lamp' | 'coil' | 'electronics';
 
-/** A lamp or a coil between two terminals: it works at its rated voltage and burns out above it. */
+/** A lamp, a coil or a sensor's electronics between two terminals: it works at its rated voltage and burns out above it. */
 export interface LoadDef {
   readonly id: string;
   readonly kind: LoadKind;

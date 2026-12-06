@@ -86,12 +86,20 @@ describe('catalog', () => {
     expect(ids('np9-red')).toEqual(expect.arrayContaining(['11', '12', 'X1', 'X2']));
   });
 
-  it('mounts the station, the mains feed and the sensor on the plate, the rest on a rail', () => {
+  it('mounts the station, the mains feed and the sensors on the plate, the rest on a rail', () => {
     for (const type of ALL_TYPES) {
-      const expected = ['push-button-station', 'mains-feed', 'sensor-2w'].includes(type)
+      const expected = ['push-button-station', 'mains-feed', 'sensor-2w', 'sensor-3w'].includes(
+        type,
+      )
         ? 'plate'
         : 'rail';
       expect(deviceDef(type).mounting.kind).toBe(expected);
     }
+  });
+
+  it('names the wires of the three-wire sensor by colour: BN +, BU −, BK output', () => {
+    const def = deviceDef('sensor-3w');
+    expect(def.terminals.map((terminal) => terminal.id)).toEqual(['BN', 'BU', 'BK']);
+    expect(def.loads).toEqual([{ id: 'BN-BU', kind: 'electronics', a: 'BN', b: 'BU', ratedV: 24 }]);
   });
 });

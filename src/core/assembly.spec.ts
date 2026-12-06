@@ -11,6 +11,7 @@ import {
   removeDevice,
   removeJumper,
   removeWire,
+  renameDevice,
   setDelay,
   withFeed,
 } from './assembly';
@@ -322,5 +323,14 @@ describe('setDelay', () => {
     expect(setDelay(timed, 'd1', 0)).toEqual({ ok: false, error: 'delay-out-of-range' });
     expect(setDelay(timed, 'd1', 1000)).toEqual({ ok: false, error: 'delay-out-of-range' });
     expect(setDelay(timed, 'd1', Number.NaN)).toEqual({ ok: false, error: 'delay-out-of-range' });
+  });
+});
+
+describe('labels of new devices', () => {
+  it('keeps clear of every name already in use, also inside a label with several names', () => {
+    const panel = build(['np9-green', onRail(0, 0)]);
+    const named = unwrap(renameDevice(panel, 'd1', 'S1/S2'));
+    const added = unwrap(addDevice(named, { type: 'np9-red', at: onRail(0, 100) }, PANEL));
+    expect(added.added.label).toBe('S3');
   });
 });

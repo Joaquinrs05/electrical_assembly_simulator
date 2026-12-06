@@ -184,4 +184,31 @@ describe('relays, contactor and sensor', () => {
     const detecting = settle(assembly, press(assembly, idle.state, 'B1', 'target'));
     expect(isLit(detecting.simulation, 'H1', 'X1-X2')).toBe(true);
   });
+
+  it('switches the three-wire sensor output BK to +24 while it is powered and detects', () => {
+    const assembly = circuit(
+      [device('B1', 'sensor-3w'), device('H1', 'nd9-24v')],
+      ['V1:+V1', 'B1:BN'],
+      ['B1:BU', 'V1:-V1'],
+      ['B1:BK', 'H1:X1'],
+      ['H1:X2', 'V1:-V2'],
+    );
+    const idle = settle(assembly, powered(assembly));
+    expect(isEnergized(idle.simulation, 'B1', 'BN-BU')).toBe(true);
+    expect(isLit(idle.simulation, 'H1', 'X1-X2')).toBe(false);
+    const detecting = settle(assembly, press(assembly, idle.state, 'B1', 'target'));
+    expect(isLit(detecting.simulation, 'H1', 'X1-X2')).toBe(true);
+  });
+
+  it('gives no output from a three-wire sensor without its 0 V', () => {
+    const assembly = circuit(
+      [device('B1', 'sensor-3w'), device('H1', 'nd9-24v')],
+      ['V1:+V1', 'B1:BN'],
+      ['B1:BK', 'H1:X1'],
+      ['H1:X2', 'V1:-V2'],
+    );
+    const idle = settle(assembly, powered(assembly));
+    const detecting = settle(assembly, press(assembly, idle.state, 'B1', 'target'));
+    expect(isLit(detecting.simulation, 'H1', 'X1-X2')).toBe(false);
+  });
 });

@@ -1,5 +1,6 @@
 import { deviceDef } from './catalog';
 import { CLASS_PANEL, type PanelDef } from './geometry';
+import { isValidLabel, labelNames } from './labels';
 import { resolveMount, type MountError, type PlaceRequest } from './mounting';
 import {
   fail,
@@ -50,7 +51,9 @@ export type AssemblyError =
   | 'duplicate-jumper'
   | 'unknown-jumper'
   | 'not-a-timer'
-  | 'delay-out-of-range';
+  | 'delay-out-of-range'
+  | 'invalid-label'
+  | 'duplicate-label';
 
 /** The assembly after adding something, and what was added. */
 export interface Added<T> {
@@ -83,7 +86,7 @@ export function addDevice(
   if (!mount.ok) {
     return mount;
   }
-  const labels = assembly.devices.map((other) => other.label);
+  const labels = assembly.devices.flatMap((other) => labelNames(other.label));
   const device: Device = {
     id: firstFree(
       'd',
@@ -228,6 +231,38 @@ export function setDelay(
   return ok({ ...assembly, devices });
 }
 
+/**
+ * Gives a device a new label, such as the one it has in the schematic. A label can hold several
+ * names separated by «/»; none of them may be in use by another device.
+ */
+export function renameDevice(
+  assembly: Assembly,
+  id: string,
+  label: string,
+): Result<Assembly, AssemblyError> {
+  const device = assembly.devices.find((candidate) => candidate.id === id);
+  if (device === undefined) {
+    return fail('unknown-device');
+  }
+  if (deviceDef(device.type).fixed === true) {
+    return fail('fixed-device');
+  }
+  const trimmed = label.trim();
+  if (!isValidLabel(trimmed)) {
+    return fail('invalid-label');
+  }
+  const taken = new Set(
+    assembly.devices.filter((other) => other.id !== id).flatMap((other) => labelNames(other.label)),
+  );
+  if (labelNames(trimmed).some((name) => taken.has(name))) {
+    return fail('duplicate-label');
+  }
+  const devices = assembly.devices.map((other) =>
+    other.id === id ? { ...other, label: trimmed } : other,
+  );
+  return ok({ ...assembly, devices });
+}
+
 /** The terminals with more than `MAX_WIRES_PER_TERMINAL` wires, in the order they were first wired. */
 export function overloadedTerminals(assembly: Assembly): OverloadedTerminal[] {
   const counts = new Map<string, OverloadedTerminal>();
@@ -282,11 +317,11 @@ function jumperFits(devices: readonly Device[], jumper: Jumper): boolean {
   return a !== undefined && b !== undefined && areNeighbours(a, b);
 }
 
-/** The first `prefix` + n (n = 1, 2, …) not in `taken`. */
+/** The first `prefix` + n (n = 1, 2, …) not in `taken`, whatever its case. */
 function firstFree(prefix: string, taken: readonly string[]): string {
-  const used = new Set(taken);
+  const used = new Set(taken.map((name) => name.toUpperCase()));
   let n = 1;
-  while (used.has(`${prefix}${String(n)}`)) {
+  while (used.has(`${prefix}${String(n)}`.toUpperCase())) {
     n += 1;
   }
   return `${prefix}${String(n)}`;
