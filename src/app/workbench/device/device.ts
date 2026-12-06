@@ -8,6 +8,7 @@ import {
   type DeviceType,
   type TerminalDef,
 } from '../../../core';
+import type { SupplyState } from '../simulation-store';
 
 /** Colour of each device's housing, taken from the real hardware. */
 const HOUSING: Readonly<Record<DeviceType, string>> = {
@@ -80,6 +81,8 @@ export class DeviceComponent {
   readonly active = input(false);
   /** A power supply that protected itself. */
   readonly protecting = input(false);
+  /** The classroom supply, shown by the indicator on the mains feed. */
+  readonly supply = input<SupplyState>('off');
 
   readonly terminalPick = output<string>();
   readonly bodyGrab = output<PointerEvent>();

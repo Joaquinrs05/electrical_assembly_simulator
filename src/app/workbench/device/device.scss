@@ -270,6 +270,27 @@
   fill: #e9ecee;
 }
 
+.supply-led {
+  fill: #2d3a2f;
+
+  &.on {
+    fill: #5ad16a;
+    filter: url('#glow');
+  }
+
+  &.cut {
+    fill: #ff3b30;
+    filter: url('#glow');
+    animation: blink-red 0.8s steps(2, jump-none) infinite;
+  }
+}
+
+@keyframes blink-red {
+  to {
+    fill: #7a1a14;
+  }
+}
+
 @keyframes blink {
   to {
     fill: #4a3a10;

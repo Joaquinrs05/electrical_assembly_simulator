@@ -18,6 +18,9 @@ import { eventText } from './texts';
 
 const LOCKED_WHILE_POWERED = 'Quita la tensión antes de tocar el montaje.';
 
+/** The classroom supply: unplugged, on, or cut by its protection because of a short before every breaker. */
+export type SupplyState = 'off' | 'on' | 'cut';
+
 /**
  * The panel with power: plugging it in, operating its buttons and levers, and what the circuit
  * does in response. The assembly is locked while the panel is plugged in.
@@ -31,6 +34,12 @@ export class SimulationStore {
 
   readonly simulation = this.result.asReadonly();
   readonly powered = computed(() => this.simState().supply);
+  readonly supply = computed<SupplyState>(() => {
+    if (!this.simState().supply) {
+      return 'off';
+    }
+    return this.result().supplyCut ? 'cut' : 'on';
+  });
   /** Colour the wires by what reaches them. */
   readonly showVoltage = signal(false);
   readonly anyBurnt = computed(() =>

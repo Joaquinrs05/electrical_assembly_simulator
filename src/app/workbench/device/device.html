@@ -71,6 +71,14 @@
         <line class="conductor green" x1="8" y1="40" x2="22" y2="40" />
         <line class="conductor yellow-stripe" x1="8" y1="40" x2="22" y2="40" />
         <text class="print light" x="15" y="6">230 V</text>
+        <circle
+          class="supply-led"
+          [class.on]="supply() === 'on'"
+          [class.cut]="supply() === 'cut'"
+          cx="6"
+          cy="47"
+          r="3"
+        />
       }
       @case ('np9-green') {
         <rect

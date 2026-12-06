@@ -104,6 +104,7 @@
       [lit]="item.lit"
       [active]="item.active"
       [protecting]="item.protecting"
+      [supply]="simulation.supply()"
       (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
       (bodyGrab)="onDeviceGrab(item.device.id, item.box, $event)"
       (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
