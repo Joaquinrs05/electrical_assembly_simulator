@@ -31,17 +31,17 @@ function timerRelay(mode: TimerMode, name: string): DeviceDef {
   return {
     type: mode === 'on-delay' ? 'timer-on' : 'timer-off',
     name,
-    model: 'Relé temporizado, bobina 24 V, 1 conmutado',
+    model: 'WENGART TBT7-A1, multifunción, 12-240 V AC/DC, 1 conmutado',
     labelPrefix: 'KT',
     mounting: { kind: 'rail', railOffset: SIZE.height / 2 },
     ...SIZE,
-    terminals: modularTerminals(SIZE, ['A1', '15'], ['16', '18', 'A2']),
+    terminals: modularTerminals(SIZE, ['A1', 'S', 'A2'], ['15', '16', '18']),
     numbering: {
       source:
-        'Usual timer numbering: coil A1-A2, changeover 15 (common), 16 (NC), 18 (NO); model pending.',
-      verified: false,
+        'Photo of the class timer, WENGART TBT7-A1: A1, S, A2 above; changeover 15 (common), 16 (NC), 18 (NO) below. S is the control input of some of its functions and is not simulated yet.',
+      verified: true,
     },
-    loads: [{ id: COIL, kind: 'coil', a: 'A1', b: 'A2', ratedV: 24 }],
+    loads: [{ id: COIL, kind: 'coil', a: 'A1', b: 'A2', ratedV: 240, minV: 12 }],
     links: (state, settings) =>
       timerSwitched(timer, state, delayOf(timer, settings)) ? SWITCHED : AT_REST,
     timer,

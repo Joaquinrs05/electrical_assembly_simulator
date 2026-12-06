@@ -47,7 +47,7 @@ export function readLoads(
       const volts = voltageAcross(evaluation, device.id, load);
       if (volts > load.ratedV * BURN_RATIO) {
         burns.push({ ...ref, loadKind: load.kind, volts, ratedV: load.ratedV });
-      } else if (volts >= load.ratedV * WORK_RATIO) {
+      } else if (volts >= (load.minV ?? load.ratedV * WORK_RATIO)) {
         (load.kind === 'lamp' ? lit : energized).push(ref);
       }
     }

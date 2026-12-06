@@ -31,6 +31,8 @@ export interface LoadDef {
   readonly a: string;
   readonly b: string;
   readonly ratedV: number;
+  /** The lowest voltage it works at, for wide-range supplies; otherwise a little under its rated voltage. */
+  readonly minV?: number;
 }
 
 /** On-delay: the contacts switch T s after the coil is energized. Off-delay: they switch at once and come back T s after it is released. */

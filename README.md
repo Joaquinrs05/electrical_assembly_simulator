@@ -42,7 +42,7 @@ A perforated mounting plate with two DIN rails and three cable ducts, and the de
 | Double pilot light (CHNT ND9) | X1-X2 per light | Lights at its rated voltage (24 V or 230 V); burns out above it |
 | Push-button station: emergency stop, start, stop | NC, NO, NC | Mounted on the plate, not on the rail. The emergency stop stays latched until it is turned |
 | Relay with socket, 2 or 3 changeover contacts | A1-A2, 11-12-14, 21-22-24, 31-32-34 | With the coil energized, each changeover switches: x1 is the common, x2 the NC and x4 the NO contact |
-| Timer relay | A1-A2, 15-16-18 | On-delay: switches T s after it is powered. Off-delay: switches at once and switches back T s after power is removed. One changeover for now: exercise 7 and one exam need two, pending a photo of the class timer |
+| Multifunction timer relay (WENGART TBT7-A1), 12-240 V AC/DC | A1, S, A2, 15-16-18 | On-delay: switches T s after it is powered. Off-delay: switches at once and switches back T s after power is removed. It works on 24 V and on 230 V. It has one changeover, so exercise 7 and one exam, which draw two timed contacts with different commons, cannot be wired as drawn with one timer. The control input S and the function dial (A to J) are not simulated yet |
 | Contactor | A1-A2, 1-2 / 3-4 / 5-6, 13-14, 21-22 | Like a relay, with power contacts |
 | Three-wire sensor | BN +, BU −, BK output | Its output gives +24 V while it is powered and detects (PNP assumed) |
 | LOGO! 12/24RCE | L+, M, I1-I8, Q1-Q4 (1-2) | Runs the exercise's program |
@@ -189,7 +189,7 @@ Each phase leaves something that can already be used.
 
 ## Still to verify on the real panel
 
-The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, timer relays, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so are the number of changeovers of the timer relay (exercise 7 and one exam need two) and whether the three-wire sensors are PNP.
+The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so is whether the three-wire sensors are PNP. The timer relay was checked on a photo; which of its functions (A to J) the exercises use, and whether they wire its S input, is still to confirm.
 
 ## Development
 

@@ -60,6 +60,22 @@ describe('test 5: timer relays', () => {
     );
   }
 
+  it('runs the timer on 230 V as well as on 24 V, like its 12-240 V supply', () => {
+    const mains = circuit(
+      [device('S1', 'np9-green'), device('KT1', 'timer-on'), device('H1', 'nd9-230v')],
+      ['Q1:2', 'S1:13'],
+      ['S1:14', 'KT1:A1'],
+      ['KT1:A2', 'Q1:4'],
+      ['Q1:2', 'KT1:15'],
+      ['KT1:18', 'H1:X1'],
+      ['H1:X2', 'Q1:4'],
+    );
+    const { state, simulation } = settle(mains, press(mains, powered(mains), 'S1', 'button'));
+    expect(isEnergized(simulation, 'KT1', 'A1-A2')).toBe(true);
+    expect(simulation.events).toEqual([]);
+    expect(isLit(advance(mains, state, 3.1), 'H1', 'X1-X2')).toBe(true);
+  });
+
   it('switches an on-delay timer of 3 s at 3 s, not before, and drops it at once', () => {
     const assembly = timed('timer-on');
     let { state, simulation } = settle(

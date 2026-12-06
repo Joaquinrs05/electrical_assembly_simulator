@@ -46,7 +46,7 @@ function lamp(a: string, b: string, ratedV: number): Slot {
 }
 
 const TIMER: readonly Slot[] = [
-  coil('A1', 'A2', 24),
+  coil('A1', 'A2', 240),
   { ...changeover('15', '16', '18'), timed: true },
 ];
 
