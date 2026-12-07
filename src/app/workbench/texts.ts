@@ -65,7 +65,8 @@ export const LIVE_STYLE: Readonly<
   N: { name: 'neutro N', stroke: '#45a0ff' },
   PE: { name: 'tierra PE', stroke: '#3fbf55' },
   '+24': { name: '+24 V', stroke: '#ff3b30' },
-  '0V': { name: '0 V', stroke: '#3355ff' },
+  // Violet, not blue: next to the light blue of the neutral, a blue 0 V is easy to take for N.
+  '0V': { name: '0 V', stroke: '#a15cff' },
 };
 
 const SAMPLE_SIZE = 4;
