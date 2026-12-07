@@ -3,6 +3,7 @@ import {
   DEFAULT_DEVICE_STATE,
   STATION_BUTTONS,
   delayOf,
+  modeOf,
   timerSwitched,
   type Box,
   type DeviceDef,
@@ -22,15 +23,16 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'np9-green': '#f3f3ef',
   'np9-red': '#f3f3ef',
   'nd9-24v': '#f3f3ef',
+  'jd9-230v': '#f1f1ed',
   'nd9-230v': '#f3f3ef',
   'push-button-station': '#e4e5e1',
   'mains-feed': '#3a3f44',
   'relay-2co': '#1f2124',
   'relay-3co': '#1f2124',
   contactor: '#dcdcd6',
-  'timer-on': '#eceae4',
-  'timer-off': '#eceae4',
+  timer: '#eceae4',
   'sensor-2w': '#c9ced3',
+  'sensor-3w': '#c9ced3',
 };
 
 const TERMINAL_TEXT_GAP = 5.4;
@@ -87,6 +89,8 @@ export class DeviceComponent {
   readonly pendingTerminal = input<string | null>(null);
   readonly pendingSlot = input(false);
   readonly overloaded = input<readonly string[]>([]);
+  /** Terminals marked by the work order's checker. */
+  readonly flagged = input<readonly string[]>([]);
   readonly state = input<DeviceState>(DEFAULT_DEVICE_STATE);
   /** Loads that are lit right now. */
   readonly lit = input<readonly string[]>([]);
@@ -103,6 +107,8 @@ export class DeviceComponent {
   readonly bodyGrab = output<PointerEvent>();
   readonly slotPick = output();
   readonly operate = output<Operation>();
+  /** The function dial of a timer relay was turned. */
+  readonly dialTurn = output();
 
   protected readonly stationButtons = STATION_BUTTONS;
   protected readonly transform = computed(
@@ -115,7 +121,7 @@ export class DeviceComponent {
   protected readonly tabIndex = computed(() => (this.interactive() ? 0 : -1));
   /** Any coil of the device is energized. */
   protected readonly coilOn = computed(() => this.state().energized.length > 0);
-  /** For a timer relay: its delay, its coil and its contacts, and where the dial points. */
+  /** For a timer relay: its delay and function, its supply and contacts, and where the dial points. */
   protected readonly timerFace = computed(() => {
     const timer = this.def().timer;
     if (timer === undefined) {
@@ -127,9 +133,9 @@ export class DeviceComponent {
       (Math.PI / 180);
     return {
       delay: String(delayS).replace('.', ','),
-      onDelay: timer.mode === 'on-delay',
-      energized: this.state().energized.includes(timer.coil),
-      switched: timerSwitched(timer, this.state(), delayS),
+      onDelay: modeOf(timer, this.settings()) === 'on-delay',
+      energized: this.state().energized.includes(timer.supply),
+      switched: timerSwitched(timer, this.state(), this.settings()),
       pointer: {
         x: DIAL.cx + DIAL.length * Math.sin(angle),
         y: DIAL.cy - DIAL.length * Math.cos(angle),
@@ -186,6 +192,14 @@ export class DeviceComponent {
   }
 
   /** Keeps a press on a terminal, a slot or a lever from starting a pan or a drag. */
+  protected turnDial(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    if (this.interactive()) {
+      this.dialTurn.emit();
+    }
+  }
+
   protected hold(event: Event): void {
     event.stopPropagation();
   }

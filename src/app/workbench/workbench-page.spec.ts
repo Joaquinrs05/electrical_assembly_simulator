@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, PARTS_BIN } from '../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
 import { FRAME_SCHEDULER } from './frame-scheduler';
+import { START_STOP } from '../../core/cade-simu/test-cad';
+import { WorkOrderStore } from './work-order/work-order-store';
 import { WorkbenchPage } from './workbench-page';
 
 async function render(): Promise<{
@@ -28,7 +30,9 @@ async function render(): Promise<{
 describe('WorkbenchPage', () => {
   it('lists every device of the class panel in the parts bin', async () => {
     const { element } = await render();
-    expect(element.querySelectorAll('app-parts-bin .part')).toHaveLength(PARTS_BIN.length);
+    expect(element.querySelectorAll('app-parts-bin .part:not(.extra)')).toHaveLength(
+      PARTS_BIN.length,
+    );
   });
 
   it('suggests the first step while the panel is empty', async () => {
@@ -74,11 +78,117 @@ describe('WorkbenchPage', () => {
   it('offers the delay of the selected timer relay', async () => {
     const { element, store, refresh } = await render();
     const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
-    store.startPlacing('timer-off');
+    store.startPlacing('timer');
     store.placeAt({ x: 200, y: railY });
     await refresh();
-    const input = element.querySelector<HTMLInputElement>('.status .setting input');
+    const input = element.querySelector<HTMLInputElement>('.status .delay-setting input');
     expect(input?.value).toBe('3');
-    expect(element.querySelector('.status .setting')?.textContent).toContain('Tiempo de KT1');
+    expect(element.querySelector('.status .delay-setting')?.textContent).toContain('Tiempo de KT1');
+  });
+
+  it('renames the selected device from the status bar, and keeps its label when refused', async () => {
+    const { element, store, refresh } = await render();
+    const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
+    store.startPlacing('np9-green');
+    store.placeAt({ x: 200, y: railY });
+    store.startPlacing('np9-red');
+    store.placeAt({ x: 230, y: railY });
+    store.select({ kind: 'device', id: 'd1' });
+    await refresh();
+    const input = element.querySelector<HTMLInputElement>('.status .label-setting input');
+    expect(input?.value).toBe('S1');
+    if (input === null) {
+      return;
+    }
+    input.value = 'M';
+    input.dispatchEvent(new Event('change'));
+    await refresh();
+    expect(store.assembly().devices.find((device) => device.id === 'd1')?.label).toBe('M');
+    input.value = 's2';
+    input.dispatchEvent(new Event('change'));
+    await refresh();
+    expect(input.value).toBe('M');
+    expect(store.notice()?.text).toBe('Esa etiqueta ya la tiene otra pieza.');
+  });
+
+  it('shows the open work order with its schematic, its material and the check', async () => {
+    const { element, refresh } = await render();
+    TestBed.inject(WorkOrderStore).openText('Marcha-paro.cad', START_STOP);
+    await refresh();
+    const column = element.querySelector('app-work-order');
+    expect(column?.querySelector('h2')?.textContent).toContain('Marcha-paro');
+    expect(column?.querySelector('app-schematic svg')).not.toBeNull();
+    expect(column?.querySelectorAll('.materials li').length).toBe(6);
+    column?.querySelector<HTMLButtonElement>('.check .primary')?.click();
+    await refresh();
+    expect(column?.querySelector('.verdict')?.textContent).toContain('Falta material');
+    expect(column?.querySelectorAll('.issues li').length).toBeGreaterThan(0);
+  });
+
+  it('says for each device of the schematic whether the panel has it', async () => {
+    const { element, store, refresh } = await render();
+    TestBed.inject(WorkOrderStore).openText('Marcha-paro.cad', START_STOP);
+    store.startPlacing('relay-3co');
+    store.placeAt({ x: 200, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
+    await refresh();
+    const states = [...element.querySelectorAll('.materials li')].map((item) => [
+      item.querySelector('.name')?.textContent.trim(),
+      item.querySelector('.state')?.textContent.trim(),
+    ]);
+    expect(states).toContainEqual(['-K1', 'en el panel: K1']);
+    expect(states).toContainEqual(['-H1', 'falta']);
+    expect(states).toContainEqual(['·', 'falta']);
+  });
+
+  it('turns the function dial of the selected timer between on-delay and off-delay', async () => {
+    const { element, store, refresh } = await render();
+    store.startPlacing('timer');
+    store.placeAt({ x: 200, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
+    await refresh();
+    const dial = element.querySelector<HTMLSelectElement>('.status .mode-setting select');
+    expect(dial?.value).toBe('on-delay');
+    if (dial === null) {
+      return;
+    }
+    dial.value = 'off-delay';
+    dial.dispatchEvent(new Event('change'));
+    await refresh();
+    expect(store.assembly().devices.find((device) => device.type === 'timer')?.settings).toEqual({
+      mode: 'off-delay',
+    });
+  });
+
+  it('switches the function of a timer by clicking its function on the device itself', async () => {
+    const { element, store, refresh } = await render();
+    store.startPlacing('timer');
+    store.placeAt({ x: 200, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
+    await refresh();
+    const dial = () =>
+      element.querySelector<SVGElement>('app-panel g[layer="controls"] .function-switch');
+    expect(dial()?.getAttribute('aria-label')).toBe('Función de KT1: a la conexión');
+    dial()?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await refresh();
+    const timer = store.assembly().devices.find((device) => device.type === 'timer');
+    expect(timer?.settings).toEqual({ mode: 'off-delay' });
+    expect(dial()?.getAttribute('aria-label')).toBe('Función de KT1: a la desconexión');
+  });
+
+  it('fits the lower rail and the second duct from the parts bin, and takes them off again', async () => {
+    const { element, store, refresh } = await render();
+    const count = (selector: string) => element.querySelectorAll(`app-panel ${selector}`).length;
+    const toggle = (name: string) =>
+      [...element.querySelectorAll<HTMLButtonElement>('app-parts-bin .extra')].find((button) =>
+        button.textContent.includes(name),
+      );
+    expect([count('.rail'), count('.duct')]).toEqual([1, 2]);
+    toggle('Carril DIN de abajo')?.click();
+    toggle('Segunda canaleta')?.click();
+    await refresh();
+    expect([count('.rail'), count('.duct')]).toEqual([2, 3]);
+    expect(store.assembly().extras).toEqual(['lower-rail', 'second-duct']);
+    expect(toggle('Carril DIN de abajo')?.getAttribute('aria-pressed')).toBe('true');
+    toggle('Carril DIN de abajo')?.click();
+    await refresh();
+    expect(count('.rail')).toBe(1);
   });
 });

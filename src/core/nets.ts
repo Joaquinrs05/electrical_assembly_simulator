@@ -73,7 +73,7 @@ function group(refs: readonly TerminalRef[], sets: DisjointSets): NetGraph {
 }
 
 /** Union-find with path halving. Joining keys that were never added does nothing. */
-class DisjointSets {
+export class DisjointSets {
   private readonly parent = new Map<string, string>();
 
   add(key: string): void {

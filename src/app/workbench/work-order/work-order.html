@@ -1,0 +1,75 @@
+@if (store.order(); as order) {
+  <header class="head">
+    <h2>{{ order.name }}</h2>
+    <div class="modes" role="group" aria-label="Modo">
+      <button
+        type="button"
+        [attr.aria-pressed]="!exam()"
+        title="Corriges cuando quieras y ves el material"
+        (click)="store.setMode('practice')"
+      >
+        Práctica
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="exam()"
+        title="Solo el esquema; se corrige al entregar"
+        (click)="store.setMode('exam')"
+      >
+        Examen
+      </button>
+    </div>
+    <button type="button" class="close" (click)="store.close()">Cerrar</button>
+  </header>
+
+  <app-schematic
+    [schematic]="order.schematic"
+    [circuit]="order.circuit"
+    [name]="order.name"
+    [highlight]="store.highlight()"
+  />
+
+  <section class="check" aria-live="polite">
+    <button type="button" class="primary" (click)="store.check()">
+      {{ exam() ? 'Entregar' : 'Corregir' }}
+    </button>
+    @if (verdict(); as verdict) {
+      <p class="verdict" [class]="verdict.kind">{{ verdict.text }}</p>
+      @if (store.stale()) {
+        <p class="stale">El montaje ha cambiado desde la corrección: vuelve a corregir.</p>
+      }
+      <ol class="issues">
+        @for (issue of issues(); track $index) {
+          <li>
+            <button
+              type="button"
+              [class.warning]="issue.warning"
+              [attr.aria-pressed]="store.focus() === $index"
+              (click)="store.focus.set($index)"
+            >
+              {{ issue.text }}
+            </button>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+  @if (!exam()) {
+    <section class="materials" aria-label="Material">
+      <h3>Material</h3>
+      <ul>
+        @for (item of materials(); track item.name) {
+          <li [class.ready]="item.ready">
+            <span class="name">{{ item.name }}</span>
+            <span class="what">{{ item.what }}</span>
+            <span class="state" [title]="item.types">{{ item.state }}</span>
+          </li>
+        }
+      </ul>
+      <p class="hint">
+        Cada pieza se reconoce por su etiqueta: selecciónala y escribe la del esquema.
+      </p>
+    </section>
+  }
+}

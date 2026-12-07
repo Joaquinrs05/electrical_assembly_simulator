@@ -18,7 +18,7 @@ export const TERMINAL_BLOCK: DeviceDef = {
   ...SIZE,
   terminals: modularTerminals(SIZE, ['1'], ['2']),
   numbering: NUMBERING,
-  links: () => ONE_POINT,
+  bridges: ONE_POINT,
 };
 
 /** Green-yellow earth terminal block, for the protective earth (PE). */

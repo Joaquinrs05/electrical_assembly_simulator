@@ -1,11 +1,14 @@
 import { Component, inject } from '@angular/core';
-import { PARTS_BIN, deviceDef, type DeviceType } from '../../../core';
+import { PARTS_BIN, deviceDef, type DeviceType, type PanelExtra } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
 import { DeviceComponent } from '../device/device';
 
 const PICTURE_MARGIN = 3;
 
-/** The parts bin: every device of the class panel, ready to drag onto a rail or to tap and place. */
+/**
+ * The parts bin: every device of the class panel, ready to drag onto a rail or to tap and place,
+ * and the rails and ducts that can be fitted on the plate or taken off.
+ */
 @Component({
   selector: 'app-parts-bin',
   host: { '[class.locked]': 'store.locked()' },
@@ -26,6 +29,16 @@ export class PartsBinComponent {
     ].join(' ');
     return { type, def, box: { x: 0, y: 0, width: def.width, height: def.height }, viewBox };
   });
+
+  /** Rails and ducts that are not always on the plate. */
+  protected readonly extras: readonly { readonly extra: PanelExtra; readonly name: string }[] = [
+    { extra: 'lower-rail', name: 'Carril DIN de abajo' },
+    { extra: 'second-duct', name: 'Segunda canaleta' },
+  ];
+
+  protected fitted(extra: PanelExtra): boolean {
+    return (this.store.assembly().extras ?? []).includes(extra);
+  }
 
   /** Starts a drag; if the press ends without leaving the bin, it becomes a tap. */
   protected grab(type: DeviceType, event: PointerEvent): void {

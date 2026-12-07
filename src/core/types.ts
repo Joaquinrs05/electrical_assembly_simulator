@@ -1,3 +1,5 @@
+import type { TimerMode } from './electrical';
+
 /** A point on the panel in millimetres. The origin is the plate's top-left corner and y grows downwards, as in SVG. */
 export interface Point {
   readonly x: number;
@@ -22,14 +24,15 @@ export type DeviceType =
   | 'np9-red'
   | 'nd9-24v'
   | 'nd9-230v'
+  | 'jd9-230v'
   | 'push-button-station'
   | 'mains-feed'
   | 'relay-2co'
   | 'relay-3co'
   | 'contactor'
-  | 'timer-on'
-  | 'timer-off'
-  | 'sensor-2w';
+  | 'timer'
+  | 'sensor-2w'
+  | 'sensor-3w';
 
 /** A device clipped onto a DIN rail: `x` is its left edge, measured from the start of the rail. */
 export interface RailMount {
@@ -47,9 +50,10 @@ export interface PlateMount {
 
 export type Mount = RailMount | PlateMount;
 
-/** What the user has set on a device, such as the delay of a timer relay. */
+/** What the user has set on a device: a timer relay's delay and function. */
 export interface DeviceSettings {
   readonly delayS?: number;
+  readonly mode?: TimerMode;
 }
 
 /** A device placed on the panel. The `id` is internal and stable; the `label` is what the user sees (Q1, X3, S1…). */
@@ -96,11 +100,16 @@ export interface Jumper {
   readonly to: string;
 }
 
+/** A rail or duct that is not always on the plate: the user fits it from the parts bin. */
+export type PanelExtra = 'lower-rail' | 'second-duct';
+
 /** Everything the user has built on the panel. */
 export interface Assembly {
   readonly devices: readonly Device[];
   readonly wires: readonly Wire[];
   readonly jumpers: readonly Jumper[];
+  /** Extra rails and ducts fitted on the plate; none if absent. */
+  readonly extras?: readonly PanelExtra[];
 }
 
 /** The outcome of an operation that can fail with a known reason. */

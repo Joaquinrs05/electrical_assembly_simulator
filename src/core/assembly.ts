@@ -1,11 +1,14 @@
 import { deviceDef } from './catalog';
-import { CLASS_PANEL, type PanelDef } from './geometry';
+import type { TimerMode } from './electrical';
+import { fittedPanel, type PanelDef } from './geometry';
+import { isValidLabel, labelNames } from './labels';
 import { resolveMount, type MountError, type PlaceRequest } from './mounting';
 import {
   fail,
   ok,
   type Assembly,
   type Device,
+  type DeviceSettings,
   type Jumper,
   type Mount,
   type Result,
@@ -50,7 +53,12 @@ export type AssemblyError =
   | 'duplicate-jumper'
   | 'unknown-jumper'
   | 'not-a-timer'
-  | 'delay-out-of-range';
+  | 'delay-out-of-range'
+  | 'invalid-label'
+  | 'duplicate-label'
+  | 'already-fitted'
+  | 'not-fitted'
+  | 'rail-in-use';
 
 /** The assembly after adding something, and what was added. */
 export interface Added<T> {
@@ -74,7 +82,7 @@ export const MAX_DELAY_S = 600;
 export function addDevice(
   assembly: Assembly,
   request: PlaceRequest,
-  panel: PanelDef = CLASS_PANEL,
+  panel: PanelDef = fittedPanel(assembly.extras),
 ): Result<Added<Device>, AssemblyError> {
   if (deviceDef(request.type).fixed === true) {
     return fail('fixed-device');
@@ -83,7 +91,7 @@ export function addDevice(
   if (!mount.ok) {
     return mount;
   }
-  const labels = assembly.devices.map((other) => other.label);
+  const labels = assembly.devices.flatMap((other) => labelNames(other.label));
   const device: Device = {
     id: firstFree(
       'd',
@@ -101,7 +109,7 @@ export function moveDevice(
   assembly: Assembly,
   id: string,
   at: Mount,
-  panel: PanelDef = CLASS_PANEL,
+  panel: PanelDef = fittedPanel(assembly.extras),
 ): Result<Assembly, AssemblyError> {
   const device = assembly.devices.find((candidate) => candidate.id === id);
   if (device === undefined) {
@@ -211,6 +219,27 @@ export function setDelay(
   id: string,
   delayS: number,
 ): Result<Assembly, AssemblyError> {
+  const rounded = Math.round(delayS * 10) / 10;
+  if (!(rounded >= MIN_DELAY_S && rounded <= MAX_DELAY_S)) {
+    return fail('delay-out-of-range');
+  }
+  return changeTimer(assembly, id, { delayS: rounded });
+}
+
+/** Turns the function dial of a timer relay: on-delay or off-delay. */
+export function setTimerMode(
+  assembly: Assembly,
+  id: string,
+  mode: TimerMode,
+): Result<Assembly, AssemblyError> {
+  return changeTimer(assembly, id, { mode });
+}
+
+function changeTimer(
+  assembly: Assembly,
+  id: string,
+  change: DeviceSettings,
+): Result<Assembly, AssemblyError> {
   const device = assembly.devices.find((candidate) => candidate.id === id);
   if (device === undefined) {
     return fail('unknown-device');
@@ -218,12 +247,40 @@ export function setDelay(
   if (deviceDef(device.type).timer === undefined) {
     return fail('not-a-timer');
   }
-  const rounded = Math.round(delayS * 10) / 10;
-  if (!(rounded >= MIN_DELAY_S && rounded <= MAX_DELAY_S)) {
-    return fail('delay-out-of-range');
+  const devices = assembly.devices.map((other) =>
+    other.id === id ? { ...other, settings: { ...other.settings, ...change } } : other,
+  );
+  return ok({ ...assembly, devices });
+}
+
+/**
+ * Gives a device a new label, such as the one it has in the schematic. A label can hold several
+ * names separated by «/»; none of them may be in use by another device.
+ */
+export function renameDevice(
+  assembly: Assembly,
+  id: string,
+  label: string,
+): Result<Assembly, AssemblyError> {
+  const device = assembly.devices.find((candidate) => candidate.id === id);
+  if (device === undefined) {
+    return fail('unknown-device');
+  }
+  if (deviceDef(device.type).fixed === true) {
+    return fail('fixed-device');
+  }
+  const trimmed = label.trim();
+  if (!isValidLabel(trimmed)) {
+    return fail('invalid-label');
+  }
+  const taken = new Set(
+    assembly.devices.filter((other) => other.id !== id).flatMap((other) => labelNames(other.label)),
+  );
+  if (labelNames(trimmed).some((name) => taken.has(name))) {
+    return fail('duplicate-label');
   }
   const devices = assembly.devices.map((other) =>
-    other.id === id ? { ...other, settings: { ...other.settings, delayS: rounded } } : other,
+    other.id === id ? { ...other, label: trimmed } : other,
   );
   return ok({ ...assembly, devices });
 }
@@ -282,11 +339,11 @@ function jumperFits(devices: readonly Device[], jumper: Jumper): boolean {
   return a !== undefined && b !== undefined && areNeighbours(a, b);
 }
 
-/** The first `prefix` + n (n = 1, 2, …) not in `taken`. */
+/** The first `prefix` + n (n = 1, 2, …) not in `taken`, whatever its case. */
 function firstFree(prefix: string, taken: readonly string[]): string {
-  const used = new Set(taken);
+  const used = new Set(taken.map((name) => name.toUpperCase()));
   let n = 1;
-  while (used.has(`${prefix}${String(n)}`)) {
+  while (used.has(`${prefix}${String(n)}`.toUpperCase())) {
     n += 1;
   }
   return `${prefix}${String(n)}`;

@@ -1,6 +1,9 @@
 <app-toolbar class="toolbar" />
 <app-parts-bin class="bin" />
 <app-panel class="panel" />
+@if (workOrders.order() !== null) {
+  <app-work-order class="order" />
+}
 
 <footer class="status" aria-live="polite">
   @if (store.notice(); as notice) {
@@ -13,8 +16,34 @@
   @for (problem of powerProblems(); track problem) {
     <p class="error">{{ problem }}</p>
   }
+  @if (selectedDevice(); as device) {
+    <label class="setting label-setting">
+      Etiqueta
+      <input
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        [maxLength]="maxLabelLength"
+        [value]="device.label"
+        list="schematic-names"
+        (change)="rename(device.id, $event)"
+      />
+      <datalist id="schematic-names">
+        @for (name of labelSuggestions(); track name) {
+          <option [value]="name"></option>
+        }
+      </datalist>
+    </label>
+  }
   @if (selectedTimer(); as timer) {
-    <label class="setting">
+    <label class="setting mode-setting">
+      Función
+      <select [value]="timer.mode" (change)="setMode(timer.id, $event)">
+        <option value="on-delay">A la conexión (señal en A1)</option>
+        <option value="off-delay">A la desconexión (señal en S)</option>
+      </select>
+    </label>
+    <label class="setting delay-setting">
       Tiempo de {{ timer.label }}
       <input
         type="number"

@@ -21,25 +21,33 @@ export interface ActuatorDef {
   readonly name: string;
 }
 
-/** A lamp lights up; a coil pulls in its contacts. */
-export type LoadKind = 'lamp' | 'coil';
+/** A lamp lights up; a coil pulls in its contacts; a sensor's electronics wake up and can switch its output. */
+export type LoadKind = 'lamp' | 'coil' | 'electronics';
 
-/** A lamp or a coil between two terminals: it works at its rated voltage and burns out above it. */
+/** A lamp, a coil or a sensor's electronics between two terminals: it works at its rated voltage and burns out above it. */
 export interface LoadDef {
   readonly id: string;
   readonly kind: LoadKind;
   readonly a: string;
   readonly b: string;
   readonly ratedV: number;
+  /** The lowest voltage it works at, for wide-range supplies; otherwise a little under its rated voltage. */
+  readonly minV?: number;
 }
 
-/** On-delay: the contacts switch T s after the coil is energized. Off-delay: they switch at once and come back T s after it is released. */
+/**
+ * On-delay: the contacts switch T s after the timer is powered. Off-delay: with the timer powered,
+ * they switch at once when its control input gets a signal and come back T s after it goes.
+ */
 export type TimerMode = 'on-delay' | 'off-delay';
 
-/** The timing of a timer relay: which coil starts it and its default delay. */
+/** The timing of a multifunction timer relay: its supply, its control input and its defaults. */
 export interface TimerDef {
-  readonly mode: TimerMode;
-  readonly coil: string;
+  /** The load that powers it, between A1 and A2. */
+  readonly supply: string;
+  /** The load of its control input, between S and A2, which starts the off-delay. */
+  readonly trigger: string;
+  readonly defaultMode: TimerMode;
   readonly defaultDelayS: number;
 }
 
@@ -75,6 +83,8 @@ export interface DeviceState {
   readonly energized: readonly string[];
   /** Seconds since the coils last changed, which is what a timer counts. */
   readonly sinceS: number;
+  /** The coils that were energized before they last changed. */
+  readonly previous: readonly string[];
 }
 
 /** A device nobody has touched yet, whose coils have been off for ever. */
@@ -84,6 +94,7 @@ export const DEFAULT_DEVICE_STATE: DeviceState = {
   burnt: [],
   energized: [],
   sinceS: Number.POSITIVE_INFINITY,
+  previous: [],
 };
 
 /** A pair of terminals joined inside a device right now. */

@@ -1,36 +1,82 @@
 import { Component, computed, inject } from '@angular/core';
-import { MAX_DELAY_S, MAX_WIRES_PER_TERMINAL, MIN_DELAY_S, delayOf, deviceDef } from '../../core';
+import {
+  MAX_DELAY_S,
+  MAX_LABEL_LENGTH,
+  MAX_WIRES_PER_TERMINAL,
+  MIN_DELAY_S,
+  delayOf,
+  deviceDef,
+  labelNames,
+  modeOf,
+} from '../../core';
 import { AssemblyStore } from './assembly-store';
 import { SimulationStore } from './simulation-store';
 import { PanelComponent } from './panel/panel';
 import { PartsBinComponent } from './parts-bin/parts-bin';
 import { ToolbarComponent } from './toolbar/toolbar';
+import { WorkOrderComponent } from './work-order/work-order';
+import { WorkOrderStore } from './work-order/work-order-store';
 
-/** The workbench: parts bin, toolbar, the panel and a status line. Free mode, for now. */
+/** The workbench: parts bin, toolbar, the panel, the open work order and a status line. */
 @Component({
   selector: 'app-workbench-page',
-  imports: [PanelComponent, PartsBinComponent, ToolbarComponent],
+  imports: [PanelComponent, PartsBinComponent, ToolbarComponent, WorkOrderComponent],
   templateUrl: './workbench-page.html',
   styleUrl: './workbench-page.scss',
-  host: { '(window:keydown)': 'onKey($event)' },
+  host: {
+    '(window:keydown)': 'onKey($event)',
+    '[class.with-order]': 'workOrders.order() !== null',
+  },
 })
 export class WorkbenchPage {
   protected readonly store = inject(AssemblyStore);
   protected readonly simulation = inject(SimulationStore);
+  protected readonly workOrders = inject(WorkOrderStore);
   protected readonly delayRange = { min: MIN_DELAY_S, max: MAX_DELAY_S };
+  protected readonly maxLabelLength = MAX_LABEL_LENGTH;
 
-  /** The selected timer relay, if any, with its delay. */
-  protected readonly selectedTimer = computed(() => {
+  /** The selected device, if it can be renamed (the mains feed cannot). */
+  protected readonly selectedDevice = computed(() => {
     const selection = this.store.selection();
     const device =
       selection?.kind === 'device'
         ? this.store.assembly().devices.find((candidate) => candidate.id === selection.id)
         : undefined;
-    const timer = device === undefined ? undefined : deviceDef(device.type).timer;
-    if (device === undefined || timer === undefined) {
+    return device === undefined || deviceDef(device.type).fixed === true ? null : device;
+  });
+
+  /** Labels of the open schematic that the selected device could take and no other device has. */
+  protected readonly labelSuggestions = computed(() => {
+    const device = this.selectedDevice();
+    const order = this.workOrders.order();
+    if (device === null || order === null) {
+      return [];
+    }
+    const taken = new Set(
+      this.store
+        .assembly()
+        .devices.filter((other) => other.id !== device.id)
+        .flatMap((other) => labelNames(other.label)),
+    );
+    return order.circuit.devices
+      .filter((wanted) => wanted.name !== '' && wanted.types.includes(device.type))
+      .map((wanted) => wanted.name)
+      .filter((name) => !taken.has(name));
+  });
+
+  /** The selected timer relay, if any, with its delay. */
+  protected readonly selectedTimer = computed(() => {
+    const device = this.selectedDevice();
+    const timer = device === null ? undefined : deviceDef(device.type).timer;
+    if (device === null || timer === undefined) {
       return null;
     }
-    return { id: device.id, label: device.label, delayS: delayOf(timer, device.settings) };
+    return {
+      id: device.id,
+      label: device.label,
+      delayS: delayOf(timer, device.settings),
+      mode: modeOf(timer, device.settings),
+    };
   });
 
   protected readonly busy = computed(
@@ -53,6 +99,21 @@ export class WorkbenchPage {
           `${this.store.describe(entry.ref)} tiene ${String(entry.wires)} cables: el máximo son ${String(MAX_WIRES_PER_TERMINAL)} por borne.`,
       ),
   );
+
+  protected rename(id: string, event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || this.store.rename(id, input.value)) {
+      return;
+    }
+    input.value = this.selectedDevice()?.label ?? input.value;
+  }
+
+  protected setMode(id: string, event: Event): void {
+    const value = event.target instanceof HTMLSelectElement ? event.target.value : '';
+    if (value === 'on-delay' || value === 'off-delay') {
+      this.simulation.adjustMode(id, value);
+    }
+  }
 
   protected setDelay(id: string, event: Event): void {
     if (event.target instanceof HTMLInputElement) {

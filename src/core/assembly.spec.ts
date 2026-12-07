@@ -11,7 +11,7 @@ import {
   removeDevice,
   removeJumper,
   removeWire,
-  setDelay,
+  renameDevice,
   withFeed,
 } from './assembly';
 import type { PanelDef } from './geometry';
@@ -308,19 +308,11 @@ describe('the mains feed', () => {
   });
 });
 
-describe('setDelay', () => {
-  const timed = build(['timer-on', onRail(0, 0)], ['np9-green', onRail(0, 40)]);
-
-  it('sets the delay of a timer relay, rounded to a tenth of a second', () => {
-    const set = unwrap(setDelay(timed, 'd1', 4.56));
-    expect(set.devices[0]?.settings).toEqual({ delayS: 4.6 });
-  });
-
-  it('refuses devices that are not timers, and delays out of range', () => {
-    expect(setDelay(timed, 'd2', 3)).toEqual({ ok: false, error: 'not-a-timer' });
-    expect(setDelay(timed, 'd9', 3)).toEqual({ ok: false, error: 'unknown-device' });
-    expect(setDelay(timed, 'd1', 0)).toEqual({ ok: false, error: 'delay-out-of-range' });
-    expect(setDelay(timed, 'd1', 1000)).toEqual({ ok: false, error: 'delay-out-of-range' });
-    expect(setDelay(timed, 'd1', Number.NaN)).toEqual({ ok: false, error: 'delay-out-of-range' });
+describe('labels of new devices', () => {
+  it('keeps clear of every name already in use, also inside a label with several names', () => {
+    const panel = build(['np9-green', onRail(0, 0)]);
+    const named = unwrap(renameDevice(panel, 'd1', 'S1/S2'));
+    const added = unwrap(addDevice(named, { type: 'np9-red', at: onRail(0, 100) }, PANEL));
+    expect(added.added.label).toBe('S3');
   });
 });

@@ -31,7 +31,10 @@ describe('catalog', () => {
         sinceS: 0,
       },
     ];
-    const linked = everyState.flatMap((state) => def.links?.(state, {}) ?? []).flat();
+    const linked = [
+      ...everyState.flatMap((state) => def.links?.(state, {}) ?? []),
+      ...(def.bridges ?? []),
+    ].flat();
     const loaded = (def.loads ?? []).flatMap((load) => [load.a, load.b]);
     const source = def.source;
     const fed = source === undefined ? [] : source.outputs.map((output) => output.terminal);
@@ -86,12 +89,74 @@ describe('catalog', () => {
     expect(ids('np9-red')).toEqual(expect.arrayContaining(['11', '12', 'X1', 'X2']));
   });
 
-  it('mounts the station, the mains feed and the sensor on the plate, the rest on a rail', () => {
+  it('mounts the station, the mains feed and the sensors on the plate, the rest on a rail', () => {
     for (const type of ALL_TYPES) {
-      const expected = ['push-button-station', 'mains-feed', 'sensor-2w'].includes(type)
+      const expected = ['push-button-station', 'mains-feed', 'sensor-2w', 'sensor-3w'].includes(
+        type,
+      )
         ? 'plate'
         : 'rail';
       expect(deviceDef(type).mounting.kind).toBe(expected);
     }
+  });
+
+  it('names the wires of the three-wire sensor by colour: BN +, BU −, BK output', () => {
+    const def = deviceDef('sensor-3w');
+    expect(def.terminals.map((terminal) => terminal.id)).toEqual(['BN', 'BU', 'BK']);
+    expect(def.loads).toEqual([{ id: 'BN-BU', kind: 'electronics', a: 'BN', b: 'BU', ratedV: 24 }]);
+  });
+
+  it('joins for good the clamps of a terminal block and the twin outputs of the power supply', () => {
+    expect(deviceDef('terminal-block').bridges).toEqual([['1', '2']]);
+    expect(deviceDef('terminal-block-pe').bridges).toEqual([['1', '2']]);
+    expect(deviceDef('psu-24v').bridges).toEqual([
+      ['+V1', '+V2'],
+      ['-V1', '-V2'],
+    ]);
+    expect(deviceDef('relay-3co').bridges).toBeUndefined();
+  });
+
+  it('has the class timer: A1 S A2 above, one changeover 15-16-18 below, checked on a photo', () => {
+    const def = deviceDef('timer');
+    const row = (side: string) =>
+      def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
+    expect([row('top'), row('bottom')]).toEqual([
+      ['A1', 'S', 'A2'],
+      ['15', '16', '18'],
+    ]);
+    expect(def.numbering.verified).toBe(true);
+    expect(def.timer).toEqual({
+      supply: 'A1-A2',
+      trigger: 'S-A2',
+      defaultMode: 'on-delay',
+      defaultDelayS: 3,
+    });
+  });
+
+  it.each(['nd9-24v', 'nd9-230v'] as const)(
+    '%s lights its upper lamp between the top terminals and its lower lamp between the bottom ones',
+    (type) => {
+      const def = deviceDef(type);
+      const row = (side: string) =>
+        def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
+      expect([row('top'), row('bottom')]).toEqual([
+        ['X1', 'X2'],
+        ['X3', 'X4'],
+      ]);
+      expect(def.loads?.map((load) => [load.a, load.b])).toEqual([
+        ['X1', 'X2'],
+        ['X3', 'X4'],
+      ]);
+    },
+  );
+
+  it('has the single amber pilot of the class, a 230 V JD9 with one terminal above and one below', () => {
+    const def = deviceDef('jd9-230v');
+    expect(def.terminals.map((terminal) => [terminal.id, terminal.side])).toEqual([
+      ['X1', 'top'],
+      ['X2', 'bottom'],
+    ]);
+    expect(def.loads).toEqual([{ id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV: 230 }]);
+    expect(PARTS_BIN).toContain('jd9-230v');
   });
 });

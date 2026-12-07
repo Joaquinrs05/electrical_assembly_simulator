@@ -1,5 +1,5 @@
 import { deviceDef } from './catalog';
-import type { Box, Device, DeviceType, Mount, Point } from './types';
+import type { Box, Device, DeviceType, Mount, PanelExtra, Point } from './types';
 
 /** Width of one DIN module. All lengths are in millimetres. */
 export const DIN_MODULE = 18;
@@ -15,37 +15,55 @@ export interface Rail {
   readonly x: number;
   readonly y: number;
   readonly length: number;
+  /** On the plate only when the assembly has fitted this extra. */
+  readonly extra?: PanelExtra;
 }
 
-/** A mounting plate with its rails and cable ducts. */
+/** A cable duct; on the plate only when its extra is fitted, if it has one. */
+export interface Duct extends Box {
+  readonly extra?: PanelExtra;
+}
+
+/** A mounting plate with its rails and cable ducts. Extra rails come after the fixed ones. */
 export interface PanelDef {
   readonly width: number;
   readonly height: number;
   readonly rails: readonly Rail[];
-  readonly ducts: readonly Box[];
+  readonly ducts: readonly Duct[];
   /** Whether the measurements were checked on the real panel. */
   readonly verified: boolean;
 }
 
 /**
- * The class panel: a duct along the top, the upper rail, two stacked ducts, and the lower rail,
- * which is shorter to leave room for the push-button station. Estimated from photos, taking the
- * 36 mm breaker as the scale.
+ * The class panel: a duct along the top, the upper rail and a duct under it, low enough to leave
+ * room for sensors under the rail's devices. A lower rail, shorter to leave room for the
+ * push-button station, and a second duct under the first can be fitted.
+ * Estimated from photos, taking the 36 mm breaker as the scale.
  */
 export const CLASS_PANEL: PanelDef = {
   width: 800,
   height: 600,
   rails: [
     { x: 40, y: 140, length: 720 },
-    { x: 40, y: 400, length: 520 },
+    { x: 40, y: 400, length: 520, extra: 'lower-rail' },
   ],
   ducts: [
     { x: 20, y: 20, width: 760, height: 40 },
-    { x: 20, y: 215, width: 760, height: 40 },
-    { x: 20, y: 260, width: 760, height: 40 },
+    { x: 20, y: 290, width: 760, height: 40 },
+    { x: 20, y: 335, width: 760, height: 40, extra: 'second-duct' },
   ],
   verified: false,
 };
+
+/** The panel with only the rails and ducts that are on the plate, given the extras fitted. */
+export function fittedPanel(
+  extras: readonly PanelExtra[] | undefined,
+  panel: PanelDef = CLASS_PANEL,
+): PanelDef {
+  const fitted = (item: { readonly extra?: PanelExtra }): boolean =>
+    item.extra === undefined || (extras ?? []).includes(item.extra);
+  return { ...panel, rails: panel.rails.filter(fitted), ducts: panel.ducts.filter(fitted) };
+}
 
 /** The rail at `index`, or a `RangeError` if the panel has no such rail. */
 export function railAt(panel: PanelDef, index: number): Rail {

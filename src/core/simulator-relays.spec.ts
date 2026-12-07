@@ -45,12 +45,12 @@ describe('test 4: start-stop with self-holding', () => {
   });
 });
 
-describe('test 5: timer relays', () => {
-  /** S1 energizes the timer KT1, whose 15-18 contact lights H1. */
-  function timed(type: 'timer-on' | 'timer-off', delayS?: number): Assembly {
+describe('test 5: the multifunction timer relay', () => {
+  /** On-delay: S1 feeds KT1 through A1, and KT1's 15-18 contact lights H1. */
+  function onDelay(delayS?: number): Assembly {
     const settings = delayS === undefined ? undefined : { delayS };
     return circuit(
-      [device('S1', 'np9-green'), device('KT1', type, settings), device('H1', 'nd9-24v')],
+      [device('S1', 'np9-green'), device('KT1', 'timer', settings), device('H1', 'nd9-24v')],
       ['V1:+V1', 'S1:13'],
       ['S1:14', 'KT1:A1'],
       ['KT1:A2', 'V1:-V1'],
@@ -60,8 +60,24 @@ describe('test 5: timer relays', () => {
     );
   }
 
-  it('switches an on-delay timer of 3 s at 3 s, not before, and drops it at once', () => {
-    const assembly = timed('timer-on');
+  /** Off-delay, as in class: KT1 always powered on A1-A2, and S1 sends the signal to S. */
+  const offDelay = circuit(
+    [
+      device('S1', 'np9-green'),
+      device('KT1', 'timer', { mode: 'off-delay' }),
+      device('H1', 'nd9-24v'),
+    ],
+    ['V1:+V1', 'S1:13'],
+    ['V1:+V1', 'KT1:A1'],
+    ['S1:14', 'KT1:S'],
+    ['KT1:A2', 'V1:-V1'],
+    ['V1:+V2', 'KT1:15'],
+    ['KT1:18', 'H1:X1'],
+    ['H1:X2', 'V1:-V2'],
+  );
+
+  it('switches on-delay, its default function, 3 s after A1 is powered, and drops at once', () => {
+    const assembly = onDelay();
     let { state, simulation } = settle(
       assembly,
       press(assembly, powered(assembly), 'S1', 'button'),
@@ -78,32 +94,42 @@ describe('test 5: timer relays', () => {
     expect(isLit(simulation, 'H1', 'X1-X2')).toBe(false);
   });
 
-  it('keeps an off-delay timer switched for its delay after the coil is released', () => {
-    const assembly = timed('timer-off');
-    let { state, simulation } = settle(
-      assembly,
-      press(assembly, powered(assembly), 'S1', 'button'),
-    );
-    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(true);
-    ({ state, simulation } = settle(assembly, release(assembly, state, 'S1', 'button')));
-    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(true);
-    simulation = advance(assembly, state, 2.9);
-    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(true);
-    simulation = advance(assembly, simulation.state, 0.2);
+  it('switches off-delay at once with a signal on S, and back the delay after it goes', () => {
+    let { state, simulation } = settle(offDelay, powered(offDelay));
+    expect(isEnergized(simulation, 'KT1', 'A1-A2')).toBe(true);
     expect(isLit(simulation, 'H1', 'X1-X2')).toBe(false);
+    ({ state, simulation } = settle(offDelay, press(offDelay, state, 'S1', 'button')));
+    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(true);
+    ({ state, simulation } = settle(offDelay, release(offDelay, state, 'S1', 'button')));
+    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(true);
+    simulation = advance(offDelay, state, 2.9);
+    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(true);
+    simulation = advance(offDelay, simulation.state, 0.2);
+    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(false);
+  });
+
+  it('does nothing off-delay when the signal goes to A1 instead of S', () => {
+    const wrong = {
+      ...onDelay(),
+      devices: onDelay().devices.map((placed) =>
+        placed.id === 'KT1' ? { ...placed, settings: { mode: 'off-delay' as const } } : placed,
+      ),
+    };
+    const { state } = settle(wrong, press(wrong, powered(wrong), 'S1', 'button'));
+    const released = settle(wrong, release(wrong, state, 'S1', 'button'));
+    expect(isLit(released.simulation, 'H1', 'X1-X2')).toBe(false);
+    expect(isLit(advance(wrong, released.state, 1), 'H1', 'X1-X2')).toBe(false);
+  });
+
+  it('does not switch off-delay just because it is powered', () => {
+    expect(isLit(advance(offDelay, powered(offDelay), 10), 'H1', 'X1-X2')).toBe(false);
   });
 
   it('uses the delay set on the timer', () => {
-    const assembly = timed('timer-on', 5);
+    const assembly = onDelay(5);
     const { state } = settle(assembly, press(assembly, powered(assembly), 'S1', 'button'));
     expect(isLit(advance(assembly, state, 4.9), 'H1', 'X1-X2')).toBe(false);
     expect(isLit(advance(assembly, state, 5), 'H1', 'X1-X2')).toBe(true);
-  });
-
-  it('does not count time while the coil has never been energized', () => {
-    const assembly = timed('timer-off');
-    const simulation = advance(assembly, powered(assembly), 10);
-    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(false);
   });
 });
 
@@ -183,5 +209,32 @@ describe('relays, contactor and sensor', () => {
     expect(isLit(idle.simulation, 'H1', 'X1-X2')).toBe(false);
     const detecting = settle(assembly, press(assembly, idle.state, 'B1', 'target'));
     expect(isLit(detecting.simulation, 'H1', 'X1-X2')).toBe(true);
+  });
+
+  it('switches the three-wire sensor output BK to +24 while it is powered and detects', () => {
+    const assembly = circuit(
+      [device('B1', 'sensor-3w'), device('H1', 'nd9-24v')],
+      ['V1:+V1', 'B1:BN'],
+      ['B1:BU', 'V1:-V1'],
+      ['B1:BK', 'H1:X1'],
+      ['H1:X2', 'V1:-V2'],
+    );
+    const idle = settle(assembly, powered(assembly));
+    expect(isEnergized(idle.simulation, 'B1', 'BN-BU')).toBe(true);
+    expect(isLit(idle.simulation, 'H1', 'X1-X2')).toBe(false);
+    const detecting = settle(assembly, press(assembly, idle.state, 'B1', 'target'));
+    expect(isLit(detecting.simulation, 'H1', 'X1-X2')).toBe(true);
+  });
+
+  it('gives no output from a three-wire sensor without its 0 V', () => {
+    const assembly = circuit(
+      [device('B1', 'sensor-3w'), device('H1', 'nd9-24v')],
+      ['V1:+V1', 'B1:BN'],
+      ['B1:BK', 'H1:X1'],
+      ['H1:X2', 'V1:-V2'],
+    );
+    const idle = settle(assembly, powered(assembly));
+    const detecting = settle(assembly, press(assembly, idle.state, 'B1', 'target'));
+    expect(isLit(detecting.simulation, 'H1', 'X1-X2')).toBe(false);
   });
 });

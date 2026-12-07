@@ -3,6 +3,40 @@
  * with no Angular, DOM or timers. The app imports it only through this file.
  */
 export {
+  buildCircuit,
+  readSchematic,
+  type CadError,
+  type Circuit,
+  type CircuitDevice,
+  type CircuitDeviceKind,
+  type CircuitElement,
+  type ElementKind,
+  type Schematic,
+  type SchematicPin,
+  type SchematicSymbol,
+  type SchematicWire,
+  type SymbolDef,
+  type SymbolKind,
+} from './cade-simu';
+export {
+  checkAssembly,
+  matchDevices,
+  slotsOf,
+  terminalsByNet,
+  type BehaviourFailure,
+  type CheckResult,
+  type ConnectionIssue,
+  type DeviceMatch,
+  type Difference,
+  type Issue,
+  type MatchProblem,
+  type Placement,
+  type Slot,
+  type SlotKind,
+  type TestStep,
+  type Verdict,
+} from './checker';
+export {
   EMPTY_ASSEMBLY,
   MAINS_FEED_DEVICE,
   MAX_DELAY_S,
@@ -16,12 +50,15 @@ export {
   removeDevice,
   removeJumper,
   removeWire,
+  renameDevice,
   setDelay,
+  setTimerMode,
   withFeed,
   type Added,
   type AssemblyError,
   type OverloadedTerminal,
 } from './assembly';
+export { MAX_LABEL_LENGTH, isValidLabel, labelNames, normalName, sameName } from './labels';
 export { type MountError, type PlaceRequest } from './mounting';
 export {
   CATALOG,
@@ -31,6 +68,7 @@ export {
   delayOf,
   deviceDef,
   isDeviceType,
+  modeOf,
   timerSwitched,
   type DeviceDef,
   type TerminalDef,
@@ -67,11 +105,13 @@ export {
 export {
   CLASS_PANEL,
   DIN_MODULE,
+  fittedPanel,
   RAIL_WIDTH,
   deviceBox,
   mountForDrop,
   railBox,
   terminalPoint,
+  type Duct,
   type PanelDef,
   type Rail,
 } from './geometry';
@@ -90,9 +130,20 @@ export {
   type DeviceType,
   type Jumper,
   type Mount,
+  type PanelExtra,
   type Point,
   type Result,
   type TerminalRef,
   type Wire,
   type WireColor,
 } from './types';
+export {
+  WORK_ORDER_FORMAT_VERSION,
+  parseWorkOrder,
+  readWorkOrder,
+  serializeWorkOrder,
+  type SavedWorkOrder,
+  type WorkMode,
+  type WorkOrder,
+} from './work-order';
+export { fitExtra, removeExtra } from './extras';

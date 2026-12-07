@@ -1,8 +1,15 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_ASSEMBLY, addDevice, addJumper, addWire, setDelay, withFeed } from './assembly';
+import {
+  EMPTY_ASSEMBLY,
+  addDevice,
+  addJumper,
+  addWire,
+  setDelay,
+  setTimerMode,
+  withFeed,
+} from './assembly';
 import { PARTS_BIN, deviceDef } from './catalog';
-import { CLASS_PANEL } from './geometry';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
 import { WIRE_COLORS, type Assembly, type Mount } from './types';
 
@@ -78,18 +85,20 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(parseAssembly(text)).toEqual({ ok: true, value: sample() });
   });
 
-  it('round-trips the delay set on a timer relay', () => {
+  it('round-trips the delay and the function set on a timer relay', () => {
     const placed = addDevice(EMPTY_ASSEMBLY, {
-      type: 'timer-off',
+      type: 'timer',
       at: { kind: 'rail', rail: 0, x: 0 },
     });
     if (!placed.ok) {
       throw new Error(placed.error);
     }
-    const timed = setDelay(placed.value.assembly, 'd1', 7.5);
+    const delayed = setDelay(placed.value.assembly, 'd1', 7.5);
+    const timed = delayed.ok ? setTimerMode(delayed.value, 'd1', 'off-delay') : delayed;
     if (!timed.ok) {
       throw new Error(timed.error);
     }
+    expect(timed.value.devices[0]?.settings).toEqual({ delayS: 7.5, mode: 'off-delay' });
     expect(parseAssembly(serializeAssembly(timed.value))).toEqual({ ok: true, value: timed.value });
   });
 
@@ -98,7 +107,7 @@ describe('serializeAssembly and parseAssembly', () => {
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 4)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 6)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });
@@ -158,6 +167,13 @@ describe('serializeAssembly and parseAssembly', () => {
       },
     ],
     [
+      'a timer function the timer does not have',
+      (root: Record<string, unknown>) => {
+        const devices = root['devices'] as Record<string, unknown>[];
+        devices[0] = { ...devices[0], settings: { mode: 'flash' } };
+      },
+    ],
+    [
       'settings that are not a number of seconds',
       (root: Record<string, unknown>) => {
         const devices = root['devices'] as Record<string, unknown>[];
@@ -202,7 +218,7 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(parseAssembly(withRoot(change))).toEqual({ ok: false, error: 'dangling-reference' });
   });
 
-  it('round-trips any assembly built with valid operations', () => {
+  it('round-trips any assembly built with valid operations, on any fitted plate', () => {
     const typeArb = fc.constantFrom(...PARTS_BIN);
     const placeArb = fc.record({
       type: typeArb,
@@ -219,12 +235,15 @@ describe('serializeAssembly and parseAssembly', () => {
     });
     fc.assert(
       fc.property(
+        fc.subarray(['lower-rail', 'second-duct'] as const),
         fc.array(placeArb, { maxLength: 12 }),
         fc.array(wireArb, { maxLength: 12 }),
-        (places, wires) => {
+        (extras, places, wires) => {
+          const plate: Assembly =
+            extras.length === 0 ? EMPTY_ASSEMBLY : { ...EMPTY_ASSEMBLY, extras };
           const assembly = wires.reduce(
             (current, wire) => tryWire(current, wire),
-            places.reduce((current, place) => tryPlace(current, place), EMPTY_ASSEMBLY),
+            places.reduce((current, place) => tryPlace(current, place), plate),
           );
           expect(parseAssembly(serializeAssembly(assembly))).toEqual({ ok: true, value: assembly });
         },
@@ -241,7 +260,7 @@ function tryPlace(
     deviceDef(place.type).mounting.kind === 'rail'
       ? { kind: 'rail', rail: place.rail, x: place.x }
       : { kind: 'plate', x: place.x, y: place.y };
-  const result = addDevice(assembly, { type: place.type, at }, CLASS_PANEL);
+  const result = addDevice(assembly, { type: place.type, at });
   return result.ok ? result.value.assembly : assembly;
 }
 

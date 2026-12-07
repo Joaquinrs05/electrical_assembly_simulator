@@ -30,7 +30,7 @@
     fill="url(#perforation)"
   />
 
-  @for (rail of panel.rails; track $index) {
+  @for (rail of store.layout().rails; track $index) {
     <g class="rail">
       <rect
         class="profile"
@@ -56,7 +56,7 @@
     </g>
   }
 
-  @for (duct of panel.ducts; track $index) {
+  @for (duct of store.layout().ducts; track $index) {
     <g class="duct">
       <rect
         class="body"
@@ -152,8 +152,11 @@
       [pendingTerminal]="item.pendingTerminal"
       [pendingSlot]="item.pendingSlot"
       [overloaded]="item.overloaded"
+      [flagged]="item.flagged"
       [state]="item.state"
+      [settings]="item.device.settings"
       (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
+      (dialTurn)="simulation.toggleMode(item.device.id)"
       (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
       (slotPick)="store.pickSlot(item.device.id)"
     />

@@ -38,11 +38,11 @@ interface Marks {
  * plugged in, then each power supply that gets L and N) and lists the nets with more than one.
  */
 export function evaluate(assembly: Assembly, state: SimState): Evaluation {
-  const graph = buildNets(
-    assembly,
-    (device) =>
-      deviceDef(device.type).links?.(deviceState(state, device.id), device.settings ?? {}) ?? [],
-  );
+  const graph = buildNets(assembly, (device) => {
+    const def = deviceDef(device.type);
+    const switched = def.links?.(deviceState(state, device.id), device.settings ?? {}) ?? [];
+    return [...(def.bridges ?? []), ...switched];
+  });
   const marks: Marks = { graph, sets: graph.nets.map(() => new Set<Potential>()) };
   if (state.supply) {
     for (const device of assembly.devices) {

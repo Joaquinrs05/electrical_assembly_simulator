@@ -128,7 +128,7 @@ function buildTimerCircuit(assembly: AssemblyStore): void {
     ['mcb-2p', 80],
     ['psu-24v', 200],
     ['np9-green', 300],
-    ['timer-on', 330],
+    ['timer', 330],
     ['nd9-24v', 360],
   ] as const) {
     assembly.startPlacing(type);

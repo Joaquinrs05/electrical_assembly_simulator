@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { EMPTY_ASSEMBLY, withFeed } from './assembly';
+import { fitExtra } from './extras';
+import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
+
+describe('saved assemblies across versions', () => {
+  it('reads the on-delay and off-delay timers of version 3 as the one timer set to each function', () => {
+    const text = JSON.stringify({
+      version: 3,
+      devices: [
+        { id: 'd1', type: 'timer-on', label: 'KT1', mount: { kind: 'rail', rail: 0, x: 0 } },
+        {
+          id: 'd2',
+          type: 'timer-off',
+          label: 'KT2',
+          mount: { kind: 'rail', rail: 0, x: 20 },
+          settings: { delayS: 5 },
+        },
+      ],
+      wires: [],
+      jumpers: [],
+    });
+    const parsed = parseAssembly(text);
+    expect(
+      parsed.ok && parsed.value.devices.map((placed) => [placed.type, placed.settings]),
+    ).toEqual([
+      ['timer', { mode: 'on-delay' }],
+      ['timer', { delayS: 5, mode: 'off-delay' }],
+    ]);
+  });
+
+  it('round-trips the extras fitted on the panel', () => {
+    const fitted = fitExtra(withFeed(EMPTY_ASSEMBLY), 'second-duct');
+    if (!fitted.ok) {
+      throw new Error(fitted.error);
+    }
+    expect(JSON.parse(serializeAssembly(fitted.value))).toMatchObject({ extras: ['second-duct'] });
+    expect(parseAssembly(serializeAssembly(fitted.value))).toEqual({
+      ok: true,
+      value: fitted.value,
+    });
+  });
+
+  it('keeps the lower rail of a version 4 panel only if devices are on it', () => {
+    const onLower = (rail: number) =>
+      JSON.stringify({
+        version: 4,
+        devices: [{ id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail, x: 0 } }],
+        wires: [],
+        jumpers: [],
+      });
+    const used = parseAssembly(onLower(1));
+    expect(used.ok && used.value.extras).toEqual(['lower-rail']);
+    const unused = parseAssembly(onLower(0));
+    expect(unused.ok && unused.value.extras).toBeUndefined();
+  });
+
+  it('refuses devices on a rail that is not fitted, and extras the panel does not have', () => {
+    const text = (extras: unknown) =>
+      JSON.stringify({
+        version: ASSEMBLY_FORMAT_VERSION,
+        devices: [
+          { id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail: 1, x: 0 } },
+        ],
+        wires: [],
+        jumpers: [],
+        extras,
+      });
+    expect(parseAssembly(text([]))).toEqual({ ok: false, error: 'invalid-shape' });
+    expect(parseAssembly(text(['third-rail']))).toEqual({ ok: false, error: 'invalid-shape' });
+    expect(parseAssembly(text(['lower-rail'])).ok).toBe(true);
+  });
+});

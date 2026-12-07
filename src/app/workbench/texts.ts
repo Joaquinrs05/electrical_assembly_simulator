@@ -1,5 +1,6 @@
 import type {
   AssemblyError,
+  LoadKind,
   ParseError,
   Potential,
   SimEvent,
@@ -25,6 +26,12 @@ export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
   'unknown-jumper': 'Ese puente ya no está.',
   'not-a-timer': 'Solo los temporizados tienen tiempo que ajustar.',
   'delay-out-of-range': 'El tiempo tiene que estar entre 0,1 y 600 segundos.',
+  'invalid-label':
+    'La etiqueta lleva letras y números, hasta 12; si la pieza hace varios papeles, sepáralos con «/», como P/M.',
+  'duplicate-label': 'Esa etiqueta ya la tiene otra pieza.',
+  'already-fitted': 'Eso ya está puesto en la placa.',
+  'not-fitted': 'Eso no está puesto en la placa.',
+  'rail-in-use': 'Quita antes las piezas de ese carril.',
 };
 
 /** What the user reads when a saved assembly cannot be loaded. */
@@ -58,10 +65,17 @@ export const LIVE_STYLE: Readonly<
   N: { name: 'neutro N', stroke: '#45a0ff' },
   PE: { name: 'tierra PE', stroke: '#3fbf55' },
   '+24': { name: '+24 V', stroke: '#ff3b30' },
-  '0V': { name: '0 V', stroke: '#3355ff' },
+  // Violet, not blue: next to the light blue of the neutral, a blue 0 V is easy to take for N.
+  '0V': { name: '0 V', stroke: '#a15cff' },
 };
 
 const SAMPLE_SIZE = 4;
+
+const BURNT_TEXT: Readonly<Record<LoadKind, string>> = {
+  lamp: 'Se ha fundido el piloto',
+  coil: 'Se ha quemado la bobina',
+  electronics: 'Se ha quemado la electrónica',
+};
 
 /** What the user reads when something happens in the circuit. */
 export function eventText(
@@ -75,7 +89,7 @@ export function eventText(
     case 'supply-cut':
       return `Ha saltado la protección del aula: hay un cortocircuito entre ${between(event.between)} antes del magnetotérmico (${sample(event.terminals, describe)}). Quita la tensión y arréglalo.`;
     case 'burnt':
-      return `${event.loadKind === 'coil' ? 'Se ha quemado la bobina' : 'Se ha fundido el piloto'} ${event.load} de ${labelOf(event.device)}: le llegan ${String(event.volts)} V y es de ${String(event.ratedV)} V.`;
+      return `${BURNT_TEXT[event.loadKind]} ${event.load} de ${labelOf(event.device)}: le llegan ${String(event.volts)} V y es de ${String(event.ratedV)} V.`;
     case 'chatter':
       return `${event.devices.map(labelOf).join(', ')} vibra: un contacto corta su propia bobina, así que no para de conectar y desconectar.`;
   }

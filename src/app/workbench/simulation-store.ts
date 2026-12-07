@@ -3,9 +3,9 @@ import {
   INITIAL_SIM,
   actuate,
   advance,
-  delayOf,
   deviceDef,
   deviceState,
+  modeOf,
   plugIn,
   simulate,
   terminalKey,
@@ -15,6 +15,7 @@ import {
   type Potential,
   type SimState,
   type Simulation,
+  type TimerMode,
   type TerminalRef,
 } from '../../core';
 import { AssemblyStore } from './assembly-store';
@@ -101,6 +102,23 @@ export class SimulationStore {
     }
   }
 
+  /** Turns the function dial of a timer relay; it can be done with the power on. */
+  adjustMode(device: string, mode: TimerMode): void {
+    if (this.assemblyStore.setTimerMode(device, mode)) {
+      this.publish(simulate(this.assemblyStore.assembly(), this.current));
+    }
+  }
+
+  /** Turns a timer's function dial to the other function. */
+  toggleMode(device: string): void {
+    const placed = this.assemblyStore.assembly().devices.find((other) => other.id === device);
+    const timer = placed === undefined ? undefined : deviceDef(placed.type).timer;
+    if (placed !== undefined && timer !== undefined) {
+      const current = modeOf(timer, placed.settings);
+      this.adjustMode(device, current === 'on-delay' ? 'off-delay' : 'on-delay');
+    }
+  }
+
   /** Lets simulated time go by; the clock calls it every frame while the panel has power. */
   advanceBy(seconds: number): void {
     this.publish(advance(this.assemblyStore.assembly(), this.current, seconds));
@@ -155,8 +173,7 @@ export class SimulationStore {
     return this.assemblyStore.assembly().devices.flatMap((device) => {
       const timer = deviceDef(device.type).timer;
       const switched =
-        timer !== undefined &&
-        timerSwitched(timer, deviceState(state, device.id), delayOf(timer, device.settings));
+        timer !== undefined && timerSwitched(timer, deviceState(state, device.id), device.settings);
       return switched ? [device.id] : [];
     });
   }

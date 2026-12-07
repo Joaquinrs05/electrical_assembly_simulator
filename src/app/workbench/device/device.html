@@ -9,172 +9,198 @@
       (pointerdown)="grab($event)"
     />
 
-    @switch (def().type) {
-      @case ('mcb-2p') {
-        <rect class="window" x="11" y="31" width="14" height="19" rx="1.5" />
-        @if (state().tripped) {
-          <rect class="trip-flag" x="26.5" y="33" width="3" height="16" rx="0.6" />
+    <g class="decor">
+      @switch (def().type) {
+        @case ('mcb-2p') {
+          <rect class="window" x="11" y="31" width="14" height="19" rx="1.5" />
+          @if (state().tripped) {
+            <rect class="trip-flag" x="26.5" y="33" width="3" height="16" rx="0.6" />
+          }
+          <text class="print" x="18" y="62">C10</text>
         }
-        <text class="print" x="18" y="62">C10</text>
-      }
-      @case ('psu-24v') {
-        <rect class="terminal-strip" x="0" y="0" [attr.width]="def().width" height="12" />
-        <text class="print start" x="9" y="44">OMRON S8FS-G</text>
-        <text class="print small start" x="9" y="52">24 V DC 4,5 A</text>
-        <circle
-          class="led"
-          [class.on]="active()"
-          [class.alarm]="protecting()"
-          cx="87"
-          cy="24"
-          r="1.8"
-        />
-      }
-      @case ('terminal-block-pe') {
-        <rect class="earth-stripe" x="2.1" y="12" width="2" [attr.height]="def().height - 24" />
-      }
-      @case ('mains-feed') {
-        <line class="cable" x1="-4" y1="27" x2="8" y2="27" />
-        <line class="conductor brown" x1="8" y1="14" x2="22" y2="14" />
-        <line class="conductor blue" x1="8" y1="27" x2="22" y2="27" />
-        <line class="conductor green" x1="8" y1="40" x2="22" y2="40" />
-        <line class="conductor yellow-stripe" x1="8" y1="40" x2="22" y2="40" />
-        <text class="print light" x="15" y="6">230 V</text>
-        <circle
-          class="supply-led"
-          [class.on]="supply() === 'on'"
-          [class.cut]="supply() === 'cut'"
-          cx="6"
-          cy="47"
-          r="3"
-        />
-      }
-      @case ('np9-green') {
-        <circle
-          class="lens green"
-          [class.lit]="isLit('X1-X2')"
-          [class.burnt]="isBurnt('X1-X2')"
-          cx="9"
-          cy="48"
-          r="5"
-        />
-      }
-      @case ('np9-red') {
-        <circle
-          class="lens red"
-          [class.lit]="isLit('X1-X2')"
-          [class.burnt]="isBurnt('X1-X2')"
-          cx="9"
-          cy="48"
-          r="5"
-        />
-      }
-      @case ('nd9-24v') {
-        <circle
-          class="lens red"
-          [class.lit]="isLit('X1-X2')"
-          [class.burnt]="isBurnt('X1-X2')"
-          cx="9"
-          cy="32"
-          r="5"
-        />
-        <circle
-          class="lens green"
-          [class.lit]="isLit('X3-X4')"
-          [class.burnt]="isBurnt('X3-X4')"
-          cx="9"
-          cy="52"
-          r="5"
-        />
-      }
-      @case ('nd9-230v') {
-        <circle
-          class="lens red"
-          [class.lit]="isLit('X1-X2')"
-          [class.burnt]="isBurnt('X1-X2')"
-          cx="9"
-          cy="32"
-          r="5"
-        />
-        <circle
-          class="lens green"
-          [class.lit]="isLit('X3-X4')"
-          [class.burnt]="isBurnt('X3-X4')"
-          cx="9"
-          cy="52"
-          r="5"
-        />
-        <text class="print small" x="9" y="66">230 V</text>
-      }
-      @case ('relay-2co') {
-        <rect class="relay-case" x="3" y="16" width="22" height="46" rx="2" />
-        <rect class="coil" x="7" y="40" width="14" height="13" rx="1" />
-        <line
-          class="armature"
-          x1="6"
-          [attr.y1]="coilOn() ? 35 : 31"
-          x2="22"
-          [attr.y2]="coilOn() ? 35 : 31"
-        />
-        <circle class="relay-led" [class.on]="coilOn()" cx="20" cy="21" r="1.6" />
-      }
-      @case ('relay-3co') {
-        <rect class="relay-case" x="3" y="16" width="25" height="46" rx="2" />
-        <rect class="schrack-cap" x="9" y="18" width="13" height="7" rx="1.5" />
-        <rect class="coil" x="9" y="40" width="13" height="13" rx="1" />
-        <line
-          class="armature"
-          x1="6"
-          [attr.y1]="coilOn() ? 35 : 31"
-          x2="25"
-          [attr.y2]="coilOn() ? 35 : 31"
-        />
-        <circle class="relay-led" [class.on]="coilOn()" cx="24.5" cy="21.5" r="1.6" />
-      }
-      @case ('contactor') {
-        <rect class="contactor-face" x="6" y="17" width="33" height="48" rx="2" />
-        <rect
-          class="contactor-flag"
-          [class.on]="coilOn()"
-          x="17"
-          y="27"
-          width="11"
-          height="17"
-          rx="1"
-        />
-        <text class="print small" x="22.5" y="58">230 V</text>
-      }
-      @case ('sensor-2w') {
-        <rect class="sensor-thread" x="5" y="11" width="16" height="36" rx="2" />
-        <circle class="sensor-led" [class.on]="isOn('target')" cx="13" cy="51" r="2" />
-      }
-      @case ('push-button-station') {
-        @for (button of stationButtons; track button.role) {
-          @if (button.role === 'emergency') {
-            <circle class="emergency-ring" cx="30" [attr.cy]="button.y" r="22" />
-          } @else {
-            <circle class="bezel" cx="30" [attr.cy]="button.y" r="15" />
+        @case ('psu-24v') {
+          <rect class="terminal-strip" x="0" y="0" [attr.width]="def().width" height="12" />
+          <text class="print start" x="9" y="44">OMRON S8FS-G</text>
+          <text class="print small start" x="9" y="52">24 V DC 4,5 A</text>
+          <circle
+            class="led"
+            [class.on]="active()"
+            [class.alarm]="protecting()"
+            cx="87"
+            cy="24"
+            r="1.8"
+          />
+        }
+        @case ('terminal-block-pe') {
+          <rect class="earth-stripe" x="2.1" y="12" width="2" [attr.height]="def().height - 24" />
+        }
+        @case ('mains-feed') {
+          <line class="cable" x1="-4" y1="27" x2="8" y2="27" />
+          <line class="conductor brown" x1="8" y1="14" x2="22" y2="14" />
+          <line class="conductor blue" x1="8" y1="27" x2="22" y2="27" />
+          <line class="conductor green" x1="8" y1="40" x2="22" y2="40" />
+          <line class="conductor yellow-stripe" x1="8" y1="40" x2="22" y2="40" />
+          <text class="print light" x="15" y="6">230 V</text>
+          <circle
+            class="supply-led"
+            [class.on]="supply() === 'on'"
+            [class.cut]="supply() === 'cut'"
+            cx="6"
+            cy="47"
+            r="3"
+          />
+        }
+        @case ('np9-green') {
+          <circle
+            class="lens green"
+            [class.lit]="isLit('X1-X2')"
+            [class.burnt]="isBurnt('X1-X2')"
+            cx="9"
+            cy="48"
+            r="5"
+          />
+        }
+        @case ('np9-red') {
+          <circle
+            class="lens red"
+            [class.lit]="isLit('X1-X2')"
+            [class.burnt]="isBurnt('X1-X2')"
+            cx="9"
+            cy="48"
+            r="5"
+          />
+        }
+        @case ('nd9-24v') {
+          <circle
+            class="lens red"
+            [class.lit]="isLit('X1-X2')"
+            [class.burnt]="isBurnt('X1-X2')"
+            cx="9"
+            cy="32"
+            r="5"
+          />
+          <circle
+            class="lens green"
+            [class.lit]="isLit('X3-X4')"
+            [class.burnt]="isBurnt('X3-X4')"
+            cx="9"
+            cy="52"
+            r="5"
+          />
+        }
+        @case ('nd9-230v') {
+          <circle
+            class="lens red"
+            [class.lit]="isLit('X1-X2')"
+            [class.burnt]="isBurnt('X1-X2')"
+            cx="9"
+            cy="32"
+            r="5"
+          />
+          <circle
+            class="lens green"
+            [class.lit]="isLit('X3-X4')"
+            [class.burnt]="isBurnt('X3-X4')"
+            cx="9"
+            cy="52"
+            r="5"
+          />
+          <text class="print small" x="9" y="66">230 V</text>
+        }
+        @case ('jd9-230v') {
+          <text class="print small" x="9" y="22">JD9</text>
+          <circle
+            class="lens amber"
+            [class.lit]="isLit('X1-X2')"
+            [class.burnt]="isBurnt('X1-X2')"
+            cx="9"
+            cy="44"
+            r="5.5"
+          />
+          <text class="print small" x="9" y="66">230 V</text>
+        }
+        @case ('relay-2co') {
+          <rect class="relay-case" x="3" y="16" width="22" height="46" rx="2" />
+          <rect class="coil" x="7" y="40" width="14" height="13" rx="1" />
+          <line
+            class="armature"
+            x1="6"
+            [attr.y1]="coilOn() ? 35 : 31"
+            x2="22"
+            [attr.y2]="coilOn() ? 35 : 31"
+          />
+          <circle class="relay-led" [class.on]="coilOn()" cx="20" cy="21" r="1.6" />
+        }
+        @case ('relay-3co') {
+          <rect class="relay-case" x="3" y="16" width="25" height="46" rx="2" />
+          <rect class="schrack-cap" x="9" y="18" width="13" height="7" rx="1.5" />
+          <rect class="coil" x="9" y="40" width="13" height="13" rx="1" />
+          <line
+            class="armature"
+            x1="6"
+            [attr.y1]="coilOn() ? 35 : 31"
+            x2="25"
+            [attr.y2]="coilOn() ? 35 : 31"
+          />
+          <circle class="relay-led" [class.on]="coilOn()" cx="24.5" cy="21.5" r="1.6" />
+        }
+        @case ('contactor') {
+          <rect class="contactor-face" x="6" y="17" width="33" height="48" rx="2" />
+          <rect
+            class="contactor-flag"
+            [class.on]="coilOn()"
+            x="17"
+            y="27"
+            width="11"
+            height="17"
+            rx="1"
+          />
+          <text class="print small" x="22.5" y="58">230 V</text>
+        }
+        @case ('sensor-2w') {
+          <rect class="sensor-thread" x="5" y="11" width="16" height="36" rx="2" />
+          <circle class="sensor-led" [class.on]="isOn('target')" cx="13" cy="51" r="2" />
+        }
+        @case ('sensor-3w') {
+          <rect class="sensor-thread" x="5" y="11" width="16" height="36" rx="2" />
+          <circle
+            class="sensor-led"
+            [class.on]="isOn('target') && coilOn()"
+            cx="13"
+            cy="51"
+            r="2"
+          />
+        }
+        @case ('push-button-station') {
+          @for (button of stationButtons; track button.role) {
+            @if (button.role === 'emergency') {
+              <circle class="emergency-ring" cx="30" [attr.cy]="button.y" r="22" />
+            } @else {
+              <circle class="bezel" cx="30" [attr.cy]="button.y" r="15" />
+            }
           }
         }
       }
-    }
 
-    @if (timerFace(); as timer) {
-      <circle class="timer-led" [class.on]="timer.energized" cx="5.5" cy="20" r="1.4" />
-      <circle class="timer-led switched" [class.on]="timer.switched" cx="12.5" cy="20" r="1.4" />
-      <text class="print tiny" x="5.5" y="25.5">U</text>
-      <text class="print tiny" x="12.5" y="25.5">R</text>
-      <circle class="dial" cx="9" cy="34" r="5.5" />
-      <line
-        class="dial-pointer"
-        x1="9"
-        y1="34"
-        [attr.x2]="timer.pointer.x"
-        [attr.y2]="timer.pointer.y"
-      />
-      <text class="print small" x="9" y="47">{{ timer.delay }} s</text>
-      <text class="print tiny" x="9" y="55">{{ timer.onDelay ? 'Conexión' : 'Desconexión' }}</text>
-    }
+      @if (timerFace(); as timer) {
+        <circle class="timer-led" [class.on]="timer.energized" cx="5.5" cy="20" r="1.4" />
+        <circle class="timer-led switched" [class.on]="timer.switched" cx="12.5" cy="20" r="1.4" />
+        <text class="print tiny" x="5.5" y="25.5">Un</text>
+        <text class="print tiny" x="12.5" y="25.5">R</text>
+        <circle class="dial" cx="9" cy="34" r="5.5" />
+        <line
+          class="dial-pointer"
+          x1="9"
+          y1="34"
+          [attr.x2]="timer.pointer.x"
+          [attr.y2]="timer.pointer.y"
+        />
+        <text class="print small" x="9" y="47">{{ timer.delay }} s</text>
+        <text class="print tiny" x="9" y="55">
+          {{ timer.onDelay ? 'Conexión' : 'Desconexión' }}
+        </text>
+      }
+    </g>
 
     @if (label()) {
       <g class="tag" [attr.transform]="'translate(' + def().width / 2 + ' -6)'">
@@ -282,6 +308,25 @@
           (keydown.enter)="press('target', $event)"
         />
       }
+      @case ('sensor-3w') {
+        <rect
+          class="sensor-face actuator"
+          [class.detecting]="isOn('target')"
+          x="4"
+          y="3"
+          width="18"
+          height="9"
+          rx="2.5"
+          role="button"
+          [attr.tabindex]="tabIndex()"
+          [attr.aria-label]="
+            'Detección de ' + label() + (isOn('target') ? ': detecta' : ': no detecta')
+          "
+          (pointerdown)="hold($event)"
+          (click)="press('target', $event)"
+          (keydown.enter)="press('target', $event)"
+        />
+      }
       @case ('push-button-station') {
         @for (button of stationButtons; track button.role) {
           @switch (button.role) {
@@ -343,11 +388,31 @@
       }
     }
 
+    @if (timerFace(); as timer) {
+      <rect
+        class="function-switch actuator"
+        x="1.5"
+        y="50.5"
+        width="15"
+        height="6.5"
+        rx="1.2"
+        role="button"
+        [attr.tabindex]="tabIndex()"
+        [attr.aria-label]="
+          'Función de ' + label() + ': ' + (timer.onDelay ? 'a la conexión' : 'a la desconexión')
+        "
+        (pointerdown)="hold($event)"
+        (click)="turnDial($event)"
+        (keydown.enter)="turnDial($event)"
+      />
+    }
+
     @for (terminal of def().terminals; track terminal.id) {
       <g
         class="terminal"
         [class.pending]="pendingTerminal() === terminal.id"
         [class.overloaded]="isOverloaded(terminal)"
+        [class.flagged]="flagged().includes(terminal.id)"
         [attr.transform]="terminalAt(terminal)"
         role="button"
         [attr.tabindex]="tabIndex()"
