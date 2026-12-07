@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ASSEMBLY, addDevice, withFeed } from './assembly';
+import { deviceDef } from './catalog';
 import { fitExtra, removeExtra } from './extras';
 import { CLASS_PANEL, fittedPanel, mountForDrop } from './geometry';
 import type { Assembly, Result } from './types';
@@ -19,6 +20,15 @@ describe('the class panel and its extras', () => {
     expect([bare.rails.length, bare.ducts.length]).toEqual([1, 2]);
     const full = fittedPanel(['lower-rail', 'second-duct']);
     expect(full).toEqual({ ...CLASS_PANEL });
+  });
+
+  it('leaves room for a sensor between the devices of the upper rail and the duct under them', () => {
+    const rail = CLASS_PANEL.rails[0];
+    const psu = deviceDef('psu-24v');
+    const offset = psu.mounting.kind === 'rail' ? psu.mounting.railOffset : 0;
+    const bottom = (rail?.y ?? 0) - offset + psu.height;
+    const duct = fittedPanel([]).ducts[1];
+    expect((duct?.y ?? 0) - bottom).toBeGreaterThanOrEqual(deviceDef('sensor-3w').height + 10);
   });
 
   it('keeps the extra rails after the fixed ones, so rail numbers do not change', () => {
@@ -43,7 +53,7 @@ describe('the class panel and its extras', () => {
   });
 
   it('leaves the plate free where the second duct goes until it is fitted', () => {
-    const where = { kind: 'plate', x: 300, y: 262 } as const;
+    const where = { kind: 'plate', x: 300, y: 337 } as const;
     const placed = addDevice(NEW_PANEL, { type: 'sensor-3w', at: where });
     expect(placed.ok).toBe(true);
     const fitted = unwrap(fitExtra(NEW_PANEL, 'second-duct'));

@@ -35,8 +35,9 @@ export interface PanelDef {
 }
 
 /**
- * The class panel: a duct along the top, the upper rail and a duct under it. A lower rail, shorter
- * to leave room for the push-button station, and a second duct under the first can be fitted.
+ * The class panel: a duct along the top, the upper rail and a duct under it, low enough to leave
+ * room for sensors under the rail's devices. A lower rail, shorter to leave room for the
+ * push-button station, and a second duct under the first can be fitted.
  * Estimated from photos, taking the 36 mm breaker as the scale.
  */
 export const CLASS_PANEL: PanelDef = {
@@ -48,8 +49,8 @@ export const CLASS_PANEL: PanelDef = {
   ],
   ducts: [
     { x: 20, y: 20, width: 760, height: 40 },
-    { x: 20, y: 215, width: 760, height: 40 },
-    { x: 20, y: 260, width: 760, height: 40, extra: 'second-duct' },
+    { x: 20, y: 290, width: 760, height: 40 },
+    { x: 20, y: 335, width: 760, height: 40, extra: 'second-duct' },
   ],
   verified: false,
 };
