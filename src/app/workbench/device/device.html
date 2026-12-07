@@ -107,6 +107,18 @@
           />
           <text class="print small" x="9" y="66">230 V</text>
         }
+        @case ('jd9-230v') {
+          <text class="print small" x="9" y="22">JD9</text>
+          <circle
+            class="lens amber"
+            [class.lit]="isLit('X1-X2')"
+            [class.burnt]="isBurnt('X1-X2')"
+            cx="9"
+            cy="44"
+            r="5.5"
+          />
+          <text class="print small" x="9" y="66">230 V</text>
+        }
         @case ('relay-2co') {
           <rect class="relay-case" x="3" y="16" width="22" height="46" rx="2" />
           <rect class="coil" x="7" y="40" width="14" height="13" rx="1" />

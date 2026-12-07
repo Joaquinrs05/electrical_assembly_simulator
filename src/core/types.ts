@@ -24,6 +24,7 @@ export type DeviceType =
   | 'np9-red'
   | 'nd9-24v'
   | 'nd9-230v'
+  | 'jd9-230v'
   | 'push-button-station'
   | 'mains-feed'
   | 'relay-2co'

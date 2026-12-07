@@ -3,7 +3,7 @@ import { CIRCUIT_BREAKER_2P } from './circuit-breaker';
 import { CONTACTOR } from './contactor';
 import type { DeviceDef } from './device-def';
 import { MAINS_FEED } from './mains-feed';
-import { PILOT_LIGHT_230V, PILOT_LIGHT_24V } from './pilot-light';
+import { PILOT_LIGHT_230V, PILOT_LIGHT_24V, PILOT_LIGHT_AMBER } from './pilot-light';
 import { POWER_SUPPLY_24V } from './power-supply';
 import { PUSH_BUTTON_GREEN, PUSH_BUTTON_RED } from './push-button';
 import { PUSH_BUTTON_STATION } from './push-button-station';
@@ -34,6 +34,7 @@ export const CATALOG: Readonly<Record<DeviceType, DeviceDef>> = {
   'np9-red': PUSH_BUTTON_RED,
   'nd9-24v': PILOT_LIGHT_24V,
   'nd9-230v': PILOT_LIGHT_230V,
+  'jd9-230v': PILOT_LIGHT_AMBER,
   'push-button-station': PUSH_BUTTON_STATION,
   'mains-feed': MAINS_FEED,
   'relay-2co': RELAY_2CO,
@@ -54,6 +55,7 @@ export const PARTS_BIN: readonly DeviceType[] = [
   'np9-red',
   'nd9-24v',
   'nd9-230v',
+  'jd9-230v',
   'relay-2co',
   'relay-3co',
   'contactor',

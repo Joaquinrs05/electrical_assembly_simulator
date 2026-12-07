@@ -3,7 +3,8 @@ import { modularTerminals, type DeviceDef } from './device-def';
 
 const SIZE = { width: 18, height: 82 };
 const NUMBERING = {
-  source: 'Red light X1-X2 and green light X3-X4 (assumed); pending a photo of the ND9.',
+  source:
+    'Photo of the class ND9 and the owner: the upper (red) light between the two top terminals, the lower (green) light between the two bottom ones. The names X1-X2 and X3-X4 are assumed.',
   verified: false,
 };
 
@@ -22,7 +23,7 @@ export const PILOT_LIGHT_24V: DeviceDef = {
   labelPrefix: 'H',
   mounting: { kind: 'rail', railOffset: SIZE.height / 2 },
   ...SIZE,
-  terminals: modularTerminals(SIZE, ['X1', 'X3'], ['X2', 'X4']),
+  terminals: modularTerminals(SIZE, ['X1', 'X2'], ['X3', 'X4']),
   numbering: NUMBERING,
   loads: lights(24),
 };
@@ -33,4 +34,21 @@ export const PILOT_LIGHT_230V: DeviceDef = {
   type: 'nd9-230v',
   name: 'Piloto doble 230 V (rojo y verde)',
   loads: lights(230),
+};
+
+/** Single amber pilot light of the class panel, for 230 V. */
+export const PILOT_LIGHT_AMBER: DeviceDef = {
+  type: 'jd9-230v',
+  name: 'Piloto ámbar 230 V',
+  model: 'JJ EIB JD9, 230 V~ 30 mA',
+  labelPrefix: 'H',
+  mounting: { kind: 'rail', railOffset: SIZE.height / 2 },
+  ...SIZE,
+  terminals: modularTerminals(SIZE, ['X1'], ['X2']),
+  numbering: {
+    source:
+      'Photo of the class JD9 (230 V~ 30 mA, one amber light); one terminal above and one below, named X1 and X2, assumed.',
+    verified: false,
+  },
+  loads: [{ id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV: 230 }],
 };

@@ -23,6 +23,7 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'np9-green': '#f3f3ef',
   'np9-red': '#f3f3ef',
   'nd9-24v': '#f3f3ef',
+  'jd9-230v': '#f1f1ed',
   'nd9-230v': '#f3f3ef',
   'push-button-station': '#e4e5e1',
   'mains-feed': '#3a3f44',

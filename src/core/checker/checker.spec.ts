@@ -44,6 +44,13 @@ describe('checkAssembly: a panel wired as drawn', () => {
     expect(result.verdict).toBe('correct');
   });
 
+  it('takes the single amber pilot as the lamp as well', () => {
+    const devices = START_STOP_DEVICES.map((placed) =>
+      placed.id === 'H1' ? device('H1', 'jd9-230v') : placed,
+    );
+    expect(check(START_STOP, startStopPanel({ devices })).verdict).toBe('correct');
+  });
+
   it('accepts terminal blocks and jumpers in the way', () => {
     const panel = startStopPanel({
       devices: [...START_STOP_DEVICES, device('X1', 'terminal-block')],

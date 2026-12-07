@@ -75,7 +75,7 @@ describe('buildCircuit: devices', () => {
   });
 
   it('asks for a 230 V pilot where the lamp hangs from L and N, and a 24 V one on the supply', () => {
-    expect(named(circuitOf(START_STOP), 'H1').types).toEqual(['nd9-230v']);
+    expect(named(circuitOf(START_STOP), 'H1').types).toEqual(['nd9-230v', 'jd9-230v']);
     expect(named(circuitOf(TIMED_SENSOR), 'H1').types).toEqual(['nd9-24v', 'np9-green', 'np9-red']);
   });
 

@@ -97,6 +97,7 @@ const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
   ],
   'nd9-24v': [lamp('X1', 'X2', 24), lamp('X3', 'X4', 24)],
   'nd9-230v': [lamp('X1', 'X2', 230), lamp('X3', 'X4', 230)],
+  'jd9-230v': [lamp('X1', 'X2', 230)],
   'sensor-2w': [{ kind: 'sensor-2w', terminals: ['BN', 'BU'], actuator: 'target' }],
   'sensor-3w': [{ kind: 'sensor-3w', terminals: ['BN', 'BU', 'BK'], actuator: 'target' }],
 };

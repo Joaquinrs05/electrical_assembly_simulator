@@ -107,6 +107,10 @@
   fill: #f1c6c1;
 }
 
+.lens.amber {
+  fill: #f3dcae;
+}
+
 .lens {
   stroke: rgb(0 0 0 / 20%);
   stroke-width: 0.4;
@@ -265,6 +269,11 @@
 
 .lens.lit.red {
   fill: #ff4636;
+  filter: url('#glow');
+}
+
+.lens.lit.amber {
+  fill: #ffb000;
   filter: url('#glow');
 }
 

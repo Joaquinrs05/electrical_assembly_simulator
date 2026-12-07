@@ -132,4 +132,31 @@ describe('catalog', () => {
       defaultDelayS: 3,
     });
   });
+
+  it.each(['nd9-24v', 'nd9-230v'] as const)(
+    '%s lights its upper lamp between the top terminals and its lower lamp between the bottom ones',
+    (type) => {
+      const def = deviceDef(type);
+      const row = (side: string) =>
+        def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
+      expect([row('top'), row('bottom')]).toEqual([
+        ['X1', 'X2'],
+        ['X3', 'X4'],
+      ]);
+      expect(def.loads?.map((load) => [load.a, load.b])).toEqual([
+        ['X1', 'X2'],
+        ['X3', 'X4'],
+      ]);
+    },
+  );
+
+  it('has the single amber pilot of the class, a 230 V JD9 with one terminal above and one below', () => {
+    const def = deviceDef('jd9-230v');
+    expect(def.terminals.map((terminal) => [terminal.id, terminal.side])).toEqual([
+      ['X1', 'top'],
+      ['X2', 'bottom'],
+    ]);
+    expect(def.loads).toEqual([{ id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV: 230 }]);
+    expect(PARTS_BIN).toContain('jd9-230v');
+  });
 });
