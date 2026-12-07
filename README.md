@@ -189,7 +189,7 @@ Each phase leaves something that can already be used.
 | F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | Done |
 | F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | Done |
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Done |
-| F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2 | Next |
+| F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2. LOGO!Soft programs (`.lsc`) are encrypted, so they would have to be transcribed | On hold |
 | F5 · Extras | Multimeter and fault mode, selector switch, limit switch, thermal relay and motor, offline use | Whenever there's time |
 
 ## Still to verify on the real panel
