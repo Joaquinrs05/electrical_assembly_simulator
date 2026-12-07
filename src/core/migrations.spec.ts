@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_ASSEMBLY, withFeed } from './assembly';
+import { EMPTY_ASSEMBLY, addDevice, addWire, withFeed } from './assembly';
 import { fitExtra } from './extras';
+import { setRoute } from './routing';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
 
 describe('saved assemblies across versions', () => {
@@ -69,5 +70,59 @@ describe('saved assemblies across versions', () => {
     expect(parseAssembly(text([]))).toEqual({ ok: false, error: 'invalid-shape' });
     expect(parseAssembly(text(['third-rail']))).toEqual({ ok: false, error: 'invalid-shape' });
     expect(parseAssembly(text(['lower-rail'])).ok).toBe(true);
+  });
+
+  it('round-trips the bends of a wire placed by hand', () => {
+    const placed = addDevice(withFeed(EMPTY_ASSEMBLY), {
+      type: 'mcb-2p',
+      at: { kind: 'rail', rail: 0, x: 0 },
+    });
+    if (!placed.ok) {
+      throw new Error(placed.error);
+    }
+    const wired = addWire(
+      placed.value.assembly,
+      { device: 'feed', terminal: 'L' },
+      { device: 'd1', terminal: '1' },
+      'brown',
+    );
+    const routed = wired.ok ? setRoute(wired.value.assembly, 'w1', [{ x: 40, y: 45 }]) : wired;
+    if (!routed.ok) {
+      throw new Error(routed.error);
+    }
+    expect(parseAssembly(serializeAssembly(routed.value))).toEqual({
+      ok: true,
+      value: routed.value,
+    });
+  });
+
+  it('reads version 5, whose wires had no bends, and refuses bends that are not points', () => {
+    const text = (version: number, route: unknown) =>
+      JSON.stringify({
+        version,
+        devices: [
+          { id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail: 0, x: 0 } },
+        ],
+        wires: [
+          {
+            id: 'w1',
+            from: { device: 'd1', terminal: '1' },
+            to: { device: 'd1', terminal: '3' },
+            color: 'black',
+            route,
+          },
+        ],
+        jumpers: [],
+      });
+    expect(parseAssembly(text(5, undefined)).ok).toBe(true);
+    expect(parseAssembly(text(ASSEMBLY_FORMAT_VERSION, [{ x: 1, y: 2 }])).ok).toBe(true);
+    expect(parseAssembly(text(ASSEMBLY_FORMAT_VERSION, [{ x: 'a', y: 2 }]))).toEqual({
+      ok: false,
+      error: 'invalid-shape',
+    });
+    expect(parseAssembly(text(ASSEMBLY_FORMAT_VERSION, 'up'))).toEqual({
+      ok: false,
+      error: 'invalid-shape',
+    });
   });
 });

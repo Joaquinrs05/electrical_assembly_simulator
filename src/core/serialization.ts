@@ -12,6 +12,7 @@ import {
   type Jumper,
   type Mount,
   type PanelExtra,
+  type Point,
   type Result,
   type TerminalRef,
   type Wire,
@@ -24,10 +25,11 @@ import {
  * settings, such as the delay of a timer relay. Version 4 made the on-delay and off-delay timers
  * one multifunction timer with its function in its settings; older timers are read as it.
  * Version 5 made the lower rail and the second duct extras the user fits; an older panel keeps
- * the lower rail if devices are on it.
+ * the lower rail if devices are on it. Version 6 added the bends of wires placed by hand; older
+ * wires simply have none and run through the ducts.
  */
-export const ASSEMBLY_FORMAT_VERSION = 5;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, ASSEMBLY_FORMAT_VERSION];
+export const ASSEMBLY_FORMAT_VERSION = 6;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, ASSEMBLY_FORMAT_VERSION];
 
 /** The timers of version 3, one device per function, and the function each one is. */
 const OLD_TIMERS: Readonly<Record<string, TimerMode>> = {
@@ -253,10 +255,34 @@ function readWire(value: unknown): Wire | null {
   const [id, color] = [value['id'], value['color']];
   const from = readRef(value['from']);
   const to = readRef(value['to']);
+  const route = readRoute(value['route']);
   if (typeof id !== 'string' || !isWireColor(color) || from === null || to === null) {
     return null;
   }
-  return { id, from, to, color };
+  if (route === null) {
+    return null;
+  }
+  return route === undefined ? { id, from, to, color } : { id, from, to, color, route };
+}
+
+/** The bends of a wire placed by hand: absent, or a list of points. */
+function readRoute(value: unknown): Point[] | undefined | null {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  const points = value.map((point) =>
+    isFields(point) && isNumber(point['x']) && isNumber(point['y'])
+      ? { x: point['x'], y: point['y'] }
+      : null,
+  );
+  return points.every((point) => point !== null) ? points : null;
+}
+
+function isNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
 }
 
 function readRef(value: unknown): TerminalRef | null {

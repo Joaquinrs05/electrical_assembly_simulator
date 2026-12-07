@@ -21,6 +21,7 @@ export {
 export {
   checkAssembly,
   matchDevices,
+  reviewAssembly,
   slotsOf,
   terminalsByNet,
   type BehaviourFailure,
@@ -146,4 +147,23 @@ export {
   type WorkMode,
   type WorkOrder,
 } from './work-order';
-export { fitExtra, removeExtra } from './extras';
+export { fitExtra, removeExtra, toggleExtra } from './extras';
+export {
+  addBend,
+  clearRoutes,
+  dragBend,
+  dragSegment,
+  keepOnPlate,
+  orthogonal,
+  removeBend,
+  setRoute,
+  wireRoutes,
+} from './routing';
+export { reviewWorkmanship, type WorkmanshipIssue } from './workmanship';
+export {
+  PROGRESS_FORMAT_VERSION,
+  parseProgress,
+  recordVerdict,
+  serializeProgress,
+  type Progress,
+} from './progress';

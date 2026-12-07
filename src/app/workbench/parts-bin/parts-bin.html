@@ -34,7 +34,7 @@
         class="part extra"
         [attr.aria-pressed]="fitted(item.extra)"
         [attr.aria-disabled]="store.locked()"
-        (click)="store.toggleExtra(item.extra)"
+        (click)="toggle(item.extra)"
       >
         <span class="code" aria-hidden="true">{{ fitted(item.extra) ? '✓' : '+' }}</span>
         <span class="text">

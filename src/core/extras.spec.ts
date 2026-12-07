@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ASSEMBLY, addDevice, withFeed } from './assembly';
 import { deviceDef } from './catalog';
-import { fitExtra, removeExtra } from './extras';
+import { fitExtra, removeExtra, toggleExtra } from './extras';
 import { CLASS_PANEL, fittedPanel, mountForDrop } from './geometry';
 import type { Assembly, Result } from './types';
 
@@ -81,5 +81,11 @@ describe('the class panel and its extras', () => {
     }
     expect(unwrap(removeExtra(fitted, 'lower-rail')).extras).toEqual([]);
     expect(removeExtra(NEW_PANEL, 'second-duct')).toEqual({ ok: false, error: 'not-fitted' });
+  });
+
+  it('fits an extra that is off and takes off one that is on', () => {
+    const fitted = unwrap(toggleExtra(NEW_PANEL, 'second-duct'));
+    expect(fitted.extras).toEqual(['second-duct']);
+    expect(unwrap(toggleExtra(fitted, 'second-duct')).extras).toEqual([]);
   });
 });

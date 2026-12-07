@@ -1,7 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
-import type { DeviceMatch } from '../../../core';
+import type { Circuit, DeviceMatch, Verdict } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
-import { VERDICT_TEXT, isWarning, issueText, kindName, seconds, typeNames } from './issue-texts';
+import {
+  VERDICT_TEXT,
+  isWarning,
+  issueText,
+  kindName,
+  seconds,
+  typeNames,
+  type IssueContext,
+} from './issue-texts';
 import { SchematicComponent } from './schematic/schematic';
 import { WorkOrderStore } from './work-order-store';
 
@@ -48,22 +56,50 @@ export class WorkOrderComponent {
     return result === null ? null : { kind: result.verdict, text: VERDICT_TEXT[result.verdict] };
   });
 
+  /** The best result reached on this exercise, in words. */
+  protected readonly best = computed(() => {
+    const best = this.store.best();
+    return best === null ? null : BEST_TEXT[best];
+  });
+
+  /** In guided mode, the next thing to do. */
+  protected readonly hint = computed(() => {
+    const order = this.store.order();
+    if (order === null || !this.store.guided() || this.exam()) {
+      return null;
+    }
+    const issue = this.store.hint();
+    return issue === null
+      ? 'Todo listo: pulsa Corregir.'
+      : `Siguiente paso: ${issueText(issue, this.context(order.circuit))}`;
+  });
+
   protected readonly issues = computed(() => {
     const order = this.store.order();
     const result = this.store.result();
     if (order === null || result === null) {
       return [];
     }
-    const context = {
-      circuit: order.circuit,
-      labelOf: (id: string) => this.assemblies.labelOf(id),
-      describe: this.assemblies.describe.bind(this.assemblies),
-    };
+    const context = this.context(order.circuit);
     return result.issues.map((issue) => ({
       text: issueText(issue, context),
       warning: isWarning(issue),
     }));
   });
+
+  private context(circuit: Circuit): IssueContext {
+    return {
+      circuit,
+      labelOf: (id: string) => this.assemblies.labelOf(id),
+      describe: this.assemblies.describe.bind(this.assemblies),
+      describeWire: (id: string) => {
+        const wire = this.assemblies.assembly().wires.find((candidate) => candidate.id === id);
+        return wire === undefined
+          ? id
+          : `${this.assemblies.describe(wire.from)} a ${this.assemblies.describe(wire.to)}`;
+      },
+    };
+  }
 }
 
 /** How the panel stands on one schematic device. */
@@ -76,3 +112,12 @@ function stateOf(match: DeviceMatch | undefined): string {
     ? `${panel.label} no sirve`
     : `en el panel: ${panel.label}`;
 }
+
+/** The best result of an exercise, short. */
+const BEST_TEXT: Readonly<Record<Verdict, string>> = {
+  correct: 'bien',
+  untidy: 'funciona, falta orden y presentación',
+  'works-not-as-drawn': 'funciona, pero no como el esquema',
+  'does-not-work': 'no funciona',
+  incomplete: 'falta material',
+};

@@ -3,6 +3,7 @@ import { delayOf, deviceDef, modeOf } from '../catalog';
 import type { TimerMode } from '../electrical';
 import { buildNets } from '../nets';
 import type { Assembly, Device } from '../types';
+import type { WorkmanshipIssue } from '../workmanship';
 import { assign } from './assign';
 import { testBehaviour, type BehaviourFailure } from './behaviour';
 import { connectionIssues, type ConnectionIssue } from './connections';
@@ -33,13 +34,15 @@ export type Issue =
     }
   | { readonly kind: 'extra-device'; readonly panel: string }
   | ConnectionIssue
+  | { readonly kind: 'workmanship'; readonly issue: WorkmanshipIssue }
   | { readonly kind: 'behaviour'; readonly failure: BehaviourFailure };
 
 /**
- * The verdict: as drawn and working; working but wired otherwise than the schematic; not
- * behaving like the schematic; or not checkable yet because devices are missing or wrong.
+ * The verdict: as drawn and working; as drawn and working but untidy; working but wired otherwise
+ * than the schematic; not behaving like the schematic; or not checkable yet because devices are
+ * missing or wrong.
  */
-export type Verdict = 'correct' | 'works-not-as-drawn' | 'does-not-work' | 'incomplete';
+export type Verdict = 'correct' | 'untidy' | 'works-not-as-drawn' | 'does-not-work' | 'incomplete';
 
 export interface CheckResult {
   readonly verdict: Verdict;

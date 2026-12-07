@@ -142,6 +142,16 @@
     />
   }
 
+  @for (duct of store.layout().ducts; track $index) {
+    <rect
+      class="duct-lid"
+      [attr.x]="duct.x"
+      [attr.y]="duct.y + 4"
+      [attr.width]="duct.width"
+      [attr.height]="duct.height - 8"
+    />
+  }
+
   @for (item of devices(); track item.device.id) {
     <g
       app-device
@@ -170,6 +180,10 @@
       [attr.x2]="line.to.x"
       [attr.y2]="line.to.y"
     />
+  }
+
+  @if (editedWire(); as edited) {
+    <g app-route-handles [route]="edited.route" (bendsChange)="route(edited.wire.id, $event)" />
   }
 
   @if (placingGhost(); as ghost) {

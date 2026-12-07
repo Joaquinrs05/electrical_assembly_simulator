@@ -18,6 +18,8 @@ export interface HighlightContext {
   readonly placements: readonly (Placement | null)[];
   /** Every terminal of a panel device, as `device:terminal`. */
   readonly terminalsOf: (panel: string) => readonly string[];
+  /** The two terminals of a wire, as `device:terminal`. */
+  readonly wireEnds: (wire: string) => readonly string[];
 }
 
 type Handlers = {
@@ -79,6 +81,15 @@ const HANDLERS: Handlers = {
   'wrong-join': (issue) =>
     mark({ nets: issue.nets, terminals: issue.groups.flat().map(terminalKey) }),
   'extra-wire': (issue) => mark({ terminals: [terminalKey(issue.terminal)] }),
+  workmanship: ({ issue }, context) => {
+    if (issue.kind === 'crowded-terminal') {
+      return mark({ terminals: [terminalKey(issue.terminal)] });
+    }
+    if (issue.kind === 'no-earth') {
+      return mark({ terminals: [`${issue.device}:PE`] });
+    }
+    return mark({ terminals: context.wireEnds(issue.wire) });
+  },
   behaviour: (issue, context) => {
     const elements = issue.failure.differences.map((difference) => difference.element);
     return mark({ elements, terminals: placedTerminals(context, elements) });

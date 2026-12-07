@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL } from '../../../core';
 import { START_STOP } from '../../../core/cade-simu/test-cad';
 import { ASSEMBLY_STORAGE, AssemblyStore, type AssemblyStorage } from '../assembly-store';
-import { WORK_ORDER_KEY, WorkOrderStore } from './work-order-store';
+import { PROGRESS_KEY, WORK_ORDER_KEY, WorkOrderStore } from './work-order-store';
 
 class MemoryStorage implements AssemblyStorage {
   readonly items = new Map<string, string>();
@@ -79,5 +79,25 @@ describe('WorkOrderStore', () => {
     orders.check();
     orders.close();
     expect([orders.order(), orders.result(), orders.mode()]).toEqual([null, null, 'practice']);
+  });
+
+  it('guides step by step: first the devices that are missing, marked on the schematic', () => {
+    const { orders } = setup();
+    orders.openText('Marcha-paro.cad', START_STOP);
+    expect(orders.hint()).toBeNull();
+    orders.guided.set(true);
+    expect(orders.hint()?.kind).toBe('missing-device');
+    expect(orders.highlight().elements.size).toBeGreaterThan(0);
+  });
+
+  it('keeps the best result of each exercise in this browser', () => {
+    const { orders, storage } = setup();
+    orders.openText('Marcha-paro.cad', START_STOP);
+    orders.check();
+    expect(orders.best()).toBe('incomplete');
+    expect(storage.getItem(PROGRESS_KEY)).toContain('Marcha-paro');
+    TestBed.resetTestingModule();
+    const again = setup(storage);
+    expect(again.orders.best()).toBe('incomplete');
   });
 });

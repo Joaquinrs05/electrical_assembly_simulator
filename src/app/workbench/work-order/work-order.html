@@ -19,8 +19,21 @@
         Examen
       </button>
     </div>
+    @if (!exam()) {
+      <button
+        type="button"
+        title="Te marca lo siguiente que falta mientras montas"
+        [attr.aria-pressed]="store.guided()"
+        (click)="store.guided.set(!store.guided())"
+      >
+        Guiado
+      </button>
+    }
     <button type="button" class="close" (click)="store.close()">Cerrar</button>
   </header>
+  @if (best(); as best) {
+    <p class="best">Tu mejor resultado: {{ best }}</p>
+  }
 
   <app-schematic
     [schematic]="order.schematic"
@@ -28,6 +41,10 @@
     [name]="order.name"
     [highlight]="store.highlight()"
   />
+
+  @if (hint(); as hint) {
+    <p class="hint">{{ hint }}</p>
+  }
 
   <section class="check" aria-live="polite">
     <button type="button" class="primary" (click)="store.check()">

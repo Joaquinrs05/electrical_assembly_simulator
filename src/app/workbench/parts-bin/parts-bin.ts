@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { PARTS_BIN, deviceDef, type DeviceType, type PanelExtra } from '../../../core';
+import { PARTS_BIN, deviceDef, toggleExtra, type DeviceType, type PanelExtra } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
 import { DeviceComponent } from '../device/device';
 
@@ -35,6 +35,10 @@ export class PartsBinComponent {
     { extra: 'lower-rail', name: 'Carril DIN de abajo' },
     { extra: 'second-duct', name: 'Segunda canaleta' },
   ];
+
+  protected toggle(extra: PanelExtra): void {
+    this.store.change((assembly) => toggleExtra(assembly, extra));
+  }
 
   protected fitted(extra: PanelExtra): boolean {
     return (this.store.assembly().extras ?? []).includes(extra);

@@ -8,16 +8,16 @@ The interface is in Spanish, the language of the course.
 
 _The class panel, the first one to be simulated._
 
-![The simulator's workbench with a work order open: the schematic of a start-stop beside the panel, and the check marking a missing wire from K1:24 to H1:X1 on both](docs/workbench.png)
+![The simulator's workbench with a work order open: a start-stop wired through the ducts, its schematic beside the panel, and the check saying it is as drawn, works and is tidy](docs/workbench.png)
 
-_The simulator today (phase F3a): a work order opened from a CADe_SIMU file, with its schematic beside the panel and every device labelled as in it. The check has found a missing wire, from K1:24 to H1:X1, and marks it in red on the schematic and on the panel; without it, H1 does not light when M is pressed. The schematic in the picture is one of the test circuits, not a class exercise._
+_The simulator today (phase F3b): a start-stop wired through the ducts, with brown L, blue N, red +24 V, dark blue 0 V and the earth in green-yellow. Its schematic is beside the panel, the guided mode says everything is done, and the check says the panel is as drawn, works and is tidy. The schematic in the picture is one of the test circuits, not a class exercise._
 
 ## How it is used
 
 1. **Work order.** You open the exercise's CADe_SIMU schematic (`.cad`) from your computer. The simulator redraws it beside the panel and lists the material it needs.
 2. **Assembly.** You drag each device from the parts bin to a DIN rail, where it snaps into place, and give it its label in the schematic (K1, M, H1…).
 3. **Wiring.** You click a terminal and then another, and a wire of the chosen colour runs between them. Terminal blocks are joined with jumpers, and a terminal with more than two wires raises a warning.
-4. **Review.** It checks the material, that every connection in the schematic is there and none is extra, and that the panel behaves like the schematic. How tidy the wiring is comes in F3b.
+4. **Review.** It checks the material, that every connection in the schematic is there and none is extra, that the panel behaves like the schematic, and how tidy the wiring is.
 5. **Power on.** You switch the circuit breaker on and test: you press the buttons, the pilot lights turn on, the relay clicks and the timer runs. A short circuit trips the breaker.
 6. **Result.** It shows which tests pass and what fails, marked on the schematic and on the panel.
 
@@ -26,7 +26,7 @@ Modes:
 - **Practice:** the schematic and its material; you check whenever you like.
 - **Exam:** you only get the schematic, and it is checked when you hand it in.
 - **Free:** you build whatever you want, with no work order open.
-- **Guided** (F3b): highlights the next connection.
+- **Guided:** shows and marks the next thing to do while you build: a device, a join, then what is untidy.
 - **Fault** (later): the panel comes with a fault, and you find it with the multimeter.
 
 ## The class panel
@@ -37,7 +37,7 @@ A perforated mounting plate with a cable duct along the top, a DIN rail and a du
 |---|---|---|
 | Two-pole circuit breaker (Merlin Gerin K60N C10) | 1-2, 3-4 | Switches the 230 V supply on and off; trips on a short circuit |
 | Power supply, 230 V AC → 24 V DC (Omron S8FS-G10024C) | L, N, PE → +V, −V | Gives 24 V when it gets 230 V; protects itself on a short circuit |
-| Feed-through and earth terminal blocks | Top and bottom | Top and bottom are the same point; neighbouring blocks are joined with jumpers |
+| Feed-through and earth terminal blocks, four clamps | 1 and 3 above, 4 and 2 below | All four clamps are the same point; neighbouring blocks are joined with jumpers |
 | Modular push button with pilot light (CHNT NP9) | 13-14 or 11-12, X1-X2 | The green NO contact closes when pressed and the red NC contact opens; the built-in light works as a separate pilot light |
 | Double pilot light (CHNT ND9) | X1-X2 per light | Lights at its rated voltage (24 V or 230 V); burns out above it |
 | Push-button station: emergency stop, start, stop | NC, NO, NC | Mounted on the plate, not on the rail. The emergency stop stays latched until it is turned |
@@ -118,7 +118,8 @@ It is a switch-level model: it says what is connected to what and what is live, 
 - **Contact assignment:** CADe_SIMU draws relay contacts as 13-14 (NO) and 11-12 (NC), but the class relays have changeover contacts (11-12-14, 21-22-24, …). A depth-first search places every part of the schematic in a slot of its device: any changeover, either way round, and an NO and an NC contact on one changeover when they share their common, just as you choose on the real panel. With mistakes in the wiring no placement fits perfectly, and each part goes where it agrees best with the wiring, so the mistakes can be named.
 - **Function:** nobody writes test steps or expected results. The checker operates your panel and the ideal wiring of your same devices side by side: each button and sensor, pairs of them, and a fixed pseudo-random sequence, waiting for the timers. The first time a lamp, a coil or a trip differs, it shows the steps that led there.
 - **Verdict:** correct; works but not as drawn; does not work; or incomplete, when devices are missing or wrong and the function cannot be tested.
-- **Workmanship** (F3b): like the review sheet used in class, it will flag untidy wiring even when the circuit works: more than two wires on a terminal, wrong colours, wires outside the ducts, or field devices that aren't wired through terminal blocks.
+- **Workmanship:** like the review sheet used in class, it flags untidy wiring even when the circuit works: more than two wires on a terminal, level runs outside the ducts, green-yellow used for anything but earth or earth in another colour, light blue used for anything but the neutral, the push-button station or a sensor wired straight to a rail device instead of through terminal blocks, and a device with an earth terminal left unearthed. A panel as drawn that works but is untidy gets its own verdict.
+- **Wires through the ducts:** every wire runs on its own out of its terminal to the nearest duct, along it in a lane of its own and out to the other terminal, down the side of the plate when it changes duct. The user can then move its bends and stretches by hand, or send it back through the ducts.
 
 ### Work orders and the CADe_SIMU reader
 
@@ -156,6 +157,9 @@ src/core/             pure TypeScript + tests
 ├─ simulator.ts       the cycle
 ├─ cade-simu/         CADe_SIMU reader: records, symbols, schematic, circuit
 ├─ checker/           matching by label, placement, connections, behaviour test
+├─ routing.ts         wires through the ducts, and moving their bends by hand
+├─ workmanship.ts     the review of order and presentation
+├─ progress.ts        the best result of each exercise
 └─ work-order.ts      the open work order and how it is saved
 src/app/              Angular: panel, device, wire, parts bin, work order (schematic,
                       material, result), and the stores (signals)
@@ -184,8 +188,8 @@ Each phase leaves something that can already be used.
 | F1 · Power | The simulation cycle: you press, the pilot lights turn on, and the protection trips on a short circuit | Done |
 | F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | Done |
 | F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | Done |
-| F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Next |
-| F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2 | — |
+| F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Done |
+| F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2 | Next |
 | F5 · Extras | Multimeter and fault mode, selector switch, limit switch, thermal relay and motor, offline use | Whenever there's time |
 
 ## Still to verify on the real panel

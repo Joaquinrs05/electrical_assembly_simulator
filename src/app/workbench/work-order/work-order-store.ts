@@ -1,22 +1,29 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
-  checkAssembly,
+  reviewAssembly,
   deviceDef,
   matchDevices,
+  parseProgress,
   parseWorkOrder,
   readWorkOrder,
+  recordVerdict,
+  serializeProgress,
   serializeWorkOrder,
+  terminalKey,
   type Assembly,
   type CheckResult,
+  type Issue,
+  type Progress,
   type SavedWorkOrder,
   type WorkMode,
 } from '../../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from '../assembly-store';
 import { NoticeBoard } from '../notice-board';
 import { NOTHING, highlightOf, type Highlight } from './highlight';
-import { cadErrorText } from './issue-texts';
+import { cadErrorText, isWarning } from './issue-texts';
 
 export const WORK_ORDER_KEY = 'simulador-montaje/work-order';
+export const PROGRESS_KEY = 'simulador-montaje/progress';
 
 /**
  * The work order being built: a CADe_SIMU schematic the user opened from their computer. It is
@@ -30,6 +37,12 @@ export class WorkOrderStore {
   private readonly board = inject(NoticeBoard);
   private readonly saved = signal<SavedWorkOrder | null>(null);
   private readonly checked = signal<{ result: CheckResult; assembly: Assembly } | null>(null);
+  private readonly progress = signal<Progress>(
+    parseProgress(this.storage?.getItem(PROGRESS_KEY) ?? ''),
+  );
+
+  /** Guided mode: the next thing to do is shown and marked as the panel changes. */
+  readonly guided = signal(false);
 
   /** The issue the user is looking at, by index in the result. */
   readonly focus = signal<number | null>(null);
@@ -50,16 +63,39 @@ export class WorkOrderStore {
     const order = this.order();
     return order === null ? [] : matchDevices(order.circuit, this.assemblies.assembly());
   });
+  /** In guided mode and practice, the panel reviewed as it changes. */
+  private readonly live = computed(() => {
+    const order = this.order();
+    return this.guided() && order !== null && this.mode() === 'practice'
+      ? reviewAssembly(order.circuit, this.assemblies.assembly())
+      : null;
+  });
+  /** The next thing to do in guided mode: the first fault, then the first untidy thing. */
+  readonly hint = computed<Issue | null>(() => {
+    const issues = this.live()?.issues ?? [];
+    return issues.find((issue) => !isWarning(issue)) ?? issues[0] ?? null;
+  });
+  /** The best result reached on the open exercise. */
+  readonly best = computed(() => {
+    const order = this.order();
+    return order === null ? null : (this.progress()[order.name] ?? null);
+  });
   readonly highlight = computed<Highlight>(() => {
-    const issue = this.result()?.issues[this.focus() ?? -1];
+    const guided = this.hint();
+    const result = guided === null ? this.result() : this.live();
+    const issue = guided ?? this.result()?.issues[this.focus() ?? -1];
     const circuit = this.order()?.circuit;
     if (issue === undefined || circuit === undefined) {
       return NOTHING;
     }
     return highlightOf(issue, {
       circuit,
-      placements: this.result()?.placements ?? [],
+      placements: result?.placements ?? [],
       terminalsOf: (panel) => this.terminalsOf(panel),
+      wireEnds: (id) => {
+        const wire = this.assemblies.assembly().wires.find((candidate) => candidate.id === id);
+        return wire === undefined ? [] : [wire.from, wire.to].map(terminalKey);
+      },
     });
   });
 
@@ -103,8 +139,10 @@ export class WorkOrderStore {
       return;
     }
     const assembly = this.assemblies.assembly();
-    const result = checkAssembly(order.circuit, assembly);
+    const result = reviewAssembly(order.circuit, assembly);
     this.checked.set({ result, assembly });
+    this.progress.update((progress) => recordVerdict(progress, order.name, result.verdict));
+    this.storage?.setItem(PROGRESS_KEY, serializeProgress(this.progress()));
     this.focus.set(result.issues.length > 0 ? 0 : null);
   }
 
