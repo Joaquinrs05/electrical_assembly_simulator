@@ -21,6 +21,7 @@ export {
 export {
   checkAssembly,
   matchDevices,
+  reviewAssembly,
   slotsOf,
   terminalsByNet,
   type BehaviourFailure,
@@ -158,3 +159,4 @@ export {
   setRoute,
   wireRoutes,
 } from './routing';
+export { reviewWorkmanship, type WorkmanshipIssue } from './workmanship';

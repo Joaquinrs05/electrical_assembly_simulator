@@ -58,6 +58,12 @@ export class WorkOrderComponent {
       circuit: order.circuit,
       labelOf: (id: string) => this.assemblies.labelOf(id),
       describe: this.assemblies.describe.bind(this.assemblies),
+      describeWire: (id: string) => {
+        const wire = this.assemblies.assembly().wires.find((candidate) => candidate.id === id);
+        return wire === undefined
+          ? id
+          : `${this.assemblies.describe(wire.from)} a ${this.assemblies.describe(wire.to)}`;
+      },
     };
     return result.issues.map((issue) => ({
       text: issueText(issue, context),

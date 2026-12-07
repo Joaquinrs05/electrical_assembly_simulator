@@ -20,6 +20,7 @@ const context = {
   circuit,
   labelOf: (id: string) => id,
   describe: (ref: { device: string; terminal: string }) => `${ref.device}:${ref.terminal}`,
+  describeWire: (id: string) => (id === 'w3' ? 'K1:24 a H1:X1' : id),
 };
 
 describe('issue texts', () => {
@@ -107,5 +108,32 @@ describe('issue texts', () => {
       'El esquema usa un símbolo que el simulador todavía no conoce (código 1).',
     );
     expect(seconds(0.1 + 0.2)).toBe('0,3 s');
+  });
+
+  it('says what is untidy, as the review sheet would', () => {
+    const untidy = (issue: Issue) => issueText(issue, context);
+    expect(untidy({ kind: 'workmanship', issue: { kind: 'outside-duct', wire: 'w3' } })).toBe(
+      'El cable de K1:24 a H1:X1 no va por la canaleta.',
+    );
+    expect(
+      untidy({
+        kind: 'workmanship',
+        issue: { kind: 'crowded-terminal', terminal: { device: 'V1', terminal: '+V1' }, wires: 3 },
+      }),
+    ).toBe('V1:+V1 tiene 3 cables: como mucho dos por borne; reparte con una borna.');
+    expect(untidy({ kind: 'workmanship', issue: { kind: 'no-earth', device: 'V1' } })).toBe(
+      'V1 no tiene la tierra (PE) conectada.',
+    );
+    for (const kind of ['earth-colour', 'green-yellow-not-earth', 'blue-not-neutral'] as const) {
+      expect(untidy({ kind: 'workmanship', issue: { kind, wire: 'w3' } })).toContain(
+        'El cable de K1:24 a H1:X1',
+      );
+    }
+    expect(
+      untidy({ kind: 'workmanship', issue: { kind: 'field-wiring', wire: 'w3', device: 'S2' } }),
+    ).toContain('a través de bornas');
+    expect(isWarning({ kind: 'workmanship', issue: { kind: 'no-earth', device: 'V1' } })).toBe(
+      true,
+    );
   });
 });

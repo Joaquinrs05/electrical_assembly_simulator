@@ -1,11 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
-  checkAssembly,
+  reviewAssembly,
   deviceDef,
   matchDevices,
   parseWorkOrder,
   readWorkOrder,
   serializeWorkOrder,
+  terminalKey,
   type Assembly,
   type CheckResult,
   type SavedWorkOrder,
@@ -60,6 +61,10 @@ export class WorkOrderStore {
       circuit,
       placements: this.result()?.placements ?? [],
       terminalsOf: (panel) => this.terminalsOf(panel),
+      wireEnds: (id) => {
+        const wire = this.assemblies.assembly().wires.find((candidate) => candidate.id === id);
+        return wire === undefined ? [] : [wire.from, wire.to].map(terminalKey);
+      },
     });
   });
 
@@ -103,7 +108,7 @@ export class WorkOrderStore {
       return;
     }
     const assembly = this.assemblies.assembly();
-    const result = checkAssembly(order.circuit, assembly);
+    const result = reviewAssembly(order.circuit, assembly);
     this.checked.set({ result, assembly });
     this.focus.set(result.issues.length > 0 ? 0 : null);
   }

@@ -13,10 +13,12 @@ import {
   type TimerMode,
   type Verdict,
 } from '../../../core';
+import { workmanshipText, type WorkmanshipContext } from './workmanship-texts';
 
 /** What the user reads for each verdict. */
 export const VERDICT_TEXT: Readonly<Record<Verdict, string>> = {
-  correct: 'Bien: está cableado como el esquema y funciona.',
+  correct: 'Bien: está cableado como el esquema, funciona y está ordenado.',
+  untidy: 'Funciona y está como el esquema, pero falla el orden y la presentación.',
   'works-not-as-drawn': 'Funciona, pero no está cableado como el esquema.',
   'does-not-work': 'No funciona como el esquema.',
   incomplete: 'Falta material: hasta que esté todo no se puede probar.',
@@ -79,17 +81,15 @@ export function deviceName(device: CircuitDevice | undefined): string {
 }
 
 /** What the checker needs to name things on the panel. */
-export interface IssueContext {
+export interface IssueContext extends WorkmanshipContext {
   readonly circuit: Circuit;
-  /** The label of a panel device. */
-  readonly labelOf: (id: string) => string;
-  /** A panel terminal written as its device's label and its number, such as K1:24. */
-  readonly describe: (ref: TerminalRef) => string;
 }
 
-/** Issues that point something out without making the panel wrong. */
+/** Issues that point something out without making the circuit wrong: workmanship and leftovers. */
 export function isWarning(issue: Issue): boolean {
-  return issue.kind === 'extra-device' || issue.kind === 'extra-wire';
+  return (
+    issue.kind === 'extra-device' || issue.kind === 'extra-wire' || issue.kind === 'workmanship'
+  );
 }
 
 type MaterialIssue = Extract<
@@ -160,6 +160,8 @@ function wiringText(issue: Exclude<Issue, MaterialIssue>, context: IssueContext)
       return `${describe(issue.terminal)} tiene un cable, y el esquema no usa ese borne.`;
     case 'behaviour':
       return behaviourText(issue.failure, circuit);
+    case 'workmanship':
+      return workmanshipText(issue.issue, context);
   }
 }
 
