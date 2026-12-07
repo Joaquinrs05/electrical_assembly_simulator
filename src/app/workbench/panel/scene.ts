@@ -16,7 +16,7 @@ import {
 } from '../../../core';
 import type { Pending, Selection } from '../assembly-store';
 import { WIRE_STYLE } from '../texts';
-import { wirePath, type WireEnd } from '../wire-path';
+import { routePath, type WireEnd } from '../wire-path';
 
 /** What the panel needs to draw one device. */
 export interface DeviceView {
@@ -38,6 +38,8 @@ export interface DeviceView {
 /** What the panel needs to draw one wire. */
 export interface WireView {
   readonly wire: Wire;
+  /** Its route from terminal to terminal, with square corners. */
+  readonly route: readonly Point[];
   readonly path: string;
   readonly selected: boolean;
   readonly name: string;
@@ -72,6 +74,8 @@ export interface WireOptions {
   readonly describe: (ref: TerminalRef) => string;
   /** What reaches a terminal; `null` when the «ver tensión» view is off. */
   readonly liveAt: (ref: TerminalRef) => Potential | null;
+  /** The route of each wire, by id. */
+  readonly routes: ReadonlyMap<string, readonly Point[]>;
 }
 
 export function deviceViews(assembly: Assembly, state: SceneState): DeviceView[] {
@@ -98,16 +102,15 @@ export function deviceViews(assembly: Assembly, state: SceneState): DeviceView[]
 }
 
 export function wireViews(assembly: Assembly, options: WireOptions): WireView[] {
-  const { selection, describe, liveAt } = options;
+  const { selection, describe, liveAt, routes } = options;
   return assembly.wires.flatMap((wire) => {
-    const a = wireEnd(assembly, wire.from);
-    const b = wireEnd(assembly, wire.to);
-    if (a === null || b === null) {
+    const route = routes.get(wire.id);
+    if (route === undefined) {
       return [];
     }
     const name = `Cable ${WIRE_STYLE[wire.color].name} de ${describe(wire.from)} a ${describe(wire.to)}`;
     const selected = isSelected(selection, 'wire', wire.id);
-    return [{ wire, path: wirePath(a, b), selected, name, live: liveAt(wire.from) }];
+    return [{ wire, route, path: routePath(route), selected, name, live: liveAt(wire.from) }];
   });
 }
 

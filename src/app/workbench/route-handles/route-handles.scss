@@ -1,0 +1,22 @@
+// Lengths are in millimetres: the SVG's user unit.
+
+.stretch {
+  stroke: transparent;
+  stroke-width: 4;
+  cursor: ew-resize;
+
+  &.level {
+    cursor: ns-resize;
+  }
+
+  &:hover {
+    stroke: rgb(242 183 5 / 35%);
+  }
+}
+
+.bend {
+  fill: var(--signal-yellow);
+  stroke: #6b5200;
+  stroke-width: 0.5;
+  cursor: move;
+}

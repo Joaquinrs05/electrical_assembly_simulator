@@ -35,3 +35,20 @@ export function panned(view: Box, dx: number, dy: number): Box {
 export function distance(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
+
+/** The SVG's screen matrix, or `null` where the browser cannot tell (as in tests). */
+export function screenMatrix(svg: SVGSVGElement): DOMMatrix | null {
+  return typeof svg.getScreenCTM === 'function' ? svg.getScreenCTM() : null;
+}
+
+/** A screen point in the SVG's user units, the plate's millimetres, or `null` if unknown. */
+export function toPlate(svg: SVGSVGElement, client: Point): Point | null {
+  const matrix = screenMatrix(svg)?.inverse();
+  if (matrix === undefined) {
+    return null;
+  }
+  return {
+    x: matrix.a * client.x + matrix.c * client.y + matrix.e,
+    y: matrix.b * client.x + matrix.d * client.y + matrix.f,
+  };
+}

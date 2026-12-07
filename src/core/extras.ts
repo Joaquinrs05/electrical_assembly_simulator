@@ -54,3 +54,14 @@ export function removeExtra(
     ? fail('rail-in-use')
     : ok({ ...assembly, extras: extras.filter((other) => other !== extra) });
 }
+
+/** Fits an extra if it is not on the plate, or takes it off if it is. */
+export function toggleExtra(
+  assembly: Assembly,
+  extra: PanelExtra,
+  panel: PanelDef = CLASS_PANEL,
+): Result<Assembly, AssemblyError> {
+  return (assembly.extras ?? []).includes(extra)
+    ? removeExtra(assembly, extra, panel)
+    : fitExtra(assembly, extra, panel);
+}

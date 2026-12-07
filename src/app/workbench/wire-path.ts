@@ -6,34 +6,44 @@ export interface WireEnd {
   readonly side: TerminalSide;
 }
 
-/** The shortest and longest curve the wire makes as it leaves a terminal, in millimetres. */
-export const MIN_SLACK = 12;
-export const MAX_SLACK = 70;
+/** How round the corners of a wire are, in millimetres, as a real wire bends. */
+export const CORNER_RADIUS = 2.5;
 
-const SLACK_PER_MM = 0.45;
-
-const DIRECTION: Readonly<Record<TerminalSide, Point>> = {
-  top: { x: 0, y: -1 },
-  bottom: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
-};
-
-/**
- * SVG path of a loose wire: a cubic curve that leaves each terminal the way the terminal faces, with
- * more slack the further apart the terminals are, as a real wire would hang.
- */
-export function wirePath(a: WireEnd, b: WireEnd): string {
-  const distance = Math.hypot(b.point.x - a.point.x, b.point.y - a.point.y);
-  const slack = Math.min(Math.max(distance * SLACK_PER_MM, MIN_SLACK), MAX_SLACK);
-  const c1 = away(a, slack);
-  const c2 = away(b, slack);
-  return `M ${format(a.point)} C ${format(c1)} ${format(c2)} ${format(b.point)}`;
+/** SVG path of a wire through square corners, each one rounded off. */
+export function routePath(points: readonly Point[], radius = CORNER_RADIUS): string {
+  const [first, ...rest] = points;
+  if (first === undefined) {
+    return '';
+  }
+  const parts = [`M ${format(first)}`];
+  rest.forEach((corner, index) => {
+    const before = points[index] ?? corner;
+    const after = rest[index + 1];
+    if (after === undefined) {
+      parts.push(`L ${format(corner)}`);
+      return;
+    }
+    const r = Math.min(radius, length(before, corner) / 2, length(corner, after) / 2);
+    parts.push(
+      `L ${format(toward(corner, before, r))} Q ${format(corner)} ${format(toward(corner, after, r))}`,
+    );
+  });
+  return parts.join(' ');
 }
 
-function away(end: WireEnd, slack: number): Point {
-  const direction = DIRECTION[end.side];
-  return { x: end.point.x + direction.x * slack, y: end.point.y + direction.y * slack };
+function length(a: Point, b: Point): number {
+  return Math.hypot(b.x - a.x, b.y - a.y);
+}
+
+/** The point `distance` away from `from` towards `to`. */
+function toward(from: Point, to: Point, distance: number): Point {
+  const total = length(from, to);
+  return total === 0
+    ? from
+    : {
+        x: from.x + ((to.x - from.x) / total) * distance,
+        y: from.y + ((to.y - from.y) / total) * distance,
+      };
 }
 
 function format(point: Point): string {

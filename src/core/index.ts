@@ -146,4 +146,15 @@ export {
   type WorkMode,
   type WorkOrder,
 } from './work-order';
-export { fitExtra, removeExtra } from './extras';
+export { fitExtra, removeExtra, toggleExtra } from './extras';
+export {
+  addBend,
+  clearRoutes,
+  dragBend,
+  dragSegment,
+  keepOnPlate,
+  orthogonal,
+  removeBend,
+  setRoute,
+  wireRoutes,
+} from './routing';

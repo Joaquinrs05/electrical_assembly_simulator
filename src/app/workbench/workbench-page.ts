@@ -4,6 +4,7 @@ import {
   MAX_LABEL_LENGTH,
   MAX_WIRES_PER_TERMINAL,
   MIN_DELAY_S,
+  clearRoutes,
   delayOf,
   deviceDef,
   labelNames,
@@ -64,6 +65,12 @@ export class WorkbenchPage {
       .filter((name) => !taken.has(name));
   });
 
+  /** The id of the selected wire, which can be sent back through the ducts. */
+  protected readonly selectedWire = computed(() => {
+    const selection = this.store.selection();
+    return selection?.kind === 'wire' ? selection.id : null;
+  });
+
   /** The selected timer relay, if any, with its delay. */
   protected readonly selectedTimer = computed(() => {
     const device = this.selectedDevice();
@@ -106,6 +113,11 @@ export class WorkbenchPage {
       return;
     }
     input.value = this.selectedDevice()?.label ?? input.value;
+  }
+
+  /** Sends the given wires, or all of them, back through the ducts. */
+  protected throughDucts(ids?: readonly string[]): void {
+    this.store.change((assembly) => clearRoutes(assembly, ids));
   }
 
   protected setMode(id: string, event: Event): void {

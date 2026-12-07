@@ -56,6 +56,22 @@
       s
     </label>
   }
+  @if (selectedWire(); as wire) {
+    <button
+      type="button"
+      title="Vuelve a llevar este cable por las canaletas"
+      (click)="throughDucts([wire])"
+    >
+      Por canaleta
+    </button>
+    <button
+      type="button"
+      title="Vuelve a llevar todos los cables por las canaletas"
+      (click)="throughDucts()"
+    >
+      Todos por canaleta
+    </button>
+  }
   @if (busy()) {
     <button type="button" (click)="store.cancel()">Cancelar</button>
   }

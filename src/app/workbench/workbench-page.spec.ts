@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CLASS_PANEL, PARTS_BIN } from '../../core';
+import { CLASS_PANEL, PARTS_BIN, setRoute } from '../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
 import { FRAME_SCHEDULER } from './frame-scheduler';
 import { START_STOP } from '../../core/cade-simu/test-cad';
@@ -190,5 +190,38 @@ describe('WorkbenchPage', () => {
     toggle('Carril DIN de abajo')?.click();
     await refresh();
     expect(count('.rail')).toBe(1);
+  });
+
+  it('sends a wire placed by hand back through the ducts, one or all of them', async () => {
+    const { element, store, refresh } = await render();
+    const railY = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
+    store.startPlacing('np9-green');
+    store.placeAt({ x: 200, y: railY });
+    store.startPlacing('np9-red');
+    store.placeAt({ x: 300, y: railY });
+    for (const [a, b] of [
+      ['13', '11'],
+      ['14', '12'],
+    ] as const) {
+      store.pickTerminal({ device: 'd1', terminal: a });
+      store.pickTerminal({ device: 'd2', terminal: b });
+    }
+    store.change((assembly) => setRoute(assembly, 'w1', [{ x: 210, y: 250 }]));
+    store.change((assembly) => setRoute(assembly, 'w2', [{ x: 210, y: 260 }]));
+    store.select({ kind: 'wire', id: 'w1' });
+    await refresh();
+    const button = (text: string) =>
+      [...element.querySelectorAll<HTMLButtonElement>('.status button')].find(
+        (candidate) => candidate.textContent.trim() === text,
+      );
+    button('Por canaleta')?.click();
+    await refresh();
+    expect(store.assembly().wires.map((wire) => wire.route)).toEqual([
+      undefined,
+      [{ x: 210, y: 260 }],
+    ]);
+    button('Todos por canaleta')?.click();
+    await refresh();
+    expect(store.assembly().wires.every((wire) => wire.route === undefined)).toBe(true);
   });
 });

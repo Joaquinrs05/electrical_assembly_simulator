@@ -5,14 +5,12 @@ import {
   addJumper,
   addWire,
   deviceDef,
-  fitExtra,
   fittedPanel,
   mountForDrop,
   moveDevice,
   overloadedTerminals,
   parseAssembly,
   removeDevice,
-  removeExtra,
   removeJumper,
   removeWire,
   renameDevice,
@@ -24,7 +22,6 @@ import {
   type AssemblyError,
   type Device,
   type DeviceType,
-  type PanelExtra,
   type Point,
   type Result,
   type TerminalRef,
@@ -283,13 +280,20 @@ export class AssemblyStore {
     return this.apply(renameDevice(this.state(), id, label));
   }
 
-  /** Fits an extra rail or duct on the plate, or takes it off if it is fitted. */
-  toggleExtra(extra: PanelExtra): void {
+  /**
+   * Changes the assembly with an operation of the core, unless it is locked. Returns whether it
+   * changed; if the operation fails, says why.
+   */
+  change(operation: (assembly: Assembly) => Assembly | Result<Assembly, AssemblyError>): boolean {
     if (!this.editable()) {
-      return;
+      return false;
     }
-    const fitted = (this.state().extras ?? []).includes(extra);
-    this.apply(fitted ? removeExtra(this.state(), extra) : fitExtra(this.state(), extra));
+    const result = operation(this.state());
+    if ('ok' in result) {
+      return this.apply(result);
+    }
+    this.commit(result);
+    return true;
   }
 
   /** The assembly as a JSON file's contents. */

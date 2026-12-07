@@ -122,3 +122,10 @@
   vertical-align: middle;
   border-radius: 1px;
 }
+
+// The duct's lid, over the wires that run inside it, which show through.
+.duct-lid {
+  fill: #c9ccc8;
+  opacity: 0.4;
+  pointer-events: none;
+}

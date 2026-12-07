@@ -91,6 +91,8 @@ export interface Wire {
   readonly from: TerminalRef;
   readonly to: TerminalRef;
   readonly color: WireColor;
+  /** The bends the user placed it through, in millimetres; without them it runs through the ducts. */
+  readonly route?: readonly Point[];
 }
 
 /** A plug-in jumper joining two neighbouring terminal blocks (device ids). */

@@ -4,6 +4,9 @@ import {
   RAIL_WIDTH,
   deviceBox,
   deviceDef,
+  keepOnPlate,
+  setRoute,
+  wireRoutes,
   type Assembly,
   type Box,
   type Point,
@@ -13,9 +16,10 @@ import { SimulationStore } from '../simulation-store';
 import { WorkOrderStore } from '../work-order/work-order-store';
 import { LIVE_STYLE } from '../texts';
 import { DeviceComponent } from '../device/device';
+import { RouteHandlesComponent } from '../route-handles/route-handles';
 import { WireComponent } from '../wire/wire';
 import { deviceViews, jumperViews, wireEnd, wireViews } from './scene';
-import { FULL_VIEW, distance, panned, zoomed } from './view';
+import { FULL_VIEW, distance, panned, screenMatrix, toPlate, zoomed } from './view';
 
 const ZOOM_STEP = 1.25;
 /** A press that moves less than this, in pixels, is a tap, not a drag. */
@@ -53,7 +57,7 @@ interface Pinch {
  */
 @Component({
   selector: 'app-panel',
-  imports: [DeviceComponent, WireComponent],
+  imports: [DeviceComponent, RouteHandlesComponent, WireComponent],
   templateUrl: './panel.html',
   styleUrl: './panel.scss',
   host: {
@@ -119,8 +123,14 @@ export class PanelComponent {
       selection: this.store.selection(),
       describe: (ref) => this.store.describe(ref),
       liveAt: (ref) => (showVoltage ? this.simulation.potentialAt(ref) : null),
+      routes: wireRoutes(this.shown(), this.store.layout()),
     });
   });
+
+  /** The selected wire, to place by hand, unless the panel is locked. */
+  protected readonly editedWire = computed(() =>
+    this.store.locked() ? null : (this.wires().find((item) => item.selected) ?? null),
+  );
 
   protected readonly jumpers = computed(() => jumperViews(this.shown(), this.store.selection()));
 
@@ -248,6 +258,11 @@ export class PanelComponent {
     event.stopPropagation();
   }
 
+  /** Places a wire through the bends it was dragged to. */
+  protected route(id: string, bends: Point[]): void {
+    this.store.change((assembly) => setRoute(assembly, id, keepOnPlate(bends, this.panel)));
+  }
+
   protected selectJumper(id: string, event: Event): void {
     event.stopPropagation();
     this.store.select({ kind: 'jumper', id });
@@ -305,23 +320,11 @@ export class PanelComponent {
 
   /** Screen point to plate millimetres, or `null` where the browser cannot tell (as in tests). */
   private toPanel(client: Point): Point | null {
-    const matrix = this.screenMatrix()?.inverse();
-    if (matrix === undefined) {
-      return null;
-    }
-    return {
-      x: matrix.a * client.x + matrix.c * client.y + matrix.e,
-      y: matrix.b * client.x + matrix.d * client.y + matrix.f,
-    };
+    return toPlate(this.svg().nativeElement, client);
   }
 
   private mmPerPx(): number {
-    return 1 / (this.screenMatrix()?.a ?? 1);
-  }
-
-  private screenMatrix(): DOMMatrix | null {
-    const svg = this.svg().nativeElement;
-    return typeof svg.getScreenCTM === 'function' ? svg.getScreenCTM() : null;
+    return 1 / (screenMatrix(this.svg().nativeElement)?.a ?? 1);
   }
 
   private isOverPanel(client: Point): boolean {
