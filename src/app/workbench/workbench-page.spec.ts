@@ -224,4 +224,20 @@ describe('WorkbenchPage', () => {
     await refresh();
     expect(store.assembly().wires.every((wire) => wire.route === undefined)).toBe(true);
   });
+
+  it('shows the next step in guided mode, and the best result of the exercise', async () => {
+    const { element, refresh } = await render();
+    TestBed.inject(WorkOrderStore).openText('Marcha-paro.cad', START_STOP);
+    await refresh();
+    const column = element.querySelector('app-work-order');
+    const guided = [...(column?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+      (button) => button.textContent.trim() === 'Guiado',
+    );
+    guided?.click();
+    await refresh();
+    expect(column?.querySelector('.hint')?.textContent).toContain('Siguiente paso: Falta');
+    column?.querySelector<HTMLButtonElement>('.check .primary')?.click();
+    await refresh();
+    expect(column?.querySelector('.best')?.textContent).toContain('falta material');
+  });
 });

@@ -160,3 +160,10 @@ export {
   wireRoutes,
 } from './routing';
 export { reviewWorkmanship, type WorkmanshipIssue } from './workmanship';
+export {
+  PROGRESS_FORMAT_VERSION,
+  parseProgress,
+  recordVerdict,
+  serializeProgress,
+  type Progress,
+} from './progress';
