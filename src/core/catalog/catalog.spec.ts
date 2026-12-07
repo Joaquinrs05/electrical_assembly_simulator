@@ -107,8 +107,13 @@ describe('catalog', () => {
   });
 
   it('joins for good the clamps of a terminal block and the twin outputs of the power supply', () => {
-    expect(deviceDef('terminal-block').bridges).toEqual([['1', '2']]);
-    expect(deviceDef('terminal-block-pe').bridges).toEqual([['1', '2']]);
+    for (const type of ['terminal-block', 'terminal-block-pe'] as const) {
+      expect(deviceDef(type).bridges).toEqual([
+        ['1', '2'],
+        ['1', '3'],
+        ['2', '4'],
+      ]);
+    }
     expect(deviceDef('psu-24v').bridges).toEqual([
       ['+V1', '+V2'],
       ['-V1', '-V2'],
@@ -159,4 +164,18 @@ describe('catalog', () => {
     expect(def.loads).toEqual([{ id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV: 230 }]);
     expect(PARTS_BIN).toContain('jd9-230v');
   });
+
+  it.each(['terminal-block', 'terminal-block-pe'] as const)(
+    '%s has four clamps, two at each end one behind the other, keeping 1 above and 2 below',
+    (type) => {
+      const def = deviceDef(type);
+      const at = (side: string) =>
+        def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
+      expect([at('top'), at('bottom')]).toEqual([
+        ['1', '3'],
+        ['4', '2'],
+      ]);
+      expect(new Set(def.terminals.map((terminal) => terminal.x)).size).toBe(1);
+    },
+  );
 });

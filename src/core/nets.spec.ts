@@ -39,7 +39,13 @@ describe('buildNets', () => {
   it('gives every terminal of every device a net', () => {
     const graph = buildNets(blocks, NO_LINKS);
     const terminals = graph.nets.flat().map(terminalKey).sort();
-    expect(terminals).toEqual(['S1:13', 'S1:14', 'S1:X1', 'S1:X2', 'X1:1', 'X1:2', 'X2:1', 'X2:2']);
+    expect(terminals).toEqual([
+      'S1:13',
+      'S1:14',
+      'S1:X1',
+      'S1:X2',
+      ...['X1', 'X2'].flatMap((block) => ['1', '2', '3', '4'].map((clamp) => `${block}:${clamp}`)),
+    ]);
   });
 
   it('joins the two ends of each wire', () => {

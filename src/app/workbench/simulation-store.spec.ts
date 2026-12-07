@@ -109,7 +109,7 @@ describe('SimulationStore: a short before every breaker', () => {
     simulation.togglePower();
     expect(simulation.supply()).toBe('cut');
     expect(assembly.notice()?.text).toBe(
-      'Ha saltado la protección del aula: hay un cortocircuito entre fase L y neutro N antes del magnetotérmico (Red:L, Red:N, X1:1, X1:2). Quita la tensión y arréglalo.',
+      'Ha saltado la protección del aula: hay un cortocircuito entre fase L y neutro N antes del magnetotérmico (Red:L, Red:N, X1:1, X1:3…). Quita la tensión y arréglalo.',
     );
     simulation.togglePower();
     expect(simulation.supply()).toBe('off');

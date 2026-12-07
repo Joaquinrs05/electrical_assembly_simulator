@@ -36,6 +36,7 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
 };
 
 const TERMINAL_TEXT_GAP = 5.4;
+const MIN_NUMBERED_WIDTH = 8;
 
 /** The timer dial goes from 0 to 10 s over three quarters of a turn, like the real potentiometers. */
 const DIAL = { cx: 9, cy: 34, length: 4.6, fullScaleS: 10, sweepDeg: 270 };
@@ -118,6 +119,8 @@ export class DeviceComponent {
   protected readonly interactive = computed(() => !this.still() && !this.ghost());
   protected readonly showBody = computed(() => this.layer() !== 'controls');
   protected readonly showControls = computed(() => this.layer() !== 'body');
+  /** Terminal numbers fit only on devices wider than a terminal block, whose clamps are all one point anyway. */
+  protected readonly showsNumbers = computed(() => this.def().width >= MIN_NUMBERED_WIDTH);
   protected readonly tabIndex = computed(() => (this.interactive() ? 0 : -1));
   /** Any coil of the device is energized. */
   protected readonly coilOn = computed(() => this.state().energized.length > 0);

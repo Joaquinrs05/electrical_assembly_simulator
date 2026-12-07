@@ -1,22 +1,37 @@
 import type { Link } from '../electrical';
-import { modularTerminals, type DeviceDef } from './device-def';
+import type { DeviceDef, TerminalDef } from './device-def';
 
-const SIZE = { width: 6.2, height: 47 };
+const SIZE = { width: 6.2, height: 60 };
+const MIDDLE = SIZE.width / 2;
 const NUMBERING = {
-  source: 'Top clamp 1 and bottom clamp 2 are the same point; pending a photo of the class blocks.',
+  source:
+    'The owner: the class blocks have four clamps, two at each end one behind the other, all one point. Clamps 1 and 2 are the outer ones; pending a photo.',
   verified: false,
 };
-const ONE_POINT: readonly Link[] = [['1', '2']];
+/** The four clamps are one point. */
+const ONE_POINT: readonly Link[] = [
+  ['1', '2'],
+  ['1', '3'],
+  ['2', '4'],
+];
 
-/** Grey feed-through terminal block: its top and bottom clamps are the same point. */
+/** Two clamps at each end, one behind the other along the block: 1 and 2 outside, 3 and 4 inside. */
+const CLAMPS: readonly TerminalDef[] = [
+  { id: '1', x: MIDDLE, y: 5, side: 'top' },
+  { id: '3', x: MIDDLE, y: 13, side: 'top' },
+  { id: '4', x: MIDDLE, y: SIZE.height - 13, side: 'bottom' },
+  { id: '2', x: MIDDLE, y: SIZE.height - 5, side: 'bottom' },
+];
+
+/** Grey feed-through terminal block with four clamps, all the same point. */
 export const TERMINAL_BLOCK: DeviceDef = {
   type: 'terminal-block',
   name: 'Borna de paso',
-  model: 'Borna de tornillo gris, 2,5 mm²',
+  model: 'Borna de tornillo gris de 4 bornes, 2,5 mm²',
   labelPrefix: 'X',
   mounting: { kind: 'rail', railOffset: SIZE.height / 2 },
   ...SIZE,
-  terminals: modularTerminals(SIZE, ['1'], ['2']),
+  terminals: CLAMPS,
   numbering: NUMBERING,
   bridges: ONE_POINT,
 };
@@ -26,5 +41,5 @@ export const EARTH_TERMINAL_BLOCK: DeviceDef = {
   ...TERMINAL_BLOCK,
   type: 'terminal-block-pe',
   name: 'Borna de tierra',
-  model: 'Borna de tierra verde-amarilla, 2,5 mm²',
+  model: 'Borna de tierra verde-amarilla de 4 bornes, 2,5 mm²',
 };
