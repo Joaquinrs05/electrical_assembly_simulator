@@ -136,9 +136,9 @@ The reader merges the symbols that share a label into one device (coil −K1 and
 >   - contacts: 7000/7001 NO/NC auxiliary contact, 7004/7005 on-delay timed contact NO/NC, 7008/7009 off-delay timed contact NO/NC, 2001 contactor main contacts;
 >   - coils and loads: 9000 coil, 9004/9005 on-delay/off-delay timer coil, 9008 pilot light;
 >   - sensors: 7506 two-wire, 7501/7507 three-wire (+, −, output);
->   - supply and protection: 6008 two-pole breaker, 3000/3001 L/N, 3014 24 V power supply;
+>   - supply and protection: 6008 two-pole breaker, 3000/3001 L/N, 3003 single-phase supply (L and N in one symbol, N 6 above L), 3014 24 V power supply;
 >   - controller: 10202 LOGO;
->   - wiring: 4000/4009 wire on +/L and −/N, 4018 plain wire, 4001 junction point;
+>   - wiring: 4000/4009 wire on +/L and −/N, 4018 and 4019 plain wires, 4001 junction point;
 >   - drawing: 20000 title block.
 > - Pins, all upright: two-pin symbols at (x, y) and (x, y+12); the power supply's L and N at (x, y) and (x+6, y), + and − 18 below; the breaker's 1 and 3 above, 2 and 4 21 below; the main contacts' 1 3 5 above, 2 4 6 12 below; the three-wire sensor's output at (x+9, y+6). A timer coil writes its seconds after its pins: `A1#A2#0#3` is 3 s.
 > - Wires join at their ends and at junction points. A wire that reaches the middle of another one, or crosses it, does not join it.

@@ -34,6 +34,11 @@ function segment(code: number, from: At, to: At): string {
   ].join('*');
 }
 
+/** One wire of a given kind: 4000 on +/L, 4009 on −/N, 4018 and 4019 plain. */
+export function wire(code: number, from: At, to: At): string {
+  return segment(code, from, to);
+}
+
 /** Wires along a path of points, one wire per stretch. */
 export function path(first: At, ...rest: readonly At[]): string[] {
   let from = first;
