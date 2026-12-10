@@ -4,6 +4,7 @@ import type { TimerMode } from '../electrical';
 export type SymbolKind =
   | 'line'
   | 'neutral'
+  | 'mains'
   | 'power-supply'
   | 'breaker'
   | 'power-contacts'
@@ -43,6 +44,18 @@ function twoPins(kind: SymbolKind, extra: Partial<SymbolDef> = {}): SymbolDef {
 export const SYMBOLS: ReadonlyMap<number, SymbolDef> = new Map<number, SymbolDef>([
   [3000, { kind: 'line', pins: [[0, 0]], names: ['L'] }],
   [3001, { kind: 'neutral', pins: [[0, 0]], names: ['N'] }],
+  // The single-phase supply in one symbol: L at its origin and N just above.
+  [
+    3003,
+    {
+      kind: 'mains',
+      pins: [
+        [0, 0],
+        [0, -6],
+      ],
+      names: ['L', 'N'],
+    },
+  ],
   [
     3014,
     {
@@ -120,8 +133,8 @@ export const SYMBOLS: ReadonlyMap<number, SymbolDef> = new Map<number, SymbolDef
   ],
 ]);
 
-/** Wires: on the + or L line, on the − or N line, and plain. */
-export const WIRE_CODES: readonly number[] = [4000, 4009, 4018];
+/** Wires: on the + or L line, on the − or N line, and two kinds of plain wire. */
+export const WIRE_CODES: readonly number[] = [4000, 4009, 4018, 4019];
 
 /** A junction point, which joins the wires through it. */
 export const JUNCTION_CODE = 4001;

@@ -245,4 +245,25 @@ describe('buildCircuit: odd drawings', () => {
     );
     expect(named(circuit, 'X1').types).toEqual([]);
   });
+
+  it('takes L and N from the single-phase supply symbol, and feeds the rest through a breaker', () => {
+    const circuit = circuitOf(
+      cad(
+        symbol(3003, '-X', [], [10, 20]),
+        symbol(9008, '-H1', ['X1', 'X2'], [40, 30]),
+        ...path([10, 20], [40, 20], [40, 30]),
+        ...path([10, 14], [50, 14], [50, 42], [40, 42]),
+      ),
+    );
+    const mains = circuit.devices.find((device) => device.kind === 'mains');
+    expect(mains?.elements.map((index) => circuit.elements[index]?.kind)).toEqual([
+      'line',
+      'neutral',
+    ]);
+    expect(netsAround(circuit, 'breaker', ['1', '2'])).toEqual([
+      ['breaker:1', 'mains:L'],
+      ['H1:X1', 'breaker:2'],
+    ]);
+    expect(named(circuit, 'H1').types).toEqual(['nd9-230v', 'jd9-230v']);
+  });
 });

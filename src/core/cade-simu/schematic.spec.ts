@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readSchematic, type Schematic } from './schematic';
-import { START_STOP, cad, junction, path, symbol } from './test-cad';
+import { START_STOP, cad, junction, path, symbol, wire } from './test-cad';
 
 function read(text: string): Schematic {
   const result = readSchematic(text);
@@ -116,6 +116,35 @@ describe('readSchematic: nets', () => {
     );
     const lamp = schematic.symbols.find((placed) => placed.label === '-H1');
     expect(lampWire?.net).toBe(lamp?.pins[0]?.net);
+  });
+});
+
+describe('readSchematic: the single-phase supply and other wires', () => {
+  /** One symbol that gives L and N, feeding a lamp through two kinds of wire, 4000 and 4019. */
+  const SINGLE_PHASE = cad(
+    symbol(3003, '-X', [], [10, 20]),
+    symbol(9008, '-H1', ['X1', 'X2'], [40, 30]),
+    wire(4000, [10, 20], [40, 20]),
+    wire(4000, [40, 20], [40, 30]),
+    wire(4009, [10, 14], [50, 14]),
+    wire(4019, [50, 14], [50, 42]),
+    wire(4019, [50, 42], [40, 42]),
+  );
+
+  it('reads the single-phase supply symbol, which gives L and N at once', () => {
+    const schematic = read(SINGLE_PHASE);
+    const supply = schematic.symbols.find((placed) => placed.code === 3003);
+    expect(supply?.pins.map((pin) => [pin.name, pin.at])).toEqual([
+      ['L', { x: 10, y: 20 }],
+      ['N', { x: 10, y: 14 }],
+    ]);
+  });
+
+  it('joins pins through every kind of wire, 4019 included', () => {
+    expect(nets(read(SINGLE_PHASE))).toEqual([
+      ['-H1:X1', '-X:L'],
+      ['-H1:X2', '-X:N'],
+    ]);
   });
 });
 
