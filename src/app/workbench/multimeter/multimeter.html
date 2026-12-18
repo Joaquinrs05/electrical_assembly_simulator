@@ -1,0 +1,30 @@
+<section class="meter" aria-label="Multímetro">
+  <header>
+    <span class="title">Multímetro</span>
+    <button type="button" class="close" (click)="meter.toggle()">Guardar</button>
+  </header>
+  <output class="display" [class.beep]="beeping()" aria-live="polite">{{ display() }}</output>
+  <div class="dial" role="group" aria-label="Escala">
+    <button
+      type="button"
+      title="Tensión: con el panel enchufado"
+      [attr.aria-pressed]="meter.mode() === 'volts'"
+      (click)="meter.setMode('volts')"
+    >
+      V
+    </button>
+    <button
+      type="button"
+      title="Continuidad: con el panel sin tensión; pita si hay paso"
+      [attr.aria-pressed]="meter.mode() === 'continuity'"
+      (click)="meter.setMode('continuity')"
+    >
+      Ω·)))
+    </button>
+  </div>
+  <p class="hint">{{ hint() }}</p>
+  <p class="probes">
+    <span class="probe red">Roja: {{ red() }}</span>
+    <span class="probe black">Negra: {{ black() }}</span>
+  </p>
+</section>

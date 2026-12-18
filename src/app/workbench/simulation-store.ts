@@ -11,6 +11,7 @@ import {
   terminalKey,
   timerSwitched,
   unplug,
+  type Breakdown,
   type DeviceState,
   type Potential,
   type SimState,
@@ -124,6 +125,12 @@ export class SimulationStore {
     this.publish(advance(this.assemblyStore.assembly(), this.current, seconds));
   }
 
+  /** Hides faults in the panel, or takes them out; they show at once, powered or not. */
+  setBreakdowns(breakdowns: readonly Breakdown[]): void {
+    this.current = { ...this.current, breakdowns };
+    this.publish(simulate(this.assemblyStore.assembly(), this.current));
+  }
+
   /** Puts new lamps and coils in place of the burnt ones. */
   replaceBurnt(): void {
     this.current = {
@@ -215,9 +222,10 @@ function visibleKey(simulation: Simulation, switchedTimers: readonly string[]): 
     device.energized,
   ]);
   const { lit, energized, active, protecting, supplyCut, potentials } = simulation;
-  const supply = simulation.state.supply;
+  const { supply, breakdowns } = simulation.state;
   return JSON.stringify({
     supply,
+    breakdowns,
     lit,
     energized,
     active,

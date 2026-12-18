@@ -108,7 +108,7 @@
       [settings]="item.device.settings"
       (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
       (bodyGrab)="onDeviceGrab(item.device.id, item.box, $event)"
-      (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
+      (terminalPick)="picks.terminal({ device: item.device.id, terminal: $event })"
       (slotPick)="store.pickSlot(item.device.id)"
     />
   }
@@ -138,7 +138,7 @@
       [selected]="item.selected"
       [name]="item.name"
       [live]="item.live"
-      (pick)="store.select({ kind: 'wire', id: item.wire.id })"
+      (pick)="picks.wire(item.wire.id)"
     />
   }
 
@@ -167,7 +167,7 @@
       [settings]="item.device.settings"
       (operate)="simulation.operate(item.device.id, $event.actuator, $event.action)"
       (dialTurn)="simulation.toggleMode(item.device.id)"
-      (terminalPick)="store.pickTerminal({ device: item.device.id, terminal: $event })"
+      (terminalPick)="picks.terminal({ device: item.device.id, terminal: $event })"
       (slotPick)="store.pickSlot(item.device.id)"
     />
   }
@@ -186,10 +186,16 @@
     <g app-route-handles [route]="edited.route" (bendsChange)="route(edited.wire.id, $event)" />
   }
 
+  <g app-probes [assembly]="shown()" />
+
   @if (placingGhost(); as ghost) {
     <g app-device [def]="ghost.def" [box]="ghost.box" [label]="ghost.label" [ghost]="true" />
   }
 </svg>
+
+@if (meter.active()) {
+  <app-multimeter class="multimeter" />
+}
 
 <div class="zoom" role="group" aria-label="Zoom">
   <button type="button" aria-label="Acercar" (click)="zoomIn()">+</button>
