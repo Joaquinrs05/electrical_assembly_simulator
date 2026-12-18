@@ -12,13 +12,25 @@ import {
   type Point,
 } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
+import { MultimeterComponent } from '../multimeter/multimeter';
+import { MultimeterStore } from '../multimeter/multimeter-store';
+import { ProbesComponent } from '../multimeter/probes';
 import { SimulationStore } from '../simulation-store';
 import { WorkOrderStore } from '../work-order/work-order-store';
 import { LIVE_STYLE } from '../texts';
 import { DeviceComponent } from '../device/device';
 import { RouteHandlesComponent } from '../route-handles/route-handles';
 import { WireComponent } from '../wire/wire';
+import { PanelPicks } from './panel-picks';
 import { deviceViews, jumperViews, wireEnd, wireViews } from './scene';
+import {
+  centreOf,
+  clientOf,
+  viewCentre,
+  type DeviceDrag,
+  type Gesture,
+  type Pinch,
+} from './gestures';
 import { FULL_VIEW, distance, panned, screenMatrix, toPlate, zoomed } from './view';
 
 const ZOOM_STEP = 1.25;
@@ -26,38 +38,19 @@ const ZOOM_STEP = 1.25;
 const DRAG_THRESHOLD_PX = 5;
 const TAP_TOLERANCE_PX = 10;
 
-interface Pan {
-  readonly kind: 'pan';
-  readonly start: Point;
-  readonly view: Box;
-  readonly mmPerPx: number;
-  readonly moved: boolean;
-}
-
-interface DeviceDrag {
-  readonly kind: 'device';
-  readonly id: string;
-  /** Where the device was grabbed, from its top-left corner, in millimetres. */
-  readonly grab: Point;
-  readonly start: Point;
-  readonly moved: boolean;
-}
-
-type Gesture = Pan | DeviceDrag;
-
-interface Pinch {
-  readonly spread: number;
-  readonly view: Box;
-  readonly centre: Point;
-}
-
 /**
  * The mounting plate, drawn to scale in millimetres, with everything on it. It turns pointer
  * gestures into store actions: drag devices, pan, zoom, and drop devices from the parts bin.
  */
 @Component({
   selector: 'app-panel',
-  imports: [DeviceComponent, RouteHandlesComponent, WireComponent],
+  imports: [
+    DeviceComponent,
+    MultimeterComponent,
+    ProbesComponent,
+    RouteHandlesComponent,
+    WireComponent,
+  ],
   templateUrl: './panel.html',
   styleUrl: './panel.scss',
   host: {
@@ -70,6 +63,8 @@ export class PanelComponent {
   protected readonly store = inject(AssemblyStore);
   protected readonly simulation = inject(SimulationStore);
   private readonly workOrders = inject(WorkOrderStore);
+  protected readonly meter = inject(MultimeterStore);
+  protected readonly picks = inject(PanelPicks);
   protected readonly panel = CLASS_PANEL;
   protected readonly legend = Object.values(LIVE_STYLE);
   protected readonly railHalf = RAIL_WIDTH / 2;
@@ -96,7 +91,7 @@ export class PanelComponent {
   });
 
   /** The assembly as drawn: the real one, with a dragged device at its preview position. */
-  private readonly shown = computed<Assembly>(() => {
+  protected readonly shown = computed<Assembly>(() => {
     const assembly = this.store.assembly();
     const preview = this.dragPreview();
     if (preview === null) {
@@ -176,6 +171,9 @@ export class PanelComponent {
   }
 
   protected onDeviceGrab(id: string, box: Box, event: PointerEvent): void {
+    if (this.picks.device(id)) {
+      return;
+    }
     const point = this.toPanel(clientOf(event));
     if (this.store.locked()) {
       this.store.select({ kind: 'device', id });
@@ -332,20 +330,4 @@ export class PanelComponent {
     const insideX = client.x >= rect.left && client.x <= rect.right;
     return insideX && client.y >= rect.top && client.y <= rect.bottom;
   }
-}
-
-function clientOf(event: { readonly clientX: number; readonly clientY: number }): Point {
-  return { x: event.clientX, y: event.clientY };
-}
-
-function viewCentre(view: Box): Point {
-  return { x: view.x + view.width / 2, y: view.y + view.height / 2 };
-}
-
-/** The centre of a dragged device, given the pointer and where the device was grabbed. */
-function centreOf(drag: DeviceDrag, pointer: Point, assembly: Assembly): Point {
-  const device = assembly.devices.find((candidate) => candidate.id === drag.id);
-  const def = device === undefined ? null : deviceDef(device.type);
-  const half = { x: (def?.width ?? 0) / 2, y: (def?.height ?? 0) / 2 };
-  return { x: pointer.x - drag.grab.x + half.x, y: pointer.y - drag.grab.y + half.y };
 }

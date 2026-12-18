@@ -157,6 +157,22 @@
           />
           <text class="print small" x="22.5" y="58">230 V</text>
         }
+        @case ('selector-3p') {
+          <text class="knob-mark" x="2.2" y="22">I</text>
+          <text class="knob-mark" x="7.6" y="20">0</text>
+          <text class="knob-mark" x="12.4" y="22">II</text>
+        }
+        @case ('selector-2p') {
+          <text class="knob-mark" x="2.6" y="22">0</text>
+          <text class="knob-mark" x="13" y="22">I</text>
+        }
+        @case ('selector-key') {
+          <text class="knob-mark" x="2.6" y="22">0</text>
+          <text class="knob-mark" x="13" y="22">I</text>
+        }
+        @case ('limit-switch') {
+          <rect class="limit-head" x="9" y="4" width="12" height="12" rx="1.5" />
+        }
         @case ('sensor-2w') {
           <rect class="sensor-thread" x="5" y="11" width="16" height="36" rx="2" />
           <circle class="sensor-led" [class.on]="isOn('target')" cx="13" cy="51" r="2" />
@@ -287,6 +303,105 @@
           (pointercancel)="release('button', $event)"
           (keydown.space)="press('button', $event)"
           (keyup.space)="release('button', $event)"
+        />
+      }
+      @case ('selector-2p') {
+        <svg:g class="knob" [attr.transform]="'rotate(' + knobAngle() + ' 9 32)'">
+          <circle class="knob-face" cx="9" cy="32" r="6.5" />
+          <rect class="knob-bar" x="8" y="25.5" width="2" height="13" rx="1" />
+        </svg:g>
+        <rect
+          class="knob-hit actuator"
+          x="1"
+          y="24"
+          width="16"
+          height="16"
+          rx="8"
+          role="switch"
+          [attr.aria-checked]="isOn('turn')"
+          [attr.tabindex]="tabIndex()"
+          [attr.aria-label]="'Selector ' + label() + (isOn('turn') ? ': en I' : ': en 0')"
+          (pointerdown)="hold($event)"
+          (click)="press('turn', $event)"
+          (keydown.enter)="press('turn', $event)"
+        />
+      }
+      @case ('selector-key') {
+        <svg:g class="knob" [attr.transform]="'rotate(' + knobAngle() + ' 9 32)'">
+          <circle class="knob-face" cx="9" cy="32" r="6.5" />
+          <rect class="knob-bar" x="8" y="25.5" width="2" height="13" rx="1" />
+        </svg:g>
+        <rect class="key" x="7.4" y="27" width="3.2" height="10" rx="0.8" />
+        <rect
+          class="knob-hit actuator"
+          x="1"
+          y="24"
+          width="16"
+          height="16"
+          rx="8"
+          role="switch"
+          [attr.aria-checked]="isOn('turn')"
+          [attr.tabindex]="tabIndex()"
+          [attr.aria-label]="'Llave de ' + label() + (isOn('turn') ? ': en I' : ': en 0')"
+          (pointerdown)="hold($event)"
+          (click)="press('turn', $event)"
+          (keydown.enter)="press('turn', $event)"
+        />
+      }
+      @case ('selector-3p') {
+        <svg:g class="knob" [attr.transform]="'rotate(' + knobAngle() + ' 9 32)'">
+          <circle class="knob-face" cx="9" cy="32" r="6.5" />
+          <rect class="knob-bar" x="8" y="25.5" width="2" height="13" rx="1" />
+        </svg:g>
+        <rect
+          class="knob-hit actuator"
+          x="0.5"
+          y="24"
+          width="8.5"
+          height="16"
+          role="button"
+          [attr.tabindex]="tabIndex()"
+          [attr.aria-label]="'Girar ' + label() + ' a I'"
+          [attr.aria-pressed]="isOn('left')"
+          (pointerdown)="hold($event)"
+          (click)="press('left', $event)"
+          (keydown.enter)="press('left', $event)"
+        />
+        <rect
+          class="knob-hit actuator"
+          x="9"
+          y="24"
+          width="8.5"
+          height="16"
+          role="button"
+          [attr.tabindex]="tabIndex()"
+          [attr.aria-label]="'Girar ' + label() + ' a II'"
+          [attr.aria-pressed]="isOn('right')"
+          (pointerdown)="hold($event)"
+          (click)="press('right', $event)"
+          (keydown.enter)="press('right', $event)"
+        />
+      }
+      @case ('limit-switch') {
+        <svg:g class="lever-arm" [class.pressed]="isOn('lever')">
+          <line x1="15" y1="10" x2="15" y2="-4" />
+          <circle class="roller" cx="15" cy="-4" r="3.2" />
+        </svg:g>
+        <rect
+          class="limit-hit actuator"
+          x="9"
+          y="-9"
+          width="12"
+          height="25"
+          rx="2"
+          role="button"
+          [attr.tabindex]="tabIndex()"
+          [attr.aria-label]="'Palanca de ' + label()"
+          (pointerdown)="press('lever', $event)"
+          (pointerup)="release('lever', $event)"
+          (pointercancel)="release('lever', $event)"
+          (keydown.space)="press('lever', $event)"
+          (keyup.space)="release('lever', $event)"
         />
       }
       @case ('sensor-2w') {

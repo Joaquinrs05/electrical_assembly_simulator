@@ -90,6 +90,16 @@ const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
     { kind: 'button-nc', terminals: ['11', '12'], actuator: 'button' },
     lamp('X1', 'X2', 24),
   ],
+  'selector-2p': [{ kind: 'button-no', terminals: ['13', '14'], actuator: 'turn' }],
+  'selector-key': [{ kind: 'button-no', terminals: ['13', '14'], actuator: 'turn' }],
+  'selector-3p': [
+    { kind: 'button-no', terminals: ['13', '14'], actuator: 'left' },
+    { kind: 'button-no', terminals: ['23', '24'], actuator: 'right' },
+  ],
+  'limit-switch': [
+    { kind: 'button-no', terminals: ['13', '14'], actuator: 'lever' },
+    { kind: 'button-nc', terminals: ['21', '22'], actuator: 'lever' },
+  ],
   'push-button-station': [
     { kind: 'button-nc', terminals: ['11', '12'], actuator: 'stop' },
     { kind: 'button-no', terminals: ['23', '24'], actuator: 'start' },

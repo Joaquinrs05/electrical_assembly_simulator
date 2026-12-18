@@ -1,3 +1,4 @@
+import { brokenLinks, withoutCutWires } from './breakdowns';
 import { deviceDef } from './catalog';
 import type { LoadDef, Potential, SourceDef, SourceOutput } from './electrical';
 import { buildNets, type NetGraph } from './nets';
@@ -38,10 +39,11 @@ interface Marks {
  * plugged in, then each power supply that gets L and N) and lists the nets with more than one.
  */
 export function evaluate(assembly: Assembly, state: SimState): Evaluation {
-  const graph = buildNets(assembly, (device) => {
+  const breakdowns = state.breakdowns ?? [];
+  const graph = buildNets(withoutCutWires(assembly, breakdowns), (device) => {
     const def = deviceDef(device.type);
     const switched = def.links?.(deviceState(state, device.id), device.settings ?? {}) ?? [];
-    return [...(def.bridges ?? []), ...switched];
+    return brokenLinks(device.id, [...(def.bridges ?? []), ...switched], breakdowns);
   });
   const marks: Marks = { graph, sets: graph.nets.map(() => new Set<Potential>()) };
   if (state.supply) {

@@ -27,7 +27,7 @@ Modes:
 - **Exam:** you only get the schematic, and it is checked when you hand it in.
 - **Free:** you build whatever you want, with no work order open.
 - **Guided:** shows and marks the next thing to do while you build: a device, a join, then what is untidy.
-- **Fault** (later): the panel comes with a fault, and you find it with the multimeter.
+- **Fault:** «Meter avería» hides a fault in your own panel: a wire cut inside its insulation, a lamp or coil open, a contact that never closes or one welded closed. You power it, see what fails and find it with the multimeter, which measures volts with the power on and continuity with it off; then you mark the wire or the device. It counts your measurements and your guesses.
 
 ## The class panel
 
@@ -45,6 +45,8 @@ A perforated mounting plate with a cable duct along the top, a DIN rail and a du
 | Multifunction timer relay (WENGART TBT7-A1), 12-240 V AC/DC | A1, S, A2, 15-16-18 | Its dial sets the function. On-delay: the signal goes to A1, and it switches T s after it is powered. Off-delay: powered for good on A1-A2, the signal goes to S; it switches at once and switches back T s after the signal goes. It works on 24 V and on 230 V. It has one changeover: when a schematic draws an NO and an NC timed contact with different commons, both are wired from 15, as in class. Exercise 7, whose two NO timed contacts switch 24 V and 230 V, cannot be wired as drawn with one timer |
 | Contactor | A1-A2, 1-2 / 3-4 / 5-6, 13-14, 21-22 | Like a relay, with power contacts |
 | Three-wire sensor | BN +, BU −, BK output | Its output gives +24 V while it is powered and detects (PNP assumed) |
+| Selector switches: 0-I, I-0-II and key 0-I (generic) | 13-14, and 23-24 on the three-position one | Stay where they are turned. Not seen on the class panel yet, so their numbering is the usual one |
+| Limit switch with a roller lever (generic) | 13-14 NO, 21-22 NC | Mounted on the plate; acts while its lever is held down |
 | LOGO! 12/24RCE | L+, M, I1-I8, Q1-Q4 (1-2) | Runs the exercise's program |
 
 ## Why build it
@@ -160,6 +162,8 @@ src/core/             pure TypeScript + tests
 ├─ routing.ts         wires through the ducts, and moving their bends by hand
 ├─ workmanship.ts     the review of order and presentation
 ├─ progress.ts        the best result of each exercise
+├─ breakdowns.ts      hidden faults for the fault mode
+├─ multimeter.ts      what the multimeter reads between two terminals
 └─ work-order.ts      the open work order and how it is saved
 src/app/              Angular: panel, device, wire, parts bin, work order (schematic,
                       material, result), and the stores (signals)
@@ -190,11 +194,11 @@ Each phase leaves something that can already be used.
 | F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | Done |
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Done |
 | F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2. LOGO!Soft programs (`.lsc`) are encrypted, so they would have to be transcribed | On hold |
-| F5 · Extras | Multimeter and fault mode, selector switch, limit switch, thermal relay and motor, offline use | Whenever there's time |
+| F5 · Extras | Multimeter and fault mode, selector switches and limit switch. Reading selectors and limit switches from a `.cad` waits for a schematic that has them; the thermal relay, the motor and offline use were left out | Done |
 
 ## Still to verify on the real panel
 
-The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so is whether the three-wire sensors are PNP. The timer relay was checked on a photo; its dial has functions A to J, and the simulator offers the two used in class, on-delay and off-delay, without their letters.
+The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The selectors and the limit switch are generic until the class ones are seen, and so are their CADe_SIMU codes, which no class schematic uses yet. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so is whether the three-wire sensors are PNP. The timer relay was checked on a photo; its dial has functions A to J, and the simulator offers the two used in class, on-delay and off-delay, without their letters.
 
 ## Development
 

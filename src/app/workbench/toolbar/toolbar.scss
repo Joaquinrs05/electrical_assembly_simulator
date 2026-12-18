@@ -19,6 +19,22 @@
   }
 }
 
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  [aria-pressed='true'] {
+    border-color: var(--ink);
+    box-shadow: inset 0 -3px 0 var(--signal-yellow);
+  }
+
+  .count {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+}
+
 .power-switch {
   min-width: 8.5rem;
   font-weight: 600;

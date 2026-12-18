@@ -2,12 +2,14 @@ import type { DeviceType } from '../types';
 import { CIRCUIT_BREAKER_2P } from './circuit-breaker';
 import { CONTACTOR } from './contactor';
 import type { DeviceDef } from './device-def';
+import { LIMIT_SWITCH } from './limit-switch';
 import { MAINS_FEED } from './mains-feed';
 import { PILOT_LIGHT_230V, PILOT_LIGHT_24V, PILOT_LIGHT_AMBER } from './pilot-light';
 import { POWER_SUPPLY_24V } from './power-supply';
 import { PUSH_BUTTON_GREEN, PUSH_BUTTON_RED } from './push-button';
 import { PUSH_BUTTON_STATION } from './push-button-station';
 import { RELAY_2CO, RELAY_3CO } from './relay';
+import { SELECTOR_2P, SELECTOR_3P, SELECTOR_KEY } from './selector';
 import { SENSOR_2_WIRE, SENSOR_3_WIRE } from './sensor';
 import { EARTH_TERMINAL_BLOCK, TERMINAL_BLOCK } from './terminal-block';
 import { TIMER_RELAY } from './timer-relay';
@@ -32,6 +34,10 @@ export const CATALOG: Readonly<Record<DeviceType, DeviceDef>> = {
   'terminal-block-pe': EARTH_TERMINAL_BLOCK,
   'np9-green': PUSH_BUTTON_GREEN,
   'np9-red': PUSH_BUTTON_RED,
+  'selector-2p': SELECTOR_2P,
+  'selector-3p': SELECTOR_3P,
+  'selector-key': SELECTOR_KEY,
+  'limit-switch': LIMIT_SWITCH,
   'nd9-24v': PILOT_LIGHT_24V,
   'nd9-230v': PILOT_LIGHT_230V,
   'jd9-230v': PILOT_LIGHT_AMBER,
@@ -53,6 +59,9 @@ export const PARTS_BIN: readonly DeviceType[] = [
   'terminal-block-pe',
   'np9-green',
   'np9-red',
+  'selector-2p',
+  'selector-3p',
+  'selector-key',
   'nd9-24v',
   'nd9-230v',
   'jd9-230v',
@@ -63,6 +72,7 @@ export const PARTS_BIN: readonly DeviceType[] = [
   'push-button-station',
   'sensor-2w',
   'sensor-3w',
+  'limit-switch',
 ];
 
 /** The definition of a kind of device. */

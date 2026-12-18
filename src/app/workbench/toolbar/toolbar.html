@@ -25,6 +25,37 @@
   </button>
 </div>
 
+<div class="tools" role="group" aria-label="Herramientas">
+  <button
+    type="button"
+    title="Mide tensión y continuidad entre dos bornes"
+    [attr.aria-pressed]="meter.active()"
+    (click)="meter.toggle()"
+  >
+    Multímetro
+  </button>
+  @if (breakdowns.session() !== null) {
+    <button
+      type="button"
+      title="Pincha después el cable o la pieza donde crees que está la avería"
+      [attr.aria-pressed]="breakdowns.guessing()"
+      (click)="breakdowns.guessing.set(!breakdowns.guessing())"
+    >
+      Marcar avería
+    </button>
+    <button type="button" (click)="giveUp()">Rendirse</button>
+    <span class="count">{{ huntCount() }}</span>
+  } @else {
+    <button
+      type="button"
+      title="Esconde una avería en tu montaje para buscarla con el multímetro"
+      (click)="breakdowns.start()"
+    >
+      Meter avería
+    </button>
+  }
+</div>
+
 <div class="colors" role="group" aria-label="Color del cable">
   <span class="caption" aria-hidden="true">Cable</span>
   @for (item of colors; track item.color) {

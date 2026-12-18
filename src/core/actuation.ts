@@ -26,8 +26,9 @@ export function actuate(assembly: Assembly, state: SimState, actuation: Actuatio
   if (next === held) {
     return state;
   }
+  const others = next ? groupOf(assembly, actuation.device, actuator) : [];
   const actuated = next
-    ? [...current.actuated, actuator.id]
+    ? [...current.actuated.filter((id) => !others.includes(id)), actuator.id]
     : current.actuated.filter((id) => id !== actuator.id);
   const rearmed = next && breakerLever === actuator.id;
   return withDevice(state, actuation.device, {
@@ -48,6 +49,18 @@ function findActuator(
   const def = deviceDef(device.type);
   const actuator = def.actuators?.find((candidate) => candidate.id === actuation.actuator);
   return actuator === undefined ? null : { actuator, breakerLever: def.breaker?.lever };
+}
+
+/** The other actuators in the same group as this one, which it lets go of. */
+function groupOf(assembly: Assembly, device: string, actuator: ActuatorDef): string[] {
+  if (actuator.group === undefined) {
+    return [];
+  }
+  const type = assembly.devices.find((candidate) => candidate.id === device)?.type;
+  const all = type === undefined ? [] : (deviceDef(type).actuators ?? []);
+  return all
+    .filter((other) => other.group === actuator.group && other.id !== actuator.id)
+    .map((other) => other.id);
 }
 
 /** Momentary actuators follow the finger; the others change on each press and ignore releases. */
