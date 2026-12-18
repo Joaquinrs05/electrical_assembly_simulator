@@ -1,5 +1,5 @@
 import { deviceDef, type TerminalSide } from './catalog';
-import { fittedPanel, terminalPoint, type Duct, type PanelDef } from './geometry';
+import { panelOf, terminalPoint, type Duct, type PanelDef } from './geometry';
 import {
   fail,
   ok,
@@ -32,7 +32,7 @@ interface End {
  */
 export function wireRoutes(
   assembly: Assembly,
-  panel: PanelDef = fittedPanel(assembly.extras),
+  panel: PanelDef = panelOf(assembly),
 ): Map<string, Point[]> {
   const used = new Map<number, number>();
   const lane = (duct: number): number => {

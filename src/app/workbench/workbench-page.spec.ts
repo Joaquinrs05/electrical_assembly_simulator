@@ -173,23 +173,38 @@ describe('WorkbenchPage', () => {
     expect(dial()?.getAttribute('aria-label')).toBe('Función de KT1: a la desconexión');
   });
 
-  it('fits the lower rail and the second duct from the parts bin, and takes them off again', async () => {
+  it('adds rails and ducts from the parts bin, and sizes and takes off the one chosen', async () => {
     const { element, store, refresh } = await render();
     const count = (selector: string) => element.querySelectorAll(`app-panel ${selector}`).length;
-    const toggle = (name: string) =>
-      [...element.querySelectorAll<HTMLButtonElement>('app-parts-bin .extra')].find((button) =>
-        button.textContent.includes(name),
+    const button = (name: string) =>
+      [...element.querySelectorAll<HTMLButtonElement>('app-parts-bin button')].find((item) =>
+        item.textContent.includes(name),
       );
     expect([count('.rail'), count('.duct')]).toEqual([1, 2]);
-    toggle('Carril DIN de abajo')?.click();
-    toggle('Segunda canaleta')?.click();
+    expect(element.querySelector('app-parts-bin .plate-size')?.textContent).toContain(
+      '800 × 600 mm',
+    );
+    button('Carril DIN')?.click();
     await refresh();
-    expect([count('.rail'), count('.duct')]).toEqual([2, 3]);
-    expect(store.assembly().extras).toEqual(['lower-rail', 'second-duct']);
-    expect(toggle('Carril DIN de abajo')?.getAttribute('aria-pressed')).toBe('true');
-    toggle('Carril DIN de abajo')?.click();
+    expect(count('.rail')).toBe(2);
+    expect(store.selection()).toEqual({ kind: 'rail', id: '1' });
+    expect(count('.grip.end')).toBe(2);
+    button('Canaleta')?.click();
     await refresh();
-    expect(count('.rail')).toBe(1);
+    expect(count('.duct')).toBe(3);
+    button('25 mm')?.click();
+    await refresh();
+    expect(store.layout().ducts[2]?.height).toBe(25);
+    button('Quitar')?.click();
+    await refresh();
+    expect(count('.duct')).toBe(2);
+    const rail = element.querySelector('app-panel .rail');
+    const at = { bubbles: true, clientX: 10, clientY: 10 };
+    rail?.dispatchEvent(new MouseEvent('pointerdown', at));
+    rail?.dispatchEvent(new MouseEvent('click', at));
+    await refresh();
+    expect(store.selection()).toEqual({ kind: 'rail', id: '0' });
+    expect(element.querySelector('app-parts-bin .chosen')?.textContent).toContain('Carril DIN 1');
   });
 
   it('sends a wire placed by hand back through the ducts, one or all of them', async () => {

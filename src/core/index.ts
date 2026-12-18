@@ -106,7 +106,7 @@ export {
 export {
   CLASS_PANEL,
   DIN_MODULE,
-  fittedPanel,
+  panelOf,
   RAIL_WIDTH,
   deviceBox,
   mountForDrop,
@@ -131,7 +131,7 @@ export {
   type DeviceType,
   type Jumper,
   type Mount,
-  type PanelExtra,
+  type PlateLayout,
   type Point,
   type Result,
   type TerminalRef,
@@ -147,7 +147,24 @@ export {
   type WorkMode,
   type WorkOrder,
 } from './work-order';
-export { fitExtra, removeExtra, toggleExtra } from './extras';
+export {
+  DUCT_SIZES,
+  MIN_DUCT_LENGTH,
+  MIN_RAIL_LENGTH,
+  PLATE_LIMITS,
+  RAIL_REACH,
+  addDuct,
+  addRail,
+  moveRail,
+  railZone,
+  removeDuct,
+  removeRail,
+  reshapeDuct,
+  resizePlate,
+  resizeRail,
+  type LayoutError,
+} from './layout';
+export { LAYOUT_STEP, dragLayout, type LayoutHandle } from './layout-drag';
 export {
   addBend,
   clearRoutes,

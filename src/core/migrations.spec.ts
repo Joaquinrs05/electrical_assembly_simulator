@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ASSEMBLY, addDevice, addWire, withFeed } from './assembly';
-import { fitExtra } from './extras';
+import { CLASS_PANEL } from './geometry';
+import { addDuct, addRail, resizePlate } from './layout';
 import { setRoute } from './routing';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
 
@@ -30,16 +31,49 @@ describe('saved assemblies across versions', () => {
     ]);
   });
 
-  it('round-trips the extras fitted on the panel', () => {
-    const fitted = fitExtra(withFeed(EMPTY_ASSEMBLY), 'second-duct');
-    if (!fitted.ok) {
-      throw new Error(fitted.error);
+  it('round-trips a plate laid out by the user', () => {
+    const rail = addRail(withFeed(EMPTY_ASSEMBLY));
+    const duct = rail.ok ? addDuct(rail.value.assembly, 25) : rail;
+    const grown = duct.ok ? resizePlate(duct.value.assembly, { width: 1000, height: 700 }) : duct;
+    if (!grown.ok) {
+      throw new Error(grown.error);
     }
-    expect(JSON.parse(serializeAssembly(fitted.value))).toMatchObject({ extras: ['second-duct'] });
-    expect(parseAssembly(serializeAssembly(fitted.value))).toEqual({
-      ok: true,
-      value: fitted.value,
+    expect(JSON.parse(serializeAssembly(grown.value))).toMatchObject({
+      version: 8,
+      layout: { width: 1000, height: 700 },
     });
+    expect(parseAssembly(serializeAssembly(grown.value))).toEqual({ ok: true, value: grown.value });
+    const plain = withFeed(EMPTY_ASSEMBLY);
+    expect(JSON.parse(serializeAssembly(plain))).not.toHaveProperty('layout');
+  });
+
+  it('turns the lower rail and the second duct of versions 5 to 7 into the plate they made', () => {
+    for (const version of [5, 6, 7]) {
+      const text = (extras: unknown) =>
+        JSON.stringify({
+          version,
+          devices: [
+            { id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail: 1, x: 0 } },
+          ],
+          wires: [],
+          jumpers: [],
+          extras,
+        });
+      const read = parseAssembly(text(['lower-rail', 'second-duct']));
+      expect(read.ok && read.value.layout).toEqual({
+        width: 800,
+        height: 600,
+        rails: [...CLASS_PANEL.rails, { x: 40, y: 400, length: 520 }],
+        ducts: [...CLASS_PANEL.ducts, { x: 20, y: 335, width: 760, height: 40 }],
+      });
+      expect(read.ok && read.value.devices[0]?.settings).toBeUndefined();
+      expect(parseAssembly(text([]))).toEqual({ ok: false, error: 'invalid-shape' });
+      expect(parseAssembly(text(['third-rail']))).toEqual({ ok: false, error: 'invalid-shape' });
+    }
+    const bare = parseAssembly(
+      JSON.stringify({ version: 7, devices: [], wires: [], jumpers: [], extras: [] }),
+    );
+    expect(bare.ok && bare.value.layout).toBeUndefined();
   });
 
   it('keeps the lower rail of a version 4 panel only if devices are on it', () => {
@@ -51,42 +85,34 @@ describe('saved assemblies across versions', () => {
         jumpers: [],
       });
     const used = parseAssembly(onLower(1));
-    expect(used.ok && used.value.extras).toEqual(['lower-rail']);
+    expect(used.ok && used.value.layout?.rails).toHaveLength(2);
     const unused = parseAssembly(onLower(0));
-    expect(unused.ok && unused.value.extras).toBeUndefined();
+    expect(unused.ok && unused.value.layout).toBeUndefined();
   });
 
-  it('reads the extras listed by versions 5 and 6, which have no LOGO yet', () => {
-    for (const version of [5, 6]) {
-      const text = JSON.stringify({
-        version,
-        devices: [
-          { id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail: 0, x: 0 } },
-        ],
-        wires: [],
-        jumpers: [],
-        extras: ['second-duct'],
-      });
-      const read = parseAssembly(text);
-      expect(read.ok && read.value.extras).toEqual(['second-duct']);
-      expect(read.ok && read.value.devices[0]?.settings).toBeUndefined();
-    }
-  });
-
-  it('refuses devices on a rail that is not fitted, and extras the panel does not have', () => {
-    const text = (extras: unknown) =>
+  it('refuses a plate that is not one, and devices on a rail it does not have', () => {
+    const text = (layout: unknown, rail = 0) =>
       JSON.stringify({
         version: ASSEMBLY_FORMAT_VERSION,
-        devices: [
-          { id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail: 1, x: 0 } },
-        ],
+        devices: [{ id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail, x: 0 } }],
         wires: [],
         jumpers: [],
-        extras,
+        layout,
       });
-    expect(parseAssembly(text([]))).toEqual({ ok: false, error: 'invalid-shape' });
-    expect(parseAssembly(text(['third-rail']))).toEqual({ ok: false, error: 'invalid-shape' });
-    expect(parseAssembly(text(['lower-rail'])).ok).toBe(true);
+    const good = { width: 900, height: 600, rails: [{ x: 10, y: 100, length: 500 }], ducts: [] };
+    expect(parseAssembly(text(good)).ok).toBe(true);
+    expect(parseAssembly(text(good, 1))).toEqual({ ok: false, error: 'invalid-shape' });
+    for (const bad of [
+      'big',
+      { ...good, width: -1 },
+      { ...good, height: Number.NaN },
+      { ...good, rails: 'one' },
+      { ...good, rails: [{ x: 10, y: 100 }] },
+      { ...good, ducts: [{ x: 0, y: 0, width: 100, height: 'tall' }] },
+      { ...good, ducts: [null] },
+    ]) {
+      expect(parseAssembly(text(bad))).toEqual({ ok: false, error: 'invalid-shape' });
+    }
   });
 
   it('round-trips the bends of a wire placed by hand', () => {

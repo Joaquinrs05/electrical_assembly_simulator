@@ -1,0 +1,84 @@
+.plate {
+  fill: var(--plate);
+}
+
+.holes {
+  pointer-events: none;
+}
+
+.rail,
+.duct {
+  cursor: pointer;
+  outline: none;
+}
+
+.rail {
+  .profile {
+    fill: #959ca2;
+  }
+
+  .crown {
+    fill: #bfc4c8;
+  }
+
+  .slots {
+    stroke: #6c747b;
+    stroke-width: 5.2;
+    stroke-dasharray: 15 10;
+  }
+}
+
+.duct {
+  .body {
+    fill: var(--duct);
+    stroke: #9a9e9a;
+    stroke-width: 0.5;
+  }
+
+  .channel {
+    fill: #b2b6b2;
+  }
+
+  .gaps {
+    stroke: var(--plate);
+    stroke-dasharray: 2.4 5.6;
+  }
+}
+
+.rail.selected,
+.duct.selected {
+  cursor: move;
+}
+
+.outline {
+  fill: none;
+  stroke: var(--signal-yellow);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.grip {
+  fill: var(--signal-yellow);
+  stroke: #1f2a30;
+  stroke-width: 0.8;
+  opacity: 0.9;
+
+  &.end {
+    cursor: ew-resize;
+  }
+
+  &.corner {
+    cursor: nwse-resize;
+  }
+}
+
+.size {
+  fill: #fff;
+  stroke: #15171a;
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: end;
+  pointer-events: none;
+}

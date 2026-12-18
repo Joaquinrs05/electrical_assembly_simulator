@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ASSEMBLY, MAINS_FEED_DEVICE, addDevice, addWire, withFeed } from './assembly';
-import { CLASS_PANEL, fittedPanel, terminalPoint, type Duct } from './geometry';
+import { CLASS_PANEL, panelOf, terminalPoint, type Duct } from './geometry';
 import {
   addBend,
   clearRoutes,
@@ -48,7 +48,7 @@ function wired(...pairs: readonly (readonly [string, string])[]): Assembly {
   }, panel());
 }
 
-const DUCTS = fittedPanel([]).ducts;
+const DUCTS = CLASS_PANEL.ducts;
 const [TOP_DUCT, MIDDLE_DUCT] = DUCTS as [Duct, Duct];
 
 function inside(duct: Duct, y: number): boolean {
@@ -71,7 +71,7 @@ function runs(points: readonly Point[]): number[] {
 }
 
 function routeOf(assembly: Assembly, id = 'w1'): readonly Point[] {
-  return wireRoutes(assembly, fittedPanel(assembly.extras)).get(id) ?? [];
+  return wireRoutes(assembly, panelOf(assembly)).get(id) ?? [];
 }
 
 describe('wireRoutes: through the ducts', () => {

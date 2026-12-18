@@ -10,6 +10,7 @@ import {
   withFeed,
 } from './assembly';
 import { PARTS_BIN, deviceDef } from './catalog';
+import { addRail } from './layout';
 import { ASSEMBLY_FORMAT_VERSION, parseAssembly, serializeAssembly } from './serialization';
 import { WIRE_COLORS, type Assembly, type Mount } from './types';
 
@@ -107,7 +108,7 @@ describe('serializeAssembly and parseAssembly', () => {
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 8)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 9)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });
@@ -235,12 +236,12 @@ describe('serializeAssembly and parseAssembly', () => {
     });
     fc.assert(
       fc.property(
-        fc.subarray(['lower-rail', 'second-duct'] as const),
+        fc.boolean(),
         fc.array(placeArb, { maxLength: 12 }),
         fc.array(wireArb, { maxLength: 12 }),
-        (extras, places, wires) => {
-          const plate: Assembly =
-            extras.length === 0 ? EMPTY_ASSEMBLY : { ...EMPTY_ASSEMBLY, extras };
+        (secondRail, places, wires) => {
+          const added = secondRail ? addRail(EMPTY_ASSEMBLY) : null;
+          const plate: Assembly = added?.ok === true ? added.value.assembly : EMPTY_ASSEMBLY;
           const assembly = wires.reduce(
             (current, wire) => tryWire(current, wire),
             places.reduce((current, place) => tryPlace(current, place), plate),

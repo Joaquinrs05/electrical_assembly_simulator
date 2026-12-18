@@ -1,7 +1,8 @@
 import { deviceDef, isDeviceType } from './catalog';
 import { parseProgram } from './logo/program-io';
 import type { TimerMode } from './electrical';
-import { CLASS_PANEL, fittedPanel, type PanelDef } from './geometry';
+import { CLASS_PANEL, type PanelDef } from './geometry';
+import { readPlate } from './plate-io';
 import {
   WIRE_COLORS,
   fail,
@@ -12,7 +13,6 @@ import {
   type DeviceType,
   type Jumper,
   type Mount,
-  type PanelExtra,
   type Point,
   type Result,
   type TerminalRef,
@@ -29,11 +29,11 @@ import {
  * the lower rail if devices are on it. Version 6 added the bends of wires placed by hand; older
  * wires simply have none and run through the ducts.
  * Version 7 added the program of a LOGO to its settings; older panels have no LOGO.
+ * Version 8 saves the plate the user laid out, its size, rails and ducts, instead of the extras
+ * fitted on the class panel; those become the plate they made.
  */
-export const ASSEMBLY_FORMAT_VERSION = 7;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, ASSEMBLY_FORMAT_VERSION];
-/** The first version that lists the extras fitted on the plate. */
-const EXTRAS_LISTED = 5;
+export const ASSEMBLY_FORMAT_VERSION = 8;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, ASSEMBLY_FORMAT_VERSION];
 
 /** The timers of version 3, one device per function, and the function each one is. */
 const OLD_TIMERS: Readonly<Record<string, TimerMode>> = {
@@ -55,20 +55,17 @@ type Fields = Readonly<Record<string, unknown>>;
 
 /** The assembly as versioned JSON, for localStorage and for exporting to a file. */
 export function serializeAssembly(assembly: Assembly): string {
-  const { devices, wires, jumpers, extras } = assembly;
-  const fitted = extras === undefined || extras.length === 0 ? {} : { extras };
+  const { devices, wires, jumpers, layout } = assembly;
+  const plate = layout === undefined ? {} : { layout };
   return JSON.stringify(
-    { version: ASSEMBLY_FORMAT_VERSION, devices, wires, jumpers, ...fitted },
+    { version: ASSEMBLY_FORMAT_VERSION, devices, wires, jumpers, ...plate },
     null,
     2,
   );
 }
 
 /** Reads an assembly saved by `serializeAssembly`, checking its shape and every reference in it. */
-export function parseAssembly(
-  text: string,
-  panel: PanelDef = CLASS_PANEL,
-): Result<Assembly, ParseError> {
+export function parseAssembly(text: string): Result<Assembly, ParseError> {
   const root = parseJson(text);
   if (!root.ok) {
     return root;
@@ -79,7 +76,7 @@ export function parseAssembly(
   if (!READABLE_VERSIONS.includes(root.value['version'])) {
     return fail('unsupported-version');
   }
-  const assembly = readAssembly(root.value, panel);
+  const assembly = readAssembly(root.value);
   return assembly.ok ? checkReferences(assembly.value) : assembly;
 }
 
@@ -91,17 +88,17 @@ function parseJson(text: string): Result<unknown, ParseError> {
   }
 }
 
-function readAssembly(root: Fields, panel: PanelDef): Result<Assembly, ParseError> {
+function readAssembly(root: Fields): Result<Assembly, ParseError> {
   const [devices, wires, jumpers] = [root['devices'], root['wires'], root['jumpers']];
   if (!Array.isArray(devices) || !Array.isArray(wires) || !Array.isArray(jumpers)) {
     return fail('invalid-shape');
   }
-  const extras = readExtras(root, devices, panel);
-  if (extras === null) {
+  const layout = readPlate(root, devices);
+  if (layout === null) {
     return fail('invalid-shape');
   }
-  const fitted = fittedPanel(extras, panel);
-  const readDevices = readAll(devices, (value) => readDevice(value, fitted));
+  const panel = layout === undefined ? CLASS_PANEL : { ...layout, verified: false };
+  const readDevices = readAll(devices, (value) => readDevice(value, panel));
   if (!readDevices.ok) {
     return readDevices;
   }
@@ -118,37 +115,7 @@ function readAssembly(root: Fields, panel: PanelDef): Result<Assembly, ParseErro
     wires: readWires.value,
     jumpers: readJumpers.value,
   };
-  return ok(extras.length === 0 ? assembly : { ...assembly, extras });
-}
-
-/**
- * The extras fitted on the plate. Version 5 lists them; before, every rail and duct was on the
- * plate, and a panel keeps the extra rails that devices are on.
- */
-function readExtras(
-  root: Fields,
-  devices: readonly unknown[],
-  panel: PanelDef,
-): PanelExtra[] | null {
-  const known = [...panel.rails, ...panel.ducts].flatMap((item) =>
-    item.extra === undefined ? [] : [item.extra],
-  );
-  const version = root['version'];
-  if (typeof version === 'number' && version >= EXTRAS_LISTED) {
-    const listed = root['extras'] ?? [];
-    return Array.isArray(listed) && listed.every((extra) => known.includes(extra as PanelExtra))
-      ? (listed as PanelExtra[])
-      : null;
-  }
-  const rails = new Set(
-    devices.flatMap((value) => {
-      const mount = isFields(value) ? value['mount'] : undefined;
-      return isFields(mount) && typeof mount['rail'] === 'number' ? [mount['rail']] : [];
-    }),
-  );
-  return panel.rails.flatMap((rail, index) =>
-    rail.extra !== undefined && rails.has(index) ? [rail.extra] : [],
-  );
+  return ok(layout === undefined ? assembly : { ...assembly, layout });
 }
 
 function readAll<T>(

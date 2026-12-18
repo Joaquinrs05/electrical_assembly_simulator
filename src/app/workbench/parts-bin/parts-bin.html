@@ -27,23 +27,45 @@
     </li>
   }
   <li class="section">Placa</li>
-  @for (item of extras; track item.extra) {
+  <li class="plate-size">
+    {{ plateSize() }}: tira de su esquina de abajo a la derecha para cambiarla.
+  </li>
+  @for (item of additions; track item.kind) {
     <li>
       <button
         type="button"
         class="part extra"
-        [attr.aria-pressed]="fitted(item.extra)"
         [attr.aria-disabled]="store.locked()"
-        (click)="toggle(item.extra)"
+        (click)="add(item.kind)"
       >
-        <span class="code" aria-hidden="true">{{ fitted(item.extra) ? '✓' : '+' }}</span>
+        <span class="code" aria-hidden="true">+</span>
         <span class="text">
           <span class="name">{{ item.name }}</span>
-          <span class="model">{{
-            fitted(item.extra) ? 'Puesto: tócalo para quitarlo' : 'Tócalo para ponerlo'
-          }}</span>
+          <span class="model">Se pone en un hueco libre; luego arrástralo</span>
         </span>
       </button>
+    </li>
+  }
+  @if (chosen(); as item) {
+    <li class="chosen" aria-live="polite">
+      <p>
+        <strong>{{ item.name }}</strong> elegido: arrástralo, o tira de sus extremos para alargarlo
+        o acortarlo.
+      </p>
+      @if (item.sizes.length > 0) {
+        <div class="sizes" role="group" aria-label="Ancho de la canaleta">
+          @for (size of item.sizes; track size) {
+            <button
+              type="button"
+              [attr.aria-pressed]="size === item.size"
+              (click)="layout.setDuctSize(item.index, size)"
+            >
+              {{ size }} mm
+            </button>
+          }
+        </div>
+      }
+      <button type="button" class="remove" (click)="store.deleteSelected()">Quitar</button>
     </li>
   }
 </ul>

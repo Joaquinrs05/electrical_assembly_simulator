@@ -139,8 +139,9 @@ describe('saving a LOGO', () => {
     expect(parseAssembly(text).ok).toBe(false);
   });
 
-  it('is version 7', () => {
-    expect(JSON.parse(serializeAssembly(at230(undefined)))).toMatchObject({ version: 7 });
+  it('saves the program since version 7', () => {
+    const saved = JSON.parse(serializeAssembly(at230(undefined))) as { version: number };
+    expect(saved.version).toBeGreaterThanOrEqual(7);
     expect(FEED).toBe('feed');
   });
 });
