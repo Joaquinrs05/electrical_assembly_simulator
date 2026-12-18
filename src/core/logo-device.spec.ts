@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addBlock, connect, setParam } from './logo/edit';
 import { EMPTY_PROGRAM, type BlockKind, type LogoProgram } from './logo/program';
+import { isProgrammable, loadProgram, programOf } from './logo/transfer';
 import { parseAssembly, serializeAssembly } from './serialization';
 import { advance, simulate } from './simulator';
 import { FEED, circuit, device, isLit, powered, press, release } from './test-circuits';
@@ -141,5 +142,18 @@ describe('saving a LOGO', () => {
   it('is version 7', () => {
     expect(JSON.parse(serializeAssembly(at230(undefined)))).toMatchObject({ version: 7 });
     expect(FEED).toBe('feed');
+  });
+});
+
+describe('loading a program into a LOGO', () => {
+  it('replaces its program, and refuses devices that are not a LOGO', () => {
+    const panel = at230(undefined);
+    expect(isProgrammable(panel, 'U1')).toBe(true);
+    expect(isProgrammable(panel, 'S1')).toBe(false);
+    expect(programOf(panel, 'U1')).toEqual(EMPTY_PROGRAM);
+    const loaded = loadProgram(panel, 'U1', through(null));
+    expect(loaded.ok && programOf(loaded.value, 'U1')).toEqual(through(null));
+    expect(loadProgram(panel, 'S1', through(null))).toEqual({ ok: false, error: 'not-a-logo' });
+    expect(loadProgram(panel, 'U9', through(null))).toEqual({ ok: false, error: 'unknown-device' });
   });
 });

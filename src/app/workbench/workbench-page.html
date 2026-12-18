@@ -56,6 +56,11 @@
       s
     </label>
   }
+  @if (selectedLogo(); as logo) {
+    <button type="button" class="primary" (click)="logoEditor.openFor(logo.id)">
+      Programar {{ logo.label }}
+    </button>
+  }
   @if (selectedWire(); as wire) {
     <button
       type="button"
@@ -82,3 +87,7 @@
     <p class="warning">{{ warning }}</p>
   }
 </footer>
+
+@if (logoEditor.isOpen()) {
+  <app-logo-editor />
+}

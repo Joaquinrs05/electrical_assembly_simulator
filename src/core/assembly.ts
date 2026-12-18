@@ -53,6 +53,7 @@ export type AssemblyError =
   | 'duplicate-jumper'
   | 'unknown-jumper'
   | 'not-a-timer'
+  | 'not-a-logo'
   | 'delay-out-of-range'
   | 'invalid-label'
   | 'duplicate-label'

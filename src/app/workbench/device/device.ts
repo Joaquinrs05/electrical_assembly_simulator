@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import {
   DEFAULT_DEVICE_STATE,
@@ -72,6 +73,7 @@ export interface Operation {
  */
 @Component({
   selector: 'g[app-device]',
+  imports: [NgTemplateOutlet],
   templateUrl: './device.html',
   styleUrl: './device.scss',
   host: {
@@ -212,6 +214,15 @@ export class DeviceComponent {
   protected hold(event: Event): void {
     event.stopPropagation();
   }
+
+  /** A LOGO's inputs and outputs as its screen shows them, and whether it runs. */
+  protected readonly logoInputs = computed(
+    () => this.state().logo?.inputs ?? [false, false, false, false, false, false, false, false],
+  );
+  protected readonly logoOutputs = computed(
+    () => this.state().logo?.outputs ?? [false, false, false, false],
+  );
+  protected readonly logoRunning = computed(() => this.state().logo !== undefined);
 
   /** Where a selector's knob points, in degrees: −45 at I (or 0 on two positions), 45 at II or I. */
   protected readonly knobAngle = computed(() => {

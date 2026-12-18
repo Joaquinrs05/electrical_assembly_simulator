@@ -202,3 +202,4 @@ export {
 } from './logo/edit';
 export { PROGRAM_FORMAT_VERSION, parseProgram, serializeProgram } from './logo/program-io';
 export { EMPTY_MEMORY, scan, type LogoMemory, type ScanResult } from './logo/scan';
+export { isProgrammable, loadProgram, programOf } from './logo/transfer';
