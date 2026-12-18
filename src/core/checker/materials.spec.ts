@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { THREE_CONTACTS, START_STOP, TIMED_SENSOR, cad, symbol } from '../cade-simu/test-cad';
+import {
+  THREE_CONTACTS,
+  START_STOP,
+  TIMED_SENSOR,
+  TIMER_COMMONS,
+  TIMER_TWO_SUPPLIES,
+  cad,
+  symbol,
+} from '../cade-simu/test-cad';
 import { circuit, device } from '../test-circuits';
 import type { Device, DeviceSettings } from '../types';
 import { START_STOP_DEVICES, check, circuitOf, startStopPanel } from './test-check';
@@ -156,5 +164,43 @@ describe('checkAssembly: materials', () => {
       timedSensorPanel({ delayS: 5, mode: 'off-delay' }, ['B1:BK', 'KT1:A1']),
     );
     expect(result.verdict).toBe('does-not-work');
+  });
+
+  it('passes a timer whose two contacts come out of 15, as the class timer is wired', () => {
+    const panel = circuit(
+      [
+        device('M', 'np9-green'),
+        device('K1', 'relay-3co'),
+        device('KT1', 'timer', { delayS: 3, mode: 'on-delay' }),
+        device('H1', 'nd9-24v'),
+        device('H2', 'nd9-24v'),
+      ],
+      ['V1:+V1', 'M:13'],
+      ['M:14', 'K1:A1'],
+      ['K1:A1', 'KT1:A1'],
+      ['K1:A2', 'V1:-V1'],
+      ['KT1:A2', 'K1:A2'],
+      ['V1:+V2', 'K1:11'],
+      ['K1:14', 'KT1:15'],
+      ['KT1:16', 'H1:X1'],
+      ['KT1:18', 'H2:X1'],
+      ['H1:X2', 'V1:-V2'],
+      ['H2:X2', 'H1:X2'],
+    );
+    const result = check(TIMER_COMMONS, panel);
+    expect(result.issues).toEqual([]);
+    expect(result.verdict).toBe('correct');
+  });
+
+  it('says a timer has one changeover when its contacts are on different supplies', () => {
+    const panel = circuit([
+      device('M', 'np9-green'),
+      device('T1', 'timer', { delayS: 3, mode: 'on-delay' }),
+      device('T2', 'timer', { delayS: 3, mode: 'on-delay' }),
+      device('L2', 'jd9-230v'),
+    ]);
+    const result = check(TIMER_TWO_SUPPLIES, panel);
+    expect(result.issues.map((issue) => issue.kind)).toContain('no-slot');
+    expect(result.verdict).toBe('incomplete');
   });
 });

@@ -176,7 +176,9 @@ function noSlotText(circuit: Circuit, index: number, panel: string): string {
   const element = circuit.elements[index];
   const owner = circuit.devices[element?.device ?? -1];
   const timerHint =
-    element?.kind === 'timed-contact' ? ' El temporizador de clase solo tiene un conmutado.' : '';
+    element?.kind === 'timed-contact'
+      ? ' El temporizador de clase solo tiene un conmutado (15-16-18), y este esquema pide contactos temporizados que no pueden salir del mismo común.'
+      : '';
   return `${panel} no tiene sitio libre para ${partName(element)} de ${deviceName(owner)}.${timerHint}`;
 }
 

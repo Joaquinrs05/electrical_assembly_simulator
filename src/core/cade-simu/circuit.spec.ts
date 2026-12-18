@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { buildCircuit, type Circuit, type CircuitDevice } from './circuit';
 import { readSchematic } from './schematic';
-import { CONTACTOR, START_STOP, TIMED_SENSOR, cad, path, symbol } from './test-cad';
+import {
+  CONTACTOR,
+  START_STOP,
+  TIMED_SENSOR,
+  TIMER_COMMONS,
+  TIMER_TWO_SUPPLIES,
+  cad,
+  timerPair,
+  path,
+  symbol,
+} from './test-cad';
 
 function circuitOf(text: string): Circuit {
   const schematic = readSchematic(text);
@@ -134,6 +144,50 @@ describe('buildCircuit: nets', () => {
       ['B1:-', 'H1:X2', 'KT1:A2', 'V:4'],
       ['B1:+', 'KT1:55', 'KT1:A1', 'V:3'],
     ]);
+  });
+
+  it('takes both timed contacts of a timer from one common, the one further from the supply', () => {
+    const circuit = circuitOf(TIMER_COMMONS);
+    expect(netsAround(circuit, 'KT1', ['67', '68'])).toEqual([
+      ['K1:14', 'KT1:55', 'KT1:67'],
+      ['H2:X1', 'KT1:68'],
+    ]);
+    expect(netsAround(circuit, 'KT1', ['55', '56'])).toEqual([
+      ['K1:14', 'KT1:55', 'KT1:67'],
+      ['H1:X1', 'KT1:56'],
+    ]);
+    expect(netsAround(circuit, 'K1', ['13', '14'])[0]).toEqual(['K1:13', 'M:13', 'V:3']);
+    expect(named(circuit, 'KT1').sharedCommon).toBe(true);
+    expect(named(circuit, 'K1').sharedCommon).toBe(false);
+  });
+
+  it('leaves alone timed contacts that already share their common', () => {
+    expect(named(circuitOf(TIMED_SENSOR), 'KT1').sharedCommon).toBe(false);
+    const circuit = circuitOf(timerPair('plus'));
+    expect(named(circuit, 'KT1').sharedCommon).toBe(false);
+    expect(netsAround(circuit, 'KT1', ['55', '56'])[0]).toEqual([
+      'KT1:55',
+      'KT1:67',
+      'M:13',
+      'V:3',
+    ]);
+  });
+
+  it('leaves apart timed contacts whose commons are not on one branch', () => {
+    const circuit = circuitOf(timerPair('line'));
+    expect(named(circuit, 'KT1').sharedCommon).toBe(false);
+    expect(netsAround(circuit, 'KT1', ['67', '68'])[0]).toEqual(['KT1:67', 'M:13', 'V:3']);
+  });
+
+  it('leaves apart timed contacts on different supplies, which one changeover cannot join', () => {
+    const circuit = circuitOf(TIMER_TWO_SUPPLIES);
+    const commons = circuit.elements
+      .filter((element) => element.kind === 'timed-contact')
+      .map((element) => element.nets);
+    expect(commons).toHaveLength(2);
+    const [first = [], second = []] = commons;
+    expect(first.some((net) => second.includes(net))).toBe(false);
+    expect(named(circuit, 'T1').sharedCommon).toBe(false);
   });
 
   it('feeds the power supply through a breaker when the schematic draws none', () => {

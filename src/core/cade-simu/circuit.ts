@@ -1,7 +1,8 @@
 import { MAINS_V, DC_V } from '../potentials';
 import type { DeviceType } from '../types';
 import { kindOf, typesOf, type CircuitDeviceKind, type RatedPart } from './devices';
-import { partsOf, type ElementKind, type Part } from './parts';
+import { CONDUCTING, conductingEnds, partsOf, type ElementKind, type Part } from './parts';
+import { withSharedTimerCommons } from './timer-commons';
 import type { Schematic } from './schematic';
 
 export type { CircuitDeviceKind } from './devices';
@@ -26,6 +27,11 @@ export interface CircuitDevice {
   readonly delayS: number | null;
   /** Added because the schematic leaves it out: the breaker of the common power section. */
   readonly added: boolean;
+  /**
+   * A timer whose NO and NC timed contacts the schematic draws with different commons, taken here
+   * from one common, as on the class timer's single changeover.
+   */
+  readonly sharedCommon: boolean;
   readonly elements: readonly number[];
 }
 
@@ -37,17 +43,6 @@ export interface Circuit {
   /** The circuit net of each net of the drawing, to mark its wires. */
   readonly drawnNets: readonly number[];
 }
-
-/** Kinds of parts whose two ends join when they are closed; a three-wire sensor joins + and S. */
-const CONDUCTING: readonly ElementKind[] = [
-  'breaker-pole',
-  'main-pole',
-  'contact',
-  'timed-contact',
-  'button',
-  'sensor-2w',
-  'sensor-3w',
-];
 
 /**
  * Turns a schematic into the circuit it asks for. Every L symbol is one line and every N symbol
@@ -61,7 +56,8 @@ export function buildCircuit(schematic: Schematic): Circuit {
   const drawn = schematic.symbols.flatMap((placed, index) => partsOf(placed, index));
   joinKind(nets, drawn, 'line');
   joinKind(nets, drawn, 'neutral');
-  const parts = withTimerSupply(withPowerSection(mergeDuplicates(drawn, nets), nets), nets);
+  const supplied = withTimerSupply(withPowerSection(mergeDuplicates(drawn, nets), nets), nets);
+  const { parts, shared } = withSharedTimerCommons(supplied, (net) => nets.find(net));
   const numbering = new Map<number, number>();
   const compact = (net: number): number => {
     const root = nets.find(net);
@@ -73,7 +69,7 @@ export function buildCircuit(schematic: Schematic): Circuit {
   const drawnNets = Array.from({ length: schematic.netCount }, (_, net) => compact(net));
   const rated = rate(renumbered, numbering.size);
   const labels = schematic.symbols.map((placed) => placed.label);
-  return { ...group(rated, labels), netCount: numbering.size, drawnNets };
+  return { ...group(rated, labels, shared), netCount: numbering.size, drawnNets };
 }
 
 function joinKind(nets: NetUnion, parts: readonly Part[], kind: ElementKind): void {
@@ -209,8 +205,7 @@ function supplyFor(parts: readonly Part[], nets: NetUnion, net: number): number 
 function rate(parts: readonly Part[], netCount: number): RatedPart[] {
   const paths = new NetUnion(netCount);
   for (const part of parts.filter((candidate) => CONDUCTING.includes(candidate.kind))) {
-    const out = part.kind === 'sensor-3w' ? part.nets[2] : part.nets[1];
-    paths.join(part.nets[0] ?? -1, out ?? -1);
+    paths.join(...conductingEnds(part));
   }
   const mains = new Set(
     parts
@@ -239,6 +234,7 @@ function deviceKey(part: RatedPart): string {
 function group(
   parts: readonly RatedPart[],
   labels: readonly string[],
+  shared: ReadonlySet<string>,
 ): Pick<Circuit, 'devices' | 'elements'> {
   const partKeys = parts.map(deviceKey);
   const keys = [...new Set(partKeys)];
@@ -248,6 +244,7 @@ function group(
       indexes.flatMap((index) => parts[index] ?? []),
       indexes,
       labels,
+      shared,
     );
   });
   const elements = parts.map((part, index) => ({
@@ -267,6 +264,7 @@ function deviceOf(
   own: readonly RatedPart[],
   elements: readonly number[],
   labels: readonly string[],
+  shared: ReadonlySet<string>,
 ): CircuitDevice {
   const drawnAs = own.find((part) => part.symbol !== null);
   const name = own[0]?.name ?? '';
@@ -277,6 +275,7 @@ function deviceOf(
     types: typesOf(own),
     delayS: own.find((part) => part.delayS !== null)?.delayS ?? null,
     added: drawnAs === undefined,
+    sharedCommon: name !== '' && shared.has(name),
     elements,
   };
 }

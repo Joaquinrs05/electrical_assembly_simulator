@@ -3,7 +3,16 @@ import type { CircuitDevice } from '../cade-simu/circuit';
 import { modeWanted } from './modes';
 
 function drawn(kind: CircuitDevice['kind']): CircuitDevice {
-  return { name: 'X', label: '-X', kind, types: [], delayS: null, added: false, elements: [] };
+  return {
+    name: 'X',
+    label: '-X',
+    kind,
+    types: [],
+    delayS: null,
+    added: false,
+    sharedCommon: false,
+    elements: [],
+  };
 }
 
 describe('modeWanted', () => {
