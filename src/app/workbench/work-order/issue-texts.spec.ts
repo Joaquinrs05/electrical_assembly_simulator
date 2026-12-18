@@ -1,16 +1,16 @@
 import { buildCircuit, readSchematic, type Circuit, type Issue } from '../../../core';
-import { START_STOP } from '../../../core/cade-simu/test-cad';
+import { START_STOP, TIMER_TWO_SUPPLIES } from '../../../core/cade-simu/test-cad';
 import { cadErrorText, issueText, isWarning, seconds } from './issue-texts';
 
-function startStop(): Circuit {
-  const schematic = readSchematic(START_STOP);
+function circuitOf(text: string): Circuit {
+  const schematic = readSchematic(text);
   if (!schematic.ok) {
     throw new Error('Expected a schematic');
   }
   return buildCircuit(schematic.value);
 }
 
-const circuit = startStop();
+const circuit = circuitOf(START_STOP);
 const index = (name: string) => circuit.devices.findIndex((device) => device.name === name);
 const element = (name: string, kind: string) =>
   circuit.elements.findIndex(
@@ -90,6 +90,19 @@ describe('issue texts', () => {
     expect(
       issueText({ kind: 'no-slot', element: element('K1', 'contact'), panel: 'K1' }, context),
     ).toBe('K1 no tiene sitio libre para el contacto NA 13-14 de -K1.');
+  });
+
+  it('explains that the class timer has one changeover', () => {
+    const timers = circuitOf(TIMER_TWO_SUPPLIES);
+    const contact = timers.elements.findIndex((candidate) => candidate.kind === 'timed-contact');
+    expect(
+      issueText(
+        { kind: 'no-slot', element: contact, panel: 'T1' },
+        { ...context, circuit: timers },
+      ),
+    ).toBe(
+      'T1 no tiene sitio libre para el contacto temporizado NA 67-68 de -T1. El temporizador de clase solo tiene un conmutado (15-16-18), y este esquema pide contactos temporizados que no pueden salir del mismo común.',
+    );
   });
 
   it('marks stray wires and devices as warnings only', () => {

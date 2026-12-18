@@ -227,3 +227,95 @@ export const SENSOR_LAMP = cad(
   ...path([30, 72], [30, 80]),
   ...path([30, 92], [30, 100], [36, 100], [36, 48]),
 );
+
+/** The supply of the timer fixtures: mains → power supply V, + on (30, 48) and − on (36, 48). */
+const TIMER_SUPPLY: readonly string[] = [
+  symbol(3000, '-X', [], [10, 10]),
+  symbol(3001, '-X', [], [10, 20]),
+  symbol(3014, '-V', ['1', '2', '3', '4', 'PE'], [30, 30]),
+  ...path([10, 10], [30, 10], [30, 30]),
+  ...path([10, 20], [36, 20], [36, 30]),
+];
+
+/**
+ * Like a class exam: M starts K1 and the on-delay timer KT1 (3 s). The NC contact of KT1 lights
+ * H1 after a K1 contact, and its NO contact lights H2 straight from +, so the schematic draws the
+ * two timed contacts with different commons.
+ */
+export const TIMER_COMMONS = cad(
+  ...TIMER_SUPPLY,
+  symbol(8000, '-M', ['13', '14'], [30, 60]),
+  symbol(9000, '-K1', ['A1', 'A2'], [30, 80]),
+  symbol(9004, '-KT1', ['A1', 'A2', '0', '3'], [50, 80]),
+  symbol(7000, '-K1', ['13', '14'], [70, 40]),
+  symbol(7005, '-KT1', ['55', '56'], [70, 60]),
+  symbol(9008, '-H1', ['X1', 'X2', '0'], [70, 80]),
+  symbol(7004, '-KT1', ['67', '68'], [100, 40]),
+  symbol(9008, '-H2', ['X1', 'X2', '0'], [100, 60]),
+  ...path([30, 48], [30, 60]),
+  ...path([30, 72], [30, 80]),
+  junction([30, 76]),
+  ...path([30, 76], [50, 76], [50, 80]),
+  ...path([30, 92], [30, 100], [36, 100], [36, 48]),
+  ...path([50, 92], [50, 100], [36, 100]),
+  junction([30, 54]),
+  ...path([30, 54], [44, 54], [44, 36], [70, 36], [70, 40]),
+  ...path([70, 36], [100, 36], [100, 40]),
+  ...path([70, 52], [70, 60]),
+  ...path([70, 72], [70, 80]),
+  ...path([70, 92], [70, 100], [50, 100]),
+  ...path([100, 52], [100, 60]),
+  ...path([100, 72], [100, 100], [70, 100]),
+);
+
+/**
+ * Like exercise 7: M starts the on-delay timer T1, whose two NO contacts start T2 at 24 V and
+ * light L2 from the mains. One changeover cannot do both.
+ */
+export const TIMER_TWO_SUPPLIES = cad(
+  ...TIMER_SUPPLY,
+  symbol(8000, '-M', ['13', '14'], [30, 60]),
+  symbol(9004, '-T1', ['A1', 'A2', '0', '3'], [30, 80]),
+  symbol(7004, '-T1', ['67', '68'], [50, 70]),
+  symbol(9004, '-T2', ['A1', 'A2', '0', '3'], [50, 90]),
+  symbol(7004, '-T1', ['67', '68'], [80, 30]),
+  symbol(9008, '-L2', ['X1', 'X2', '0'], [80, 50]),
+  ...path([30, 48], [30, 60]),
+  ...path([30, 72], [30, 80]),
+  junction([30, 76]),
+  ...path([30, 76], [44, 76], [44, 66], [50, 66], [50, 70]),
+  ...path([50, 82], [50, 90]),
+  ...path([30, 92], [30, 110], [36, 110], [36, 48]),
+  ...path([50, 102], [50, 110], [36, 110]),
+  ...path([30, 10], [80, 10], [80, 30]),
+  ...path([80, 42], [80, 50]),
+  ...path([80, 62], [80, 70], [90, 70], [90, 20], [36, 20]),
+);
+
+/**
+ * M starts the on-delay timer KT1, whose NO contact lights H1 from + and whose NC contact lights
+ * H2 from the common given: the same + (`'plus'`) or the mains (`'line'`).
+ */
+export function timerPair(common: 'plus' | 'line'): string {
+  const ncFeed =
+    common === 'plus' ? path([70, 36], [100, 36], [100, 40]) : path([30, 10], [100, 10], [100, 40]);
+  return cad(
+    ...TIMER_SUPPLY,
+    symbol(8000, '-M', ['13', '14'], [30, 60]),
+    symbol(9004, '-KT1', ['A1', 'A2', '0', '3'], [30, 80]),
+    symbol(7004, '-KT1', ['67', '68'], [70, 40]),
+    symbol(9008, '-H1', ['X1', 'X2', '0'], [70, 60]),
+    symbol(7005, '-KT1', ['55', '56'], [100, 40]),
+    symbol(9008, '-H2', ['X1', 'X2', '0'], [100, 60]),
+    ...path([30, 48], [30, 60]),
+    ...path([30, 72], [30, 80]),
+    ...path([30, 92], [30, 100], [36, 100], [36, 48]),
+    junction([30, 54]),
+    ...path([30, 54], [44, 54], [44, 36], [70, 36], [70, 40]),
+    ...ncFeed,
+    ...path([70, 52], [70, 60]),
+    ...path([70, 72], [70, 100], [36, 100]),
+    ...path([100, 52], [100, 60]),
+    ...path([100, 72], [100, 80], [110, 80], [110, 20], [36, 20]),
+  );
+}

@@ -13,6 +13,12 @@ import {
 import { SchematicComponent } from './schematic/schematic';
 import { WorkOrderStore } from './work-order-store';
 
+/**
+ * The schematic draws the timer's NO and NC contacts with different commons; on the class timer
+ * both come out of 15.
+ */
+const SHARED_COMMON = 'sus contactos NA y NC salen los dos del común 15';
+
 /** The open work order: its schematic, what it needs, and the check of the panel. */
 @Component({
   selector: 'app-work-order',
@@ -38,6 +44,7 @@ export class WorkOrderComponent {
       const details = [
         ...(device.added ? ['de la alimentación'] : []),
         ...(device.delayS === null ? [] : [seconds(device.delayS)]),
+        ...(device.sharedCommon ? [SHARED_COMMON] : []),
       ];
       return [
         {

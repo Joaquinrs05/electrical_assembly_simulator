@@ -18,6 +18,17 @@ export type ElementKind =
   | 'sensor-2w'
   | 'sensor-3w';
 
+/** Kinds of parts whose two ends join when they are closed; a three-wire sensor joins + and S. */
+export const CONDUCTING: readonly ElementKind[] = [
+  'breaker-pole',
+  'main-pole',
+  'contact',
+  'timed-contact',
+  'button',
+  'sensor-2w',
+  'sensor-3w',
+];
+
 /**
  * One part of a schematic device, before the parts are grouped into devices: it carries the
  * device's name. Its nets follow the order of its pins.
@@ -98,4 +109,10 @@ export function partsOf(placed: SchematicSymbol, symbol: number): Part[] {
 function delayOf(settings: readonly string[]): number | null {
   const seconds = Number(settings.at(-1));
   return settings.length > 0 && Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
+
+/** The two nets a conducting part joins when it is closed; a three-wire sensor joins + and S. */
+export function conductingEnds(part: Part): readonly [number, number] {
+  const out = part.kind === 'sensor-3w' ? part.nets[2] : part.nets[1];
+  return [part.nets[0] ?? -1, out ?? -1];
 }
