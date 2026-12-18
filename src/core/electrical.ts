@@ -19,6 +19,11 @@ export interface ActuatorDef {
   readonly kind: ActuatorKind;
   /** Name shown in the UI, in Spanish. */
   readonly name: string;
+  /**
+   * Actuators of one group are positions of one knob: switching one on lets go of the others, like
+   * the two sides of a three-position selector.
+   */
+  readonly group?: string;
 }
 
 /** A lamp lights up; a coil pulls in its contacts; a sensor's electronics wake up and can switch its output. */

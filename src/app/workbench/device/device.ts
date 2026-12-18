@@ -22,6 +22,10 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'terminal-block-pe': '#3f9a4a',
   'np9-green': '#f3f3ef',
   'np9-red': '#f3f3ef',
+  'selector-2p': '#f3f3ef',
+  'selector-3p': '#f3f3ef',
+  'selector-key': '#f3f3ef',
+  'limit-switch': '#6d7f8f',
   'nd9-24v': '#f3f3ef',
   'jd9-230v': '#f1f1ed',
   'nd9-230v': '#f3f3ef',
@@ -206,6 +210,18 @@ export class DeviceComponent {
   protected hold(event: Event): void {
     event.stopPropagation();
   }
+
+  /** Where a selector's knob points, in degrees: −45 at I (or 0 on two positions), 45 at II or I. */
+  protected readonly knobAngle = computed(() => {
+    const actuated = this.state().actuated;
+    if (actuated.includes('left')) {
+      return -45;
+    }
+    if (actuated.includes('right') || actuated.includes('turn')) {
+      return 45;
+    }
+    return this.def().type === 'selector-3p' ? 0 : -45;
+  });
 
   protected isOn(actuator: string): boolean {
     return this.state().actuated.includes(actuator);

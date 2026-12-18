@@ -414,3 +414,52 @@
     fill: #4a3a10;
   }
 }
+
+.knob-face {
+  fill: #2a2d31;
+}
+
+.knob-bar {
+  fill: #f3f3ef;
+}
+
+.key {
+  fill: #c9a227;
+  pointer-events: none;
+}
+
+.knob {
+  pointer-events: none;
+  transition: transform 120ms ease-out;
+}
+
+.knob-mark {
+  fill: var(--ink-soft);
+  font-size: 3.4px;
+  font-weight: 700;
+}
+
+.knob-hit,
+.limit-hit {
+  fill: transparent;
+}
+
+.limit-head {
+  fill: #e4e5e1;
+}
+
+.lever-arm {
+  pointer-events: none;
+  stroke: #3a3f44;
+  stroke-width: 2;
+  transform-origin: 15px 10px;
+  transition: transform 100ms ease-out;
+
+  &.pressed {
+    transform: rotate(25deg);
+  }
+}
+
+.roller {
+  fill: #1f2124;
+}

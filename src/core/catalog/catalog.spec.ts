@@ -89,13 +89,10 @@ describe('catalog', () => {
     expect(ids('np9-red')).toEqual(expect.arrayContaining(['11', '12', 'X1', 'X2']));
   });
 
-  it('mounts the station, the mains feed and the sensors on the plate, the rest on a rail', () => {
+  it('mounts the station, the mains feed, the sensors and the limit switch on the plate, the rest on a rail', () => {
+    const onPlate = ['push-button-station', 'mains-feed', 'sensor-2w', 'sensor-3w', 'limit-switch'];
     for (const type of ALL_TYPES) {
-      const expected = ['push-button-station', 'mains-feed', 'sensor-2w', 'sensor-3w'].includes(
-        type,
-      )
-        ? 'plate'
-        : 'rail';
+      const expected = onPlate.includes(type) ? 'plate' : 'rail';
       expect(deviceDef(type).mounting.kind).toBe(expected);
     }
   });
