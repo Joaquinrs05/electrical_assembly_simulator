@@ -85,4 +85,28 @@ describe('LogoEditorComponent', () => {
     expect(element.querySelectorAll('app-logo-editor .block')).toHaveLength(0);
     expect(element.querySelector('app-panel g[app-device]')).not.toBeNull();
   });
+
+  it('fills the screen and zooms the canvas with its buttons and with Ctrl and the wheel', async () => {
+    const { element, click, button } = await render();
+    await click(button('Programar U1'));
+    const zoomIn = element.querySelector('app-logo-editor [aria-label="Acercar"]');
+    const svg = element.querySelector('app-logo-editor svg');
+    const width = () => Number(svg?.getAttribute('width'));
+    const start = width();
+    expect(button('100 %')).toBeDefined();
+    await click(zoomIn);
+    expect(button('125 %')).toBeDefined();
+    expect(width()).toBeGreaterThan(start);
+    await click(button('125 %'));
+    expect(width()).toBe(start);
+    const scroller = element.querySelector('app-logo-editor .scroller');
+    scroller?.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: 100, ctrlKey: true, cancelable: true }),
+    );
+    await click(null);
+    expect(width()).toBeLessThan(start);
+    scroller?.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, cancelable: true }));
+    await click(null);
+    expect(button('80 %')).toBeDefined();
+  });
 });
