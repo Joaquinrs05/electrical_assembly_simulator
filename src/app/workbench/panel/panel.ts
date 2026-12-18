@@ -1,10 +1,9 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import {
-  CLASS_PANEL,
-  RAIL_WIDTH,
   deviceBox,
   deviceDef,
   keepOnPlate,
+  panelOf,
   setRoute,
   wireRoutes,
   type Assembly,
@@ -19,8 +18,10 @@ import { SimulationStore } from '../simulation-store';
 import { WorkOrderStore } from '../work-order/work-order-store';
 import { LIVE_STYLE } from '../texts';
 import { DeviceComponent } from '../device/device';
+import { PlateComponent } from '../plate/plate';
 import { RouteHandlesComponent } from '../route-handles/route-handles';
 import { WireComponent } from '../wire/wire';
+import { LayoutEditor } from './layout-editor';
 import { PanelPicks } from './panel-picks';
 import { deviceViews, jumperViews, wireEnd, wireViews } from './scene';
 import {
@@ -31,7 +32,7 @@ import {
   type Gesture,
   type Pinch,
 } from './gestures';
-import { FULL_VIEW, distance, panned, screenMatrix, toPlate, zoomed } from './view';
+import { distance, fullView, panned, screenMatrix, toPlate, zoomed } from './view';
 
 const ZOOM_STEP = 1.25;
 /** A press that moves less than this, in pixels, is a tap, not a drag. */
@@ -47,6 +48,7 @@ const TAP_TOLERANCE_PX = 10;
   imports: [
     DeviceComponent,
     MultimeterComponent,
+    PlateComponent,
     ProbesComponent,
     RouteHandlesComponent,
     WireComponent,
@@ -65,11 +67,10 @@ export class PanelComponent {
   private readonly workOrders = inject(WorkOrderStore);
   protected readonly meter = inject(MultimeterStore);
   protected readonly picks = inject(PanelPicks);
-  protected readonly panel = CLASS_PANEL;
+  private readonly layoutEditor = inject(LayoutEditor);
   protected readonly legend = Object.values(LIVE_STYLE);
-  protected readonly railHalf = RAIL_WIDTH / 2;
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
-  private readonly view = signal<Box>(FULL_VIEW);
+  private readonly view = signal<Box>(fullView(this.store.layout()));
   private readonly pointer = signal<Point | null>(null);
   private readonly gesture = signal<Gesture | null>(null);
   private readonly touches = new Map<number, Point>();
@@ -90,9 +91,9 @@ export class PanelComponent {
     return this.store.previewMove(gesture.id, centreOf(gesture, pointer, this.store.assembly()));
   });
 
-  /** The assembly as drawn: the real one, with a dragged device at its preview position. */
+  /** The assembly as drawn: the real one, or as a dragged rail, duct or device leaves it. */
   protected readonly shown = computed<Assembly>(() => {
-    const assembly = this.store.assembly();
+    const assembly = this.layoutEditor.preview() ?? this.store.assembly();
     const preview = this.dragPreview();
     if (preview === null) {
       return assembly;
@@ -100,6 +101,9 @@ export class PanelComponent {
     const devices = assembly.devices.map((device) => (device.id === preview.id ? preview : device));
     return { ...assembly, devices };
   });
+
+  /** The plate as drawn, with its rails and ducts. */
+  protected readonly plate = computed(() => panelOf(this.shown()));
 
   protected readonly devices = computed(() =>
     deviceViews(this.shown(), {
@@ -118,7 +122,7 @@ export class PanelComponent {
       selection: this.store.selection(),
       describe: (ref) => this.store.describe(ref),
       liveAt: (ref) => (showVoltage ? this.simulation.potentialAt(ref) : null),
-      routes: wireRoutes(this.shown(), this.store.layout()),
+      routes: wireRoutes(this.shown(), this.plate()),
     });
   });
 
@@ -135,7 +139,7 @@ export class PanelComponent {
     const device = pointer === null ? null : this.store.previewPlacement(pointer);
     return device === null
       ? null
-      : { def: deviceDef(device.type), box: deviceBox(device), label: device.label };
+      : { def: deviceDef(device.type), box: deviceBox(device, this.plate()), label: device.label };
   });
 
   /** A dashed line from the first terminal of a wire to the pointer. */
@@ -249,7 +253,7 @@ export class PanelComponent {
   }
 
   protected showAll(): void {
-    this.view.set(FULL_VIEW);
+    this.view.set(fullView(this.plate()));
   }
 
   protected hold(event: Event): void {
@@ -258,7 +262,7 @@ export class PanelComponent {
 
   /** Places a wire through the bends it was dragged to. */
   protected route(id: string, bends: Point[]): void {
-    this.store.change((assembly) => setRoute(assembly, id, keepOnPlate(bends, this.panel)));
+    this.store.change((assembly) => setRoute(assembly, id, keepOnPlate(bends, this.plate())));
   }
 
   protected selectJumper(id: string, event: Event): void {

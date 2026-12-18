@@ -1,6 +1,6 @@
 import { overloadedTerminals } from './assembly';
 import { deviceDef } from './catalog';
-import { fittedPanel, type Duct, type PanelDef } from './geometry';
+import { panelOf, type Duct, type PanelDef } from './geometry';
 import { buildNets, sameNet, terminalKey } from './nets';
 import { wireRoutes } from './routing';
 import { INITIAL_SIM, actuate, plugIn, simulate } from './simulator';
@@ -27,7 +27,7 @@ const LOOSE_STRETCH = 15;
  */
 export function reviewWorkmanship(
   assembly: Assembly,
-  panel: PanelDef = fittedPanel(assembly.extras),
+  panel: PanelDef = panelOf(assembly),
 ): WorkmanshipIssue[] {
   return [
     ...overloadedTerminals(assembly).map((entry): WorkmanshipIssue => ({

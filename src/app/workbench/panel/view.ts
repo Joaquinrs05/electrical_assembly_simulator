@@ -1,18 +1,23 @@
-import { CLASS_PANEL, type Box, type Point } from '../../../core';
+import { PLATE_LIMITS, type Box, type Point } from '../../../core';
 
 const MARGIN = 20;
+/** Under the plate, room for the zoom buttons, so they do not cover the plate's corner. */
+const FOOT = 60;
 
 /** The whole plate with a small margin around it. */
-export const FULL_VIEW: Box = {
-  x: -MARGIN,
-  y: -MARGIN,
-  width: CLASS_PANEL.width + 2 * MARGIN,
-  height: CLASS_PANEL.height + 2 * MARGIN,
-};
+export function fullView(plate: { readonly width: number; readonly height: number }): Box {
+  return {
+    x: -MARGIN,
+    y: -MARGIN,
+    width: plate.width + 2 * MARGIN,
+    height: plate.height + MARGIN + FOOT,
+  };
+}
 
 /** Narrowest view, in millimetres: about four DIN modules across a phone screen. */
 export const MIN_VIEW_WIDTH = 80;
-export const MAX_VIEW_WIDTH = FULL_VIEW.width * 1.5;
+/** Widest view, in millimetres: the largest plate with room around it. */
+export const MAX_VIEW_WIDTH = (PLATE_LIMITS.max.width + 2 * MARGIN) * 1.5;
 
 /** The view scaled by `factor` (above 1 zooms out) around `centre`, which stays where it is on screen. */
 export function zoomed(view: Box, factor: number, centre: Point): Box {
@@ -37,12 +42,12 @@ export function distance(a: Point, b: Point): number {
 }
 
 /** The SVG's screen matrix, or `null` where the browser cannot tell (as in tests). */
-export function screenMatrix(svg: SVGSVGElement): DOMMatrix | null {
+export function screenMatrix(svg: SVGGraphicsElement): DOMMatrix | null {
   return typeof svg.getScreenCTM === 'function' ? svg.getScreenCTM() : null;
 }
 
 /** A screen point in the SVG's user units, the plate's millimetres, or `null` if unknown. */
-export function toPlate(svg: SVGSVGElement, client: Point): Point | null {
+export function toPlate(svg: SVGGraphicsElement, client: Point): Point | null {
   const matrix = screenMatrix(svg)?.inverse();
   if (matrix === undefined) {
     return null;

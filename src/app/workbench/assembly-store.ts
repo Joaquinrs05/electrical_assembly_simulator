@@ -5,15 +5,12 @@ import {
   addJumper,
   addWire,
   deviceDef,
-  fittedPanel,
+  panelOf,
   loadProgram,
   mountForDrop,
   moveDevice,
   overloadedTerminals,
   parseAssembly,
-  removeDevice,
-  removeJumper,
-  removeWire,
   renameDevice,
   serializeAssembly,
   setDelay,
@@ -31,6 +28,9 @@ import {
   type LogoProgram,
 } from '../../core';
 import { NoticeBoard } from './notice-board';
+import { removeSelected, type Pending, type Selection } from './selection';
+
+export type { Pending, Selection } from './selection';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
 
 /** Where the assembly is kept between visits: `localStorage` in the browser, a fake in tests. */
@@ -45,17 +45,6 @@ export const STORAGE_KEY = 'simulador-montaje/assembly';
 
 /** A new panel: nothing on it but the mains feed. */
 const NEW_PANEL = withFeed(EMPTY_ASSEMBLY);
-
-/** What is selected on the panel. */
-export interface Selection {
-  readonly kind: 'device' | 'wire' | 'jumper';
-  readonly id: string;
-}
-
-/** The first end of a wire or a jumper, waiting for the second one. */
-export type Pending =
-  | { readonly kind: 'terminal'; readonly ref: TerminalRef }
-  | { readonly kind: 'slot'; readonly device: string };
 
 /**
  * The assembly being built, and everything the user is doing to build it. Saved on every change.
@@ -82,8 +71,8 @@ export class AssemblyStore {
   readonly locked = computed(() => this.lockReason() !== null);
   readonly wireColor = signal<WireColor>('black');
   readonly overloaded = computed(() => overloadedTerminals(this.state()));
-  /** The plate with the rails and ducts fitted on it. */
-  readonly layout = computed(() => fittedPanel(this.state().extras));
+  /** The plate, with its rails and ducts. */
+  readonly layout = computed(() => panelOf(this.state()));
   /** Whether the user has placed anything yet (the mains feed is always there). */
   readonly empty = computed(() =>
     this.state().devices.every((device) => deviceDef(device.type).fixed === true),
@@ -245,8 +234,7 @@ export class AssemblyStore {
     if (selection === null || !this.editable()) {
       return;
     }
-    const removers = { device: removeDevice, wire: removeWire, jumper: removeJumper };
-    if (this.apply(removers[selection.kind](this.state(), selection.id))) {
+    if (this.apply(removeSelected(this.state(), selection))) {
       this.selected.set(null);
     }
   }

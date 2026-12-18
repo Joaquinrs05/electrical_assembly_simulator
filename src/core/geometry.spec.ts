@@ -113,9 +113,9 @@ describe('mountForDrop', () => {
 });
 
 describe('CLASS_PANEL', () => {
-  it('has two rails and three ducts inside the plate, pending a check on the real panel', () => {
-    expect(CLASS_PANEL.rails).toHaveLength(2);
-    expect(CLASS_PANEL.ducts).toHaveLength(3);
+  it('has a rail and two ducts inside the plate, pending a check on the real panel', () => {
+    expect(CLASS_PANEL.rails).toHaveLength(1);
+    expect(CLASS_PANEL.ducts).toHaveLength(2);
     expect(CLASS_PANEL.verified).toBe(false);
     for (const rail of CLASS_PANEL.rails) {
       expect(rail.x + rail.length).toBeLessThanOrEqual(CLASS_PANEL.width);

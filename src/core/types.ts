@@ -111,16 +111,28 @@ export interface Jumper {
   readonly to: string;
 }
 
-/** A rail or duct that is not always on the plate: the user fits it from the parts bin. */
-export type PanelExtra = 'lower-rail' | 'second-duct';
+/** A DIN rail that starts at `x` and whose centre line runs at height `y`. */
+export interface Rail {
+  readonly x: number;
+  readonly y: number;
+  readonly length: number;
+}
+
+/** A mounting plate as the user lays it out: its size, its rails and its level cable ducts. */
+export interface PlateLayout {
+  readonly width: number;
+  readonly height: number;
+  readonly rails: readonly Rail[];
+  readonly ducts: readonly Box[];
+}
 
 /** Everything the user has built on the panel. */
 export interface Assembly {
   readonly devices: readonly Device[];
   readonly wires: readonly Wire[];
   readonly jumpers: readonly Jumper[];
-  /** Extra rails and ducts fitted on the plate; none if absent. */
-  readonly extras?: readonly PanelExtra[];
+  /** The plate, its rails and its ducts, as the user laid them out; the class panel if absent. */
+  readonly layout?: PlateLayout;
 }
 
 /** The outcome of an operation that can fail with a known reason. */

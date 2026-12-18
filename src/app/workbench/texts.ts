@@ -13,7 +13,7 @@ export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
   'fixed-device': 'La entrada de red está fija: no se puede mover ni quitar.',
   'wrong-mount': 'Esa pieza no se monta ahí.',
   'out-of-bounds': 'Eso queda fuera del panel.',
-  'no-room': 'No cabe en ese carril: deja hueco o usa el otro carril.',
+  'no-room': 'No cabe en ese carril: deja hueco o usa otro carril.',
   overlap: 'Ahí choca con otra pieza, con un carril o con una canaleta.',
   'unknown-device': 'Esa pieza ya no está en el panel.',
   'unknown-terminal': 'Ese borne no existe.',
@@ -30,9 +30,15 @@ export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
   'invalid-label':
     'La etiqueta lleva letras y números, hasta 12; si la pieza hace varios papeles, sepáralos con «/», como P/M.',
   'duplicate-label': 'Esa etiqueta ya la tiene otra pieza.',
-  'already-fitted': 'Eso ya está puesto en la placa.',
-  'not-fitted': 'Eso no está puesto en la placa.',
-  'rail-in-use': 'Quita antes las piezas de ese carril.',
+  'rail-in-use': 'Hay piezas en esa parte del carril: quítalas o muévelas antes.',
+  'too-short': 'Así queda demasiado corto.',
+  'unknown-rail': 'Ese carril ya no está.',
+  'unknown-duct': 'Esa canaleta ya no está.',
+  'plate-full':
+    'No queda hueco en la placa: agrándala tirando de su esquina de abajo a la derecha.',
+  'duct-size': 'Las canaletas son de 25, 40 o 60 mm.',
+  'plate-too-small': 'La placa no puede quedar más pequeña que lo que tiene encima.',
+  'plate-size': 'La placa va de 300 × 200 mm a 2000 × 1500 mm.',
 };
 
 /** What the user reads when a saved assembly cannot be loaded. */

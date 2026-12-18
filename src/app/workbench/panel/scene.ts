@@ -1,7 +1,9 @@
 import {
   deviceBox,
   deviceDef,
+  panelOf,
   terminalPoint,
+  type PanelDef,
   type Assembly,
   type Box,
   type Device,
@@ -80,10 +82,11 @@ export interface WireOptions {
 
 export function deviceViews(assembly: Assembly, state: SceneState): DeviceView[] {
   const { selection, pending, overloaded, simulation } = state;
+  const panel = panelOf(assembly);
   return assembly.devices.map((device) => ({
     device,
     def: deviceDef(device.type),
-    box: deviceBox(device),
+    box: deviceBox(device, panel),
     selected: isSelected(selection, 'device', device.id),
     pendingTerminal:
       pending?.kind === 'terminal' && pending.ref.device === device.id
@@ -124,8 +127,8 @@ export function jumperViews(assembly: Assembly, selection: Selection | null): Ju
     return [
       {
         id: jumper.id,
-        from: slotCentre(a),
-        to: slotCentre(b),
+        from: slotCentre(a, panelOf(assembly)),
+        to: slotCentre(b, panelOf(assembly)),
         name: `Puente entre ${a.label} y ${b.label}`,
         selected: isSelected(selection, 'jumper', jumper.id),
       },
@@ -139,15 +142,15 @@ export function wireEnd(assembly: Assembly, ref: TerminalRef): WireEnd | null {
   if (device === undefined) {
     return null;
   }
-  const point = terminalPoint(device, ref.terminal);
+  const point = terminalPoint(device, ref.terminal, panelOf(assembly));
   const terminal = deviceDef(device.type).terminals.find(
     (candidate) => candidate.id === ref.terminal,
   );
   return point === undefined || terminal === undefined ? null : { point, side: terminal.side };
 }
 
-function slotCentre(device: Device): Point {
-  const box = deviceBox(device);
+function slotCentre(device: Device, panel: PanelDef): Point {
+  const box = deviceBox(device, panel);
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 

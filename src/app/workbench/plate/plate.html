@@ -1,0 +1,153 @@
+<svg:g>
+  @if (layer() === 'base') {
+    <rect class="plate" [attr.width]="panel().width" [attr.height]="panel().height" rx="3" />
+    <rect
+      class="holes"
+      [attr.width]="panel().width"
+      [attr.height]="panel().height"
+      rx="3"
+      fill="url(#perforation)"
+    />
+
+    @for (rail of panel().rails; track $index) {
+      <g
+        class="rail"
+        [class.selected]="isSelected('rail', $index)"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'Carril DIN ' + ($index + 1)"
+        (pointerdown)="press('rail', $index, $event)"
+        (click)="tap('rail', $index, $event)"
+        (keydown.enter)="store.select({ kind: 'rail', id: '' + $index })"
+      >
+        <title>Carril DIN: tócalo para elegirlo; luego arrástralo o tira de sus extremos</title>
+        <rect
+          class="profile"
+          [attr.x]="rail.x"
+          [attr.y]="rail.y - railHalf"
+          [attr.width]="rail.length"
+          [attr.height]="railHalf * 2"
+        />
+        <rect
+          class="crown"
+          [attr.x]="rail.x"
+          [attr.y]="rail.y - railHalf + 5"
+          [attr.width]="rail.length"
+          [attr.height]="railHalf * 2 - 10"
+        />
+        <line
+          class="slots"
+          [attr.x1]="rail.x + 6"
+          [attr.x2]="rail.x + rail.length - 6"
+          [attr.y1]="rail.y"
+          [attr.y2]="rail.y"
+        />
+      </g>
+    }
+
+    @for (duct of panel().ducts; track $index) {
+      <g
+        class="duct"
+        [class.selected]="isSelected('duct', $index)"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'Canaleta ' + ($index + 1)"
+        (pointerdown)="press('duct', $index, $event)"
+        (click)="tap('duct', $index, $event)"
+        (keydown.enter)="store.select({ kind: 'duct', id: '' + $index })"
+      >
+        <title>Canaleta: tócala para elegirla; luego arrástrala o tira de sus extremos</title>
+        <rect
+          class="body"
+          [attr.x]="duct.x"
+          [attr.y]="duct.y"
+          [attr.width]="duct.width"
+          [attr.height]="duct.height"
+        />
+        <rect
+          class="channel"
+          [attr.x]="duct.x"
+          [attr.y]="duct.y + duct.height / 4"
+          [attr.width]="duct.width"
+          [attr.height]="duct.height / 2"
+        />
+        <line
+          class="gaps"
+          [attr.stroke-width]="duct.height / 4"
+          [attr.x1]="duct.x + 4"
+          [attr.x2]="duct.x + duct.width"
+          [attr.y1]="duct.y + duct.height / 8"
+          [attr.y2]="duct.y + duct.height / 8"
+        />
+        <line
+          class="gaps"
+          [attr.stroke-width]="duct.height / 4"
+          [attr.x1]="duct.x + 4"
+          [attr.x2]="duct.x + duct.width"
+          [attr.y1]="duct.y + (duct.height * 7) / 8"
+          [attr.y2]="duct.y + (duct.height * 7) / 8"
+        />
+      </g>
+    }
+  } @else {
+    @if (grips(); as selected) {
+      <rect
+        class="outline"
+        [attr.x]="selected.box.x"
+        [attr.y]="selected.box.y"
+        [attr.width]="selected.box.width"
+        [attr.height]="selected.box.height"
+      />
+      <rect
+        class="grip end"
+        role="button"
+        aria-label="Tirar del principio"
+        [attr.x]="selected.box.x - grip / 2"
+        [attr.y]="selected.box.y"
+        [attr.width]="grip"
+        [attr.height]="selected.box.height"
+        (pointerdown)="grab({ kind: selected.kind, index: selected.index, part: 'start' }, $event)"
+      />
+      <rect
+        class="grip end"
+        role="button"
+        aria-label="Tirar del final"
+        [attr.x]="selected.box.x + selected.box.width - grip / 2"
+        [attr.y]="selected.box.y"
+        [attr.width]="grip"
+        [attr.height]="selected.box.height"
+        (pointerdown)="grab({ kind: selected.kind, index: selected.index, part: 'end' }, $event)"
+      />
+    }
+    @if (!store.locked()) {
+      <path
+        class="grip corner"
+        role="button"
+        aria-label="Cambiar el tamaño de la placa"
+        [attr.d]="
+          'M ' +
+          panel().width +
+          ' ' +
+          (panel().height - 2 * grip) +
+          ' L ' +
+          panel().width +
+          ' ' +
+          panel().height +
+          ' L ' +
+          (panel().width - 2 * grip) +
+          ' ' +
+          panel().height +
+          ' Z'
+        "
+        (pointerdown)="grab({ kind: 'plate' }, $event)"
+      >
+        <title>Tira de la esquina para cambiar el tamaño de la placa ({{ size() }})</title>
+      </path>
+    }
+    @if (editor.dragging()?.kind === 'plate') {
+      <text class="size" [attr.x]="panel().width - 2 * grip - 6" [attr.y]="panel().height - 8">
+        {{ size() }}
+      </text>
+    }
+  }
+</svg:g>

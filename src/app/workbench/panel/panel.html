@@ -21,73 +21,7 @@
     </pattern>
   </defs>
 
-  <rect class="plate" [attr.width]="panel.width" [attr.height]="panel.height" rx="3" />
-  <rect
-    class="holes"
-    [attr.width]="panel.width"
-    [attr.height]="panel.height"
-    rx="3"
-    fill="url(#perforation)"
-  />
-
-  @for (rail of store.layout().rails; track $index) {
-    <g class="rail">
-      <rect
-        class="profile"
-        [attr.x]="rail.x"
-        [attr.y]="rail.y - railHalf"
-        [attr.width]="rail.length"
-        [attr.height]="railHalf * 2"
-      />
-      <rect
-        class="crown"
-        [attr.x]="rail.x"
-        [attr.y]="rail.y - railHalf + 5"
-        [attr.width]="rail.length"
-        [attr.height]="railHalf * 2 - 10"
-      />
-      <line
-        class="slots"
-        [attr.x1]="rail.x + 6"
-        [attr.x2]="rail.x + rail.length - 6"
-        [attr.y1]="rail.y"
-        [attr.y2]="rail.y"
-      />
-    </g>
-  }
-
-  @for (duct of store.layout().ducts; track $index) {
-    <g class="duct">
-      <rect
-        class="body"
-        [attr.x]="duct.x"
-        [attr.y]="duct.y"
-        [attr.width]="duct.width"
-        [attr.height]="duct.height"
-      />
-      <rect
-        class="channel"
-        [attr.x]="duct.x"
-        [attr.y]="duct.y + 10"
-        [attr.width]="duct.width"
-        [attr.height]="duct.height - 20"
-      />
-      <line
-        class="gaps"
-        [attr.x1]="duct.x + 4"
-        [attr.x2]="duct.x + duct.width"
-        [attr.y1]="duct.y + 5"
-        [attr.y2]="duct.y + 5"
-      />
-      <line
-        class="gaps"
-        [attr.x1]="duct.x + 4"
-        [attr.x2]="duct.x + duct.width"
-        [attr.y1]="duct.y + duct.height - 5"
-        [attr.y2]="duct.y + duct.height - 5"
-      />
-    </g>
-  }
+  <g app-plate [panel]="plate()" />
 
   @for (item of devices(); track item.device.id) {
     <g
@@ -142,7 +76,7 @@
     />
   }
 
-  @for (duct of store.layout().ducts; track $index) {
+  @for (duct of plate().ducts; track $index) {
     <rect
       class="duct-lid"
       [attr.x]="duct.x"
@@ -185,6 +119,8 @@
   @if (editedWire(); as edited) {
     <g app-route-handles [route]="edited.route" (bendsChange)="route(edited.wire.id, $event)" />
   }
+
+  <g app-plate layer="handles" [panel]="plate()" />
 
   <g app-probes [assembly]="shown()" />
 

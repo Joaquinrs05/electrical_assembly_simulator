@@ -16,50 +16,8 @@
   user-select: none;
 }
 
-.plate {
-  fill: var(--plate);
-}
-
 #perforation circle {
   fill: #15171a;
-}
-
-.rail {
-  pointer-events: none;
-
-  .profile {
-    fill: #959ca2;
-  }
-
-  .crown {
-    fill: #bfc4c8;
-  }
-
-  .slots {
-    stroke: #6c747b;
-    stroke-width: 5.2;
-    stroke-dasharray: 15 10;
-  }
-}
-
-.duct {
-  pointer-events: none;
-
-  .body {
-    fill: var(--duct);
-    stroke: #9a9e9a;
-    stroke-width: 0.5;
-  }
-
-  .channel {
-    fill: #b2b6b2;
-  }
-
-  .gaps {
-    stroke: var(--plate);
-    stroke-width: 10;
-    stroke-dasharray: 2.4 5.6;
-  }
 }
 
 .jumper {

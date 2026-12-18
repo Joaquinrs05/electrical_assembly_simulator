@@ -1,6 +1,7 @@
 import { deviceDef } from './catalog';
 import type { TimerMode } from './electrical';
-import { fittedPanel, type PanelDef } from './geometry';
+import { panelOf, type PanelDef } from './geometry';
+import type { LayoutError } from './layout';
 import { isValidLabel, labelNames } from './labels';
 import { resolveMount, type MountError, type PlaceRequest } from './mounting';
 import {
@@ -57,9 +58,7 @@ export type AssemblyError =
   | 'delay-out-of-range'
   | 'invalid-label'
   | 'duplicate-label'
-  | 'already-fitted'
-  | 'not-fitted'
-  | 'rail-in-use';
+  | LayoutError;
 
 /** The assembly after adding something, and what was added. */
 export interface Added<T> {
@@ -83,7 +82,7 @@ export const MAX_DELAY_S = 600;
 export function addDevice(
   assembly: Assembly,
   request: PlaceRequest,
-  panel: PanelDef = fittedPanel(assembly.extras),
+  panel: PanelDef = panelOf(assembly),
 ): Result<Added<Device>, AssemblyError> {
   if (deviceDef(request.type).fixed === true) {
     return fail('fixed-device');
@@ -110,7 +109,7 @@ export function moveDevice(
   assembly: Assembly,
   id: string,
   at: Mount,
-  panel: PanelDef = fittedPanel(assembly.extras),
+  panel: PanelDef = panelOf(assembly),
 ): Result<Assembly, AssemblyError> {
   const device = assembly.devices.find((candidate) => candidate.id === id);
   if (device === undefined) {

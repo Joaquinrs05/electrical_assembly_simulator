@@ -33,7 +33,7 @@ A LOGO is programmed in the simulator: select it and press «Programar». The ed
 
 ## The class panel
 
-A perforated mounting plate with a cable duct along the top, a DIN rail and a duct under it, and the devices below. A shorter lower rail and a second duct can be fitted from the parts bin when an exercise needs them; without them the lower half of the plate is free for plate devices such as the sensor or the push-button station. The terminal numbering is the usual one, and it is marked as unverified in the catalog until it is checked on the real devices.
+A perforated mounting plate with a cable duct along the top, a DIN rail and a duct under it, and the devices below; the lower half of the plate is free for plate devices such as the sensor or the push-button station. The plate can be laid out as the user likes: rails and ducts are added from the parts bin, a tap chooses one, and then it can be dragged, stretched from either end or taken away (a rail only when it is empty); ducts come in 25, 40 and 60 mm, and the plate is resized from its bottom-right corner. A rail keeps room for its devices, so a duct or another rail cannot go where they clip on. The terminal numbering is the usual one, and it is marked as unverified in the catalog until it is checked on the real devices.
 
 | Device | Terminals | What it does |
 |---|---|---|
@@ -156,6 +156,7 @@ The reader merges the symbols that share a label into one device (coil −K1 and
 src/core/             pure TypeScript + tests
 ├─ types.ts
 ├─ geometry.ts        millimetres, DIN module, the class panel layout
+├─ layout.ts          the plate the user lays out: adding, moving, stretching rails and ducts
 ├─ catalog/           circuit-breaker.ts, power-supply.ts, terminal-block.ts, push-button.ts, relay.ts…
 ├─ assembly.ts        placing devices and running wires
 ├─ nets.ts            union-find
@@ -199,6 +200,7 @@ Each phase leaves something that can already be used.
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Done |
 | F4 · LOGO | The LOGO on the panel, programmed in a visual block editor like LOGO!Soft (LOGO!Soft's `.lsc` files are encrypted, so they cannot be read), its CADe_SIMU symbol, and checking practices 3.1 and 3.2 | Done |
 | F5 · Extras | Multimeter and fault mode, selector switches and limit switch. Reading selectors and limit switches from a `.cad` waits for a schematic that has them; the thermal relay, the motor and offline use were left out | Done |
+| Plate layout | Rails and ducts added, moved and stretched freely, ducts of 25, 40 and 60 mm, a plate of any size; saved assemblies move to format 8, and the old lower rail and second duct become the plate they made | Done |
 
 ## Still to verify on the real panel
 
