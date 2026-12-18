@@ -56,6 +56,23 @@ describe('saved assemblies across versions', () => {
     expect(unused.ok && unused.value.extras).toBeUndefined();
   });
 
+  it('reads the extras listed by versions 5 and 6, which have no LOGO yet', () => {
+    for (const version of [5, 6]) {
+      const text = JSON.stringify({
+        version,
+        devices: [
+          { id: 'd1', type: 'mcb-2p', label: 'Q1', mount: { kind: 'rail', rail: 0, x: 0 } },
+        ],
+        wires: [],
+        jumpers: [],
+        extras: ['second-duct'],
+      });
+      const read = parseAssembly(text);
+      expect(read.ok && read.value.extras).toEqual(['second-duct']);
+      expect(read.ok && read.value.devices[0]?.settings).toBeUndefined();
+    }
+  });
+
   it('refuses devices on a rail that is not fitted, and extras the panel does not have', () => {
     const text = (extras: unknown) =>
       JSON.stringify({

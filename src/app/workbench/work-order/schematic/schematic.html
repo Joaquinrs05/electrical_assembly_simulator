@@ -76,6 +76,13 @@
           <rect x="-1.5" y="2" width="8.5" height="8" />
           <path d="M 2.8 3.6 L 4.8 6 L 2.8 8.4 L 0.8 6 Z" />
         }
+        @case ('logo') {
+          <rect class="logo" x="8" y="3" width="68" height="96" rx="1.5" />
+          <path
+            d="M 12 0 V 3 M 18 0 V 3 M 24 0 V 3 M 30 0 V 3 M 36 0 V 3 M 42 0 V 3 M 54 0 V 3 M 60 0 V 3 M 66 0 V 3 M 72 0 V 3 M 12 99 V 102 M 18 99 V 102 M 30 99 V 102 M 36 99 V 102 M 48 99 V 102 M 54 99 V 102 M 66 99 V 102 M 72 99 V 102"
+          />
+          <text class="note" x="42" y="52">LOGO!</text>
+        }
         @default {
           <path d="M 0 0 V 3.5 M 0 8.5 V 12" />
           @if (item.nc) {

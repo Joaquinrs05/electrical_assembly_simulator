@@ -14,12 +14,14 @@ export type CircuitDeviceKind =
   | 'timer-off'
   | 'lamp'
   | 'sensor-2w'
-  | 'sensor-3w';
+  | 'sensor-3w'
+  | 'logo';
 
 /** A part of a device once its voltage is known. */
 export type RatedPart = Part & { readonly ratedV: number | null };
 
 const RELAYS: readonly DeviceType[] = ['relay-2co', 'relay-3co'];
+const LOGOS: readonly DeviceType[] = ['logo-230rce', 'logo-12-24rce'];
 
 /** The class devices that can play each kind of part. */
 const PART_TYPES: Readonly<Record<ElementKind, (part: RatedPart) => readonly DeviceType[]>> = {
@@ -44,6 +46,8 @@ const PART_TYPES: Readonly<Record<ElementKind, (part: RatedPart) => readonly Dev
     part.ratedV === MAINS_V ? ['nd9-230v', 'jd9-230v'] : ['nd9-24v', 'np9-green', 'np9-red'],
   'sensor-2w': () => ['sensor-2w'],
   'sensor-3w': () => ['sensor-3w'],
+  'logo-cpu': (part) => (part.ratedV === MAINS_V ? ['logo-230rce'] : ['logo-12-24rce']),
+  'logo-output': () => LOGOS,
 };
 
 /** The class devices that can play every part of a device: none if its parts do not fit one device. */
@@ -60,6 +64,7 @@ const PLAIN_KINDS: readonly (readonly [ElementKind, CircuitDeviceKind])[] = [
   ['power-supply', 'power-supply'],
   ['sensor-2w', 'sensor-2w'],
   ['sensor-3w', 'sensor-3w'],
+  ['logo-cpu', 'logo'],
 ];
 
 /** What a device is, from its parts: a coil with main contacts or fed at 230 V is a contactor, and so on. */

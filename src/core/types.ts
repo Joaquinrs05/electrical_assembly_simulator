@@ -1,3 +1,4 @@
+import type { LogoProgram } from './logo/program';
 import type { TimerMode } from './electrical';
 
 /** A point on the panel in millimetres. The origin is the plate's top-left corner and y grows downwards, as in SVG. */
@@ -36,7 +37,9 @@ export type DeviceType =
   | 'contactor'
   | 'timer'
   | 'sensor-2w'
-  | 'sensor-3w';
+  | 'sensor-3w'
+  | 'logo-230rce'
+  | 'logo-12-24rce';
 
 /** A device clipped onto a DIN rail: `x` is its left edge, measured from the start of the rail. */
 export interface RailMount {
@@ -58,6 +61,8 @@ export type Mount = RailMount | PlateMount;
 export interface DeviceSettings {
   readonly delayS?: number;
   readonly mode?: TimerMode;
+  /** The program of a LOGO. */
+  readonly program?: LogoProgram;
 }
 
 /** A device placed on the panel. The `id` is internal and stable; the `label` is what the user sees (Q1, X3, S1…). */

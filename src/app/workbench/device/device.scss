@@ -463,3 +463,44 @@
 .roller {
   fill: #1f2124;
 }
+
+.logo-front {
+  fill: #5f676c;
+}
+
+.logo-screen {
+  fill: #c8d3b8;
+}
+
+.logo-brand,
+.logo-model {
+  fill: #e9ecee;
+  font-size: 4px;
+  font-weight: 700;
+}
+
+.logo-model {
+  font-size: 3px;
+}
+
+.logo-row {
+  fill: #1b2414;
+  font-family: ui-monospace, monospace;
+  font-size: 3.2px;
+}
+
+.logo-bit {
+  fill: none;
+  stroke: #1b2414;
+  stroke-width: 0.3;
+
+  &.on {
+    fill: #1b2414;
+  }
+}
+
+.logo-key {
+  fill: #8e979d;
+  stroke: #3a3f44;
+  stroke-width: 0.3;
+}

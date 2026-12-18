@@ -114,8 +114,8 @@ describe('issue texts', () => {
   });
 
   it('explains why a .cad cannot be opened', () => {
-    expect(cadErrorText({ kind: 'unknown-symbol', code: 10202, label: '-LOGO' })).toBe(
-      'El esquema lleva un LOGO, y el simulador todavía no lo tiene.',
+    expect(cadErrorText({ kind: 'unknown-symbol', code: 1000, label: '-M' })).toBe(
+      'El esquema usa un símbolo que el simulador todavía no conoce (código 1000, -M).',
     );
     expect(cadErrorText({ kind: 'unknown-symbol', code: 1, label: '' })).toBe(
       'El esquema usa un símbolo que el simulador todavía no conoce (código 1).',

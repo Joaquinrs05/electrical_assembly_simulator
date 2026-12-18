@@ -16,7 +16,9 @@ export type ElementKind =
   | 'coil'
   | 'lamp'
   | 'sensor-2w'
-  | 'sensor-3w';
+  | 'sensor-3w'
+  | 'logo-cpu'
+  | 'logo-output';
 
 /** Kinds of parts whose two ends join when they are closed; a three-wire sensor joins + and S. */
 export const CONDUCTING: readonly ElementKind[] = [
@@ -27,6 +29,7 @@ export const CONDUCTING: readonly ElementKind[] = [
   'button',
   'sensor-2w',
   'sensor-3w',
+  'logo-output',
 ];
 
 /**
@@ -56,6 +59,7 @@ interface Split {
 
 /**
  * Symbols that stand for several parts: the single-phase supply gives its line and its neutral;
+ * the LOGO its CPU (supply and inputs) and its four relay outputs;
  * the breaker (pins in file order 1 3 2 4) and the main contacts (1 3 5 2 4 6) one part per pole.
  */
 const SPLITS: Partial<Readonly<Record<SymbolKind, readonly Split[]>>> = {
@@ -66,6 +70,13 @@ const SPLITS: Partial<Readonly<Record<SymbolKind, readonly Split[]>>> = {
   breaker: [
     { kind: 'breaker-pole', pins: [0, 2] },
     { kind: 'breaker-pole', pins: [1, 3] },
+  ],
+  logo: [
+    { kind: 'logo-cpu', pins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
+    { kind: 'logo-output', pins: [10, 11] },
+    { kind: 'logo-output', pins: [12, 13] },
+    { kind: 'logo-output', pins: [14, 15] },
+    { kind: 'logo-output', pins: [16, 17] },
   ],
   'power-contacts': [
     { kind: 'main-pole', pins: [0, 3], contact: 'no' },

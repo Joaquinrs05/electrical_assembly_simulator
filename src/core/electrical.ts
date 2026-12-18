@@ -1,3 +1,5 @@
+import type { LogoMemory } from './logo/scan';
+
 /**
  * What a net can be connected to: the 230 V supply (phase L, neutral N, protective earth PE) and the
  * 24 V DC supply (+24 and 0V). A net that ends up with two of them is a short circuit.
@@ -90,6 +92,15 @@ export interface DeviceState {
   readonly sinceS: number;
   /** The coils that were energized before they last changed. */
   readonly previous: readonly string[];
+  /** A LOGO running its program: what it remembers, its inputs and its outputs; none while unpowered. */
+  readonly logo?: LogoRun;
+}
+
+/** A LOGO's last cycle. */
+export interface LogoRun {
+  readonly memory: LogoMemory;
+  readonly inputs: readonly boolean[];
+  readonly outputs: readonly boolean[];
 }
 
 /** A device nobody has touched yet, whose coils have been off for ever. */

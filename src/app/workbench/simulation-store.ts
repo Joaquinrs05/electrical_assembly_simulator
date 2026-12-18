@@ -13,6 +13,7 @@ import {
   unplug,
   type Breakdown,
   type DeviceState,
+  type LogoProgram,
   type Potential,
   type SimState,
   type Simulation,
@@ -108,6 +109,15 @@ export class SimulationStore {
     if (this.assemblyStore.setTimerMode(device, mode)) {
       this.publish(simulate(this.assemblyStore.assembly(), this.current));
     }
+  }
+
+  /** Loads a program into a LOGO; it can be done with the power on. Returns whether it was loaded. */
+  loadProgram(device: string, program: LogoProgram): boolean {
+    const loaded = this.assemblyStore.loadProgram(device, program);
+    if (loaded) {
+      this.publish(simulate(this.assemblyStore.assembly(), this.current));
+    }
+    return loaded;
   }
 
   /** Turns a timer's function dial to the other function. */

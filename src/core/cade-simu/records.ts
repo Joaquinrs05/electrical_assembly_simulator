@@ -31,7 +31,8 @@ interface Read {
 /**
  * Splits a CADe_SIMU V4.2 file into its records. The file is one line of `*`-separated tokens:
  * a header, then for each record an index, `code#label##name#name#…`, and numbers up to one that
- * ends in `#`. The records end with `$$$`, followed by page settings.
+ * ends in `#`; the LOGO writes its address after that `#`. The records end with `$$$`, followed by
+ * page settings.
  */
 export function readRecords(text: string): Result<CadRecord[], CadError> {
   const tokens = text.split('*');
@@ -61,13 +62,14 @@ function readRecord(tokens: readonly string[], at: number): Read | null {
   const fields: number[] = [];
   for (let index = at + 2; index < tokens.length; index++) {
     const token = tokens[index] ?? '';
-    const value = Number(token.replaceAll('#', '').replaceAll('$', ''));
+    const [number = ''] = token.split('#');
+    const value = Number(number.replaceAll('$', ''));
     if (!Number.isFinite(value)) {
       return null;
     }
     fields.push(value);
     const last = token.includes(END);
-    if (token.endsWith('#') || last) {
+    if (token.includes('#') || last) {
       const record = { ...head, fields };
       return fields.length < MIN_FIELDS ? null : { record, next: index + 1, last };
     }

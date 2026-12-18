@@ -11,6 +11,8 @@ import {
   modeOf,
 } from '../../core';
 import { AssemblyStore } from './assembly-store';
+import { LogoEditorComponent } from './logo-editor/logo-editor';
+import { LogoEditorStore } from './logo-editor/logo-editor-store';
 import { SimulationStore } from './simulation-store';
 import { PanelComponent } from './panel/panel';
 import { PartsBinComponent } from './parts-bin/parts-bin';
@@ -21,7 +23,13 @@ import { WorkOrderStore } from './work-order/work-order-store';
 /** The workbench: parts bin, toolbar, the panel, the open work order and a status line. */
 @Component({
   selector: 'app-workbench-page',
-  imports: [PanelComponent, PartsBinComponent, ToolbarComponent, WorkOrderComponent],
+  imports: [
+    LogoEditorComponent,
+    PanelComponent,
+    PartsBinComponent,
+    ToolbarComponent,
+    WorkOrderComponent,
+  ],
   templateUrl: './workbench-page.html',
   styleUrl: './workbench-page.scss',
   host: {
@@ -33,8 +41,15 @@ export class WorkbenchPage {
   protected readonly store = inject(AssemblyStore);
   protected readonly simulation = inject(SimulationStore);
   protected readonly workOrders = inject(WorkOrderStore);
+  protected readonly logoEditor = inject(LogoEditorStore);
   protected readonly delayRange = { min: MIN_DELAY_S, max: MAX_DELAY_S };
   protected readonly maxLabelLength = MAX_LABEL_LENGTH;
+
+  /** The selected device, if it is a LOGO that can be programmed. */
+  protected readonly selectedLogo = computed(() => {
+    const device = this.selectedDevice();
+    return device !== null && deviceDef(device.type).step !== undefined ? device : null;
+  });
 
   /** The selected device, if it can be renamed (the mains feed cannot). */
   protected readonly selectedDevice = computed(() => {
@@ -134,7 +149,7 @@ export class WorkbenchPage {
   }
 
   protected onKey(event: KeyboardEvent): void {
-    if (event.target instanceof HTMLInputElement) {
+    if (event.target instanceof HTMLInputElement || this.logoEditor.isOpen()) {
       return;
     }
     if (event.key === 'Escape') {

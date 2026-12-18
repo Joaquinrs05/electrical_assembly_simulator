@@ -1,7 +1,9 @@
 import { MAINS_V, DC_V } from '../potentials';
 import type { DeviceType } from '../types';
 import { kindOf, typesOf, type CircuitDeviceKind, type RatedPart } from './devices';
+import type { Nets } from './class-wiring';
 import { CONDUCTING, conductingEnds, partsOf, type ElementKind, type Part } from './parts';
+import { withLogoSupply, withTimerSupply } from './class-wiring';
 import { withSharedTimerCommons } from './timer-commons';
 import type { Schematic } from './schematic';
 
@@ -57,7 +59,9 @@ export function buildCircuit(schematic: Schematic): Circuit {
   joinKind(nets, drawn, 'line');
   joinKind(nets, drawn, 'neutral');
   const supplied = withTimerSupply(withPowerSection(mergeDuplicates(drawn, nets), nets), nets);
-  const { parts, shared } = withSharedTimerCommons(supplied, (net) => nets.find(net));
+  const { parts, shared } = withSharedTimerCommons(withLogoSupply(supplied, nets), (net) =>
+    nets.find(net),
+  );
   const numbering = new Map<number, number>();
   const compact = (net: number): number => {
     const root = nets.find(net);
@@ -168,40 +172,9 @@ function withPowerSection(parts: readonly Part[], nets: NetUnion): Part[] {
 }
 
 /**
- * The class timer starts its off-delay on S and has to be powered for good on A1-A2, so the
- * signal the schematic draws on an off-delay coil's A1 goes to S, and A1 takes the + of the supply
- * its A2 is on (or L, at 230 V).
+ * Rates lamps, coils, sensors and LOGOs at 230 V if closing contacts can bring them the mains,
+ * else 24 V: a LOGO on the mains is a 230RCE, one on the power supply a 12/24RCE.
  */
-function withTimerSupply(parts: readonly Part[], nets: NetUnion): Part[] {
-  return parts.map((part) => {
-    if (part.kind !== 'coil' || part.timer !== 'off-delay') {
-      return part;
-    }
-    const [signal = -1, a2 = -1] = part.nets;
-    const supply = supplyFor(parts, nets, a2);
-    return supply === null
-      ? { ...part, pins: ['S', 'A2'] }
-      : { ...part, pins: ['S', 'A2', 'A1'], nets: [signal, a2, supply] };
-  });
-}
-
-/** The other pole of the supply a net is on: + for 0 V, L after the breaker otherwise. */
-function supplyFor(parts: readonly Part[], nets: NetUnion, net: number): number | null {
-  const psu = parts.find((part) => part.kind === 'power-supply');
-  if (psu !== undefined && nets.same(psu.nets[3] ?? -1, net)) {
-    return psu.nets[2] ?? null;
-  }
-  const line = parts.find((part) => part.kind === 'line')?.nets[0];
-  if (line === undefined) {
-    return null;
-  }
-  const pole = parts.find(
-    (part) => part.kind === 'breaker-pole' && part.nets.some((end) => nets.same(end, line)),
-  );
-  return pole?.nets.find((end) => !nets.same(end, line)) ?? line;
-}
-
-/** Rates lamps, coils and sensors at 230 V if closing contacts can bring them the mains, else 24 V. */
 function rate(parts: readonly Part[], netCount: number): RatedPart[] {
   const paths = new NetUnion(netCount);
   for (const part of parts.filter((candidate) => CONDUCTING.includes(candidate.kind))) {
@@ -212,7 +185,7 @@ function rate(parts: readonly Part[], netCount: number): RatedPart[] {
       .filter((part) => part.kind === 'line' || part.kind === 'neutral')
       .flatMap((part) => part.nets.map((net) => paths.find(net))),
   );
-  const loads: readonly ElementKind[] = ['lamp', 'coil', 'sensor-2w', 'sensor-3w'];
+  const loads: readonly ElementKind[] = ['lamp', 'coil', 'sensor-2w', 'sensor-3w', 'logo-cpu'];
   return parts.map((part) => {
     if (!loads.includes(part.kind)) {
       return { ...part, ratedV: null };
@@ -281,7 +254,7 @@ function deviceOf(
 }
 
 /** Union-find over net numbers, which can grow new nets. */
-class NetUnion {
+class NetUnion implements Nets {
   private readonly parent: number[];
 
   constructor(count: number) {

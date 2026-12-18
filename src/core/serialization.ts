@@ -1,4 +1,5 @@
 import { deviceDef, isDeviceType } from './catalog';
+import { parseProgram } from './logo/program-io';
 import type { TimerMode } from './electrical';
 import { CLASS_PANEL, fittedPanel, type PanelDef } from './geometry';
 import {
@@ -27,9 +28,12 @@ import {
  * Version 5 made the lower rail and the second duct extras the user fits; an older panel keeps
  * the lower rail if devices are on it. Version 6 added the bends of wires placed by hand; older
  * wires simply have none and run through the ducts.
+ * Version 7 added the program of a LOGO to its settings; older panels have no LOGO.
  */
-export const ASSEMBLY_FORMAT_VERSION = 6;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, ASSEMBLY_FORMAT_VERSION];
+export const ASSEMBLY_FORMAT_VERSION = 7;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, ASSEMBLY_FORMAT_VERSION];
+/** The first version that lists the extras fitted on the plate. */
+const EXTRAS_LISTED = 5;
 
 /** The timers of version 3, one device per function, and the function each one is. */
 const OLD_TIMERS: Readonly<Record<string, TimerMode>> = {
@@ -129,7 +133,8 @@ function readExtras(
   const known = [...panel.rails, ...panel.ducts].flatMap((item) =>
     item.extra === undefined ? [] : [item.extra],
   );
-  if (root['version'] === ASSEMBLY_FORMAT_VERSION) {
+  const version = root['version'];
+  if (typeof version === 'number' && version >= EXTRAS_LISTED) {
     const listed = root['extras'] ?? [];
     return Array.isArray(listed) && listed.every((extra) => known.includes(extra as PanelExtra))
       ? (listed as PanelExtra[])
@@ -205,8 +210,8 @@ function readKind(
 }
 
 /**
- * Settings are optional; when present, a delay must be a positive number of seconds and a
- * function one the timer has.
+ * Settings are optional; when present, a delay must be a positive number of seconds, a function
+ * one the timer has, and a program a valid LOGO program.
  */
 function readSettings(value: unknown): DeviceSettings | undefined | null {
   if (value === undefined) {
@@ -216,12 +221,14 @@ function readSettings(value: unknown): DeviceSettings | undefined | null {
     return null;
   }
   const { delayS, mode } = value;
-  if (!isDelay(delayS) || !isMode(mode)) {
+  const program = value['program'] === undefined ? undefined : parseProgram(value['program']);
+  if (!isDelay(delayS) || !isMode(mode) || program === null) {
     return null;
   }
   return {
     ...(delayS === undefined ? {} : { delayS }),
     ...(mode === undefined ? {} : { mode }),
+    ...(program === undefined ? {} : { program }),
   };
 }
 

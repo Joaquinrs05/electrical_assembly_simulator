@@ -25,6 +25,7 @@ export const ASSEMBLY_ERROR_TEXT: Readonly<Record<AssemblyError, string>> = {
   'duplicate-jumper': 'Esas dos bornas ya tienen un puente.',
   'unknown-jumper': 'Ese puente ya no está.',
   'not-a-timer': 'Solo los temporizados tienen tiempo que ajustar.',
+  'not-a-logo': 'Solo un LOGO se puede programar.',
   'delay-out-of-range': 'El tiempo tiene que estar entre 0,1 y 600 segundos.',
   'invalid-label':
     'La etiqueta lleva letras y números, hasta 12; si la pieza hace varios papeles, sepáralos con «/», como P/M.',

@@ -67,6 +67,11 @@ const FITS: Readonly<Record<ElementKind, Fitter>> = {
     slot.kind === 'lamp' && slot.ratedV === element.ratedV ? eitherWay(...ends(slot)) : [],
   'sensor-2w': (_, slot) => (slot.kind === 'sensor-2w' ? eitherWay(...ends(slot)) : []),
   'sensor-3w': (_, slot) => (slot.kind === 'sensor-3w' ? exactly(slot) : []),
+  'logo-cpu': (_, slot) => (slot.kind === 'logo-cpu' ? exactly(slot) : []),
+  'logo-output': (element, slot) =>
+    slot.kind === 'logo-output' && element.pins[0]?.startsWith(`${slot.output ?? ''}.`) === true
+      ? eitherWay(...ends(slot))
+      : [],
 };
 
 /** Every place on a panel device where a part of the schematic could go. */

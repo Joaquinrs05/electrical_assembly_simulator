@@ -319,3 +319,26 @@ export function timerPair(common: 'plus' | 'line'): string {
     ...path([100, 72], [100, 80], [110, 80], [110, 20], [36, 20]),
   );
 }
+
+/**
+ * A LOGO drawn as CADe_SIMU draws it, with P1 left free: S1 brings L to I1, P2 is on N, and Q1
+ * lights H1 from L. The LOGO symbol has no pin names; its origin is at (20, 40).
+ */
+export const LOGO_LAMP = cad(
+  symbol(3000, '-X', [], [10, 10]),
+  symbol(3001, '-X', [], [10, 20]),
+  symbol(10202, 'LOGO', [], [20, 40]),
+  symbol(8000, '-S1', ['13', '14'], [44, 25]),
+  symbol(9008, '-H1', ['X1', 'X2', '0'], [38, 150]),
+  ...path([10, 10], [110, 10]),
+  ...path([10, 20], [110, 20]),
+  junction([38, 20]),
+  ...path([38, 20], [38, 40]),
+  junction([44, 10]),
+  ...path([44, 10], [44, 25]),
+  ...path([44, 37], [44, 40]),
+  junction([32, 10]),
+  ...path([32, 10], [32, 30], [26, 30], [26, 142], [32, 142]),
+  ...path([38, 142], [38, 150]),
+  ...path([38, 162], [38, 170], [110, 170], [110, 20]),
+);

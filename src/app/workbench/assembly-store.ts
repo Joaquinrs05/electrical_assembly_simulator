@@ -6,6 +6,7 @@ import {
   addWire,
   deviceDef,
   fittedPanel,
+  loadProgram,
   mountForDrop,
   moveDevice,
   overloadedTerminals,
@@ -27,6 +28,7 @@ import {
   type TerminalRef,
   type TimerMode,
   type WireColor,
+  type LogoProgram,
 } from '../../core';
 import { NoticeBoard } from './notice-board';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
@@ -265,6 +267,14 @@ export class AssemblyStore {
    */
   setTimerDelay(id: string, delayS: number): boolean {
     return this.apply(setDelay(this.state(), id, delayS));
+  }
+
+  /**
+   * Loads a program into a LOGO. Like a timer's dial it is not wiring, so it is allowed with the
+   * power on, and the LOGO runs the new program at once. Returns whether it was loaded.
+   */
+  loadProgram(id: string, program: LogoProgram): boolean {
+    return this.apply(loadProgram(this.state(), id, program));
   }
 
   /** Turns the function dial of a timer relay, allowed with the power on. Returns whether it was set. */

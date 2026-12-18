@@ -58,6 +58,11 @@ export interface DeviceDef {
   readonly breaker?: { readonly lever: string };
   /** A timer relay: how its contacts follow its coil over time. */
   readonly timer?: TimerDef;
+  /**
+   * A device with a program, like the LOGO: one cycle with what its loads get now, `dtS` seconds
+   * after the last one. The simulation runs it with no time each round, and with time as it passes.
+   */
+  readonly step?: (state: DeviceState, settings: DeviceSettings, dtS: number) => DeviceState;
 }
 
 /** Distance from the top or bottom edge of a modular device to its terminal screws. */

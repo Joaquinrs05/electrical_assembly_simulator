@@ -15,7 +15,9 @@ export type SlotKind =
   | 'button-nc'
   | 'lamp'
   | 'sensor-2w'
-  | 'sensor-3w';
+  | 'sensor-3w'
+  | 'logo-cpu'
+  | 'logo-output';
 
 /**
  * One place of a class device where a part of the schematic can go. Terminals keep a fixed order:
@@ -32,6 +34,8 @@ export interface Slot {
   readonly actuator?: string;
   /** A timer relay's changeover, which switches with the delay. */
   readonly timed?: boolean;
+  /** A LOGO's relay output: Q1, Q2… */
+  readonly output?: string;
 }
 
 function changeover(common: string, nc: string, no: string): Slot {
@@ -52,6 +56,19 @@ const TIMER: readonly Slot[] = [
   { kind: 'trigger', terminals: ['S', 'A2', 'A1'], load: 'S-A2', ratedV: 240 },
   { ...changeover('15', '16', '18'), timed: true },
 ];
+
+/**
+ * A LOGO: its CPU (the two supply terminals, then I1-I8) and each relay output, which takes only
+ * the output of the same number.
+ */
+function logoSlots(plus: string, minus: string): Slot[] {
+  const inputs = Array.from({ length: 8 }, (_, index) => `I${String(index + 1)}`);
+  const outputs = Array.from({ length: 4 }, (_, index): Slot => {
+    const q = `Q${String(index + 1)}`;
+    return { kind: 'logo-output', terminals: [`${q}.1`, `${q}.2`], output: q };
+  });
+  return [{ kind: 'logo-cpu', terminals: [plus, minus, ...inputs] }, ...outputs];
+}
 
 /** The slots of each class device, as their terminals are numbered in the catalog. */
 const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
@@ -110,6 +127,8 @@ const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
   'jd9-230v': [lamp('X1', 'X2', 230)],
   'sensor-2w': [{ kind: 'sensor-2w', terminals: ['BN', 'BU'], actuator: 'target' }],
   'sensor-3w': [{ kind: 'sensor-3w', terminals: ['BN', 'BU', 'BK'], actuator: 'target' }],
+  'logo-230rce': logoSlots('L1', 'N'),
+  'logo-12-24rce': logoSlots('L+', 'M'),
 };
 
 /** The slots of a class device. */

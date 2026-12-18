@@ -2,6 +2,7 @@ import type { Circuit } from '../cade-simu/circuit';
 import { deviceDef } from '../catalog';
 import { INITIAL_SIM, actuate, advance, plugIn, simulate, type Simulation } from '../simulator';
 import type { Assembly, DeviceSettings, DeviceType, Wire } from '../types';
+import { programDelays } from '../logo/program';
 import { modeWanted } from './modes';
 import { terminalsByNet } from './connections';
 import type { Placement } from './placements';
@@ -206,7 +207,10 @@ function delaysOf(circuit: Circuit, assembly: Assembly): number[] {
     const timer = deviceDef(device.type).timer;
     return timer === undefined ? [] : [device.settings?.delayS ?? timer.defaultDelayS];
   });
-  return [...drawn, ...set];
+  const programmed = assembly.devices.flatMap((device) =>
+    device.settings?.program === undefined ? [] : programDelays(device.settings.program),
+  );
+  return [...drawn, ...set, ...programmed];
 }
 
 /** A panel being operated: plugged in with its breakers on, then pressed and left to run. */
