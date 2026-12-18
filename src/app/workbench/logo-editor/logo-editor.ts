@@ -3,6 +3,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { BLOCK_SPECS, blockName, type Block, type BlockKind, type Point } from '../../../core';
 import { toPlate } from '../panel/view';
 import { blockSize, canvasBox, inputPin, linkPath, outputPin } from './block-geometry';
+import { CanvasView } from './canvas-view';
 import { BLOCK_NAME, BLOCK_SYMBOL, NEGATED, PALETTE, PARAM_LABEL, paramsText } from './logo-texts';
 import { LogoEditorStore } from './logo-editor-store';
 
@@ -33,7 +34,8 @@ const IO_KINDS: readonly BlockKind[] = ['input', 'output', 'flag', 'hi', 'lo'];
 export class LogoEditorComponent {
   protected readonly store = inject(LogoEditorStore);
   private readonly document = inject(DOCUMENT);
-  private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
+  private readonly sheet = viewChild.required<ElementRef<SVGGElement>>('sheet');
+  private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
   private readonly drag = signal<Drag | null>(null);
 
@@ -52,9 +54,14 @@ export class LogoEditorComponent {
       );
   });
 
-  protected readonly viewBox = computed(() => {
+  /** Zoom, visible size and dragging of the canvas. */
+  protected readonly canvas = new CanvasView(() => this.area().nativeElement);
+
+  /** The canvas in screen pixels; CSS stretches it to fill the visible area. */
+  protected readonly box = computed(() => {
     const box = canvasBox({ blocks: this.shown() });
-    return `0 0 ${String(box.width)} ${String(box.height)}`;
+    const zoom = this.canvas.zoom();
+    return { width: box.width * zoom, height: box.height * zoom, zoom };
   });
 
   protected readonly blocks = computed(() => {
@@ -128,6 +135,9 @@ export class LogoEditorComponent {
   }
 
   protected onPointerMove(event: PointerEvent): void {
+    if (this.canvas.movePan(event)) {
+      return;
+    }
     const drag = this.drag();
     const point = drag === null ? null : this.toCanvas(event);
     if (drag !== null && point !== null) {
@@ -136,6 +146,7 @@ export class LogoEditorComponent {
   }
 
   protected onPointerUp(): void {
+    this.canvas.endPan();
     const drag = this.drag();
     this.drag.set(null);
     if (drag === null) {
@@ -160,6 +171,12 @@ export class LogoEditorComponent {
   protected pickInput(id: string, pin: number, event: Event): void {
     event.stopPropagation();
     this.store.pickInput(id, pin);
+  }
+
+  /** A press on the empty canvas drops the selection and drags the canvas around. */
+  protected onBackground(event: PointerEvent): void {
+    this.clearSelection();
+    this.canvas.startPan(event);
   }
 
   protected clearSelection(): void {
@@ -226,6 +243,6 @@ export class LogoEditorComponent {
   }
 
   private toCanvas(event: PointerEvent): Point | null {
-    return toPlate(this.svg().nativeElement, { x: event.clientX, y: event.clientY });
+    return toPlate(this.sheet().nativeElement, { x: event.clientX, y: event.clientY });
   }
 }

@@ -37,12 +37,12 @@ export function distance(a: Point, b: Point): number {
 }
 
 /** The SVG's screen matrix, or `null` where the browser cannot tell (as in tests). */
-export function screenMatrix(svg: SVGSVGElement): DOMMatrix | null {
+export function screenMatrix(svg: SVGGraphicsElement): DOMMatrix | null {
   return typeof svg.getScreenCTM === 'function' ? svg.getScreenCTM() : null;
 }
 
 /** A screen point in the SVG's user units, the plate's millimetres, or `null` if unknown. */
-export function toPlate(svg: SVGSVGElement, client: Point): Point | null {
+export function toPlate(svg: SVGGraphicsElement, client: Point): Point | null {
   const matrix = screenMatrix(svg)?.inverse();
   if (matrix === undefined) {
     return null;

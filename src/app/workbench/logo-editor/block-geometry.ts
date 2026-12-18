@@ -77,16 +77,31 @@ function columnOf(kind: BlockKind): number {
   return GATES.includes(kind) ? 24 : 48;
 }
 
-/** The area the blocks take, with a margin, for the canvas to show them all. */
-export function canvasBox(program: LogoProgram): {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-} {
-  const right = program.blocks.map((block) => block.at.x + blockSize(block.kind).width);
-  const bottom = program.blocks.map((block) => block.at.y + blockSize(block.kind).height);
-  return { x: 0, y: 0, width: Math.max(100, ...right) + 8, height: Math.max(70, ...bottom) + 16 };
+/** Room left past the last block, so it can always be dragged further right or down. */
+const ROOM = { x: 24, y: 24 };
+const SMALLEST = { width: 100, height: 70 };
+
+/**
+ * The canvas, in drawing units: the blocks and room past them, so it grows as blocks are dragged
+ * towards its edge. On screen it is stretched to fill at least the visible area.
+ */
+export function canvasBox(program: LogoProgram): { width: number; height: number } {
+  const right = program.blocks.map((block) => block.at.x + blockSize(block.kind).width + ROOM.x);
+  const bottom = program.blocks.map((block) => block.at.y + blockSize(block.kind).height + ROOM.y);
+  return {
+    width: Math.max(SMALLEST.width, ...right),
+    height: Math.max(SMALLEST.height, ...bottom),
+  };
+}
+
+/** Screen pixels per drawing unit: the smallest, the starting and the largest zoom. */
+export const ZOOM = { min: 3, start: 7, max: 18 } as const;
+const ZOOM_STEP = 1.25;
+
+/** The zoom after some steps in (positive) or out (negative), kept within its limits. */
+export function zoomBy(zoom: number, steps: number): number {
+  const next = zoom * ZOOM_STEP ** steps;
+  return Math.min(ZOOM.max, Math.max(ZOOM.min, Math.round(next * 100) / 100));
 }
 
 function n(value: number): string {
