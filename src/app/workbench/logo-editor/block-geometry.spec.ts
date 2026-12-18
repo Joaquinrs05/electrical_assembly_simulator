@@ -7,6 +7,8 @@ import {
   linkPath,
   outputPin,
   snap,
+  zoomBy,
+  ZOOM,
 } from './block-geometry';
 
 describe('block geometry', () => {
@@ -42,9 +44,33 @@ describe('block geometry', () => {
     expect(snap(5.1)).toBe(6);
   });
 
-  it('makes the canvas big enough for every block', () => {
-    expect(canvasBox(EMPTY_PROGRAM)).toEqual({ x: 0, y: 0, width: 108, height: 86 });
+  it('fills the view, and leaves room past the last block to drag it further', () => {
+    expect(canvasBox(EMPTY_PROGRAM, { width: 150, height: 90 })).toEqual({
+      x: 0,
+      y: 0,
+      width: 150,
+      height: 90,
+    });
     const far = addBlock(EMPTY_PROGRAM, 'counter', { x: 200, y: 100 }).program;
-    expect(canvasBox(far)).toEqual({ x: 0, y: 0, width: 226, height: 134 });
+    expect(canvasBox(far, { width: 150, height: 90 })).toEqual({
+      x: 0,
+      y: 0,
+      width: 278,
+      height: 158,
+    });
+    expect(canvasBox(EMPTY_PROGRAM, { width: 0, height: 0 })).toEqual({
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 70,
+    });
+  });
+
+  it('zooms in steps, between a smallest and a largest scale', () => {
+    expect(zoomBy(ZOOM.start, 1)).toBeGreaterThan(ZOOM.start);
+    expect(zoomBy(ZOOM.start, -1)).toBeLessThan(ZOOM.start);
+    expect(zoomBy(ZOOM.start, 50)).toBe(ZOOM.max);
+    expect(zoomBy(ZOOM.start, -50)).toBe(ZOOM.min);
+    expect(zoomBy(zoomBy(ZOOM.start, 1), -1)).toBeCloseTo(ZOOM.start, 1);
   });
 });
