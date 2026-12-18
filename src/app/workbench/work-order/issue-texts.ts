@@ -34,13 +34,9 @@ export function cadErrorText(error: CadError): string {
     case 'empty':
       return 'El .cad no tiene ningún símbolo.';
     case 'unknown-symbol':
-      return error.code === LOGO_CODE
-        ? 'El esquema lleva un LOGO, y el simulador todavía no lo tiene.'
-        : `El esquema usa un símbolo que el simulador todavía no conoce (código ${String(error.code)}${error.label === '' ? '' : `, ${error.label}`}).`;
+      return `El esquema usa un símbolo que el simulador todavía no conoce (código ${String(error.code)}${error.label === '' ? '' : `, ${error.label}`}).`;
   }
 }
-
-const LOGO_CODE = 10202;
 
 const KIND_NAME: Readonly<Record<CircuitDeviceKind, string>> = {
   mains: 'la red',
@@ -54,6 +50,7 @@ const KIND_NAME: Readonly<Record<CircuitDeviceKind, string>> = {
   lamp: 'piloto',
   'sensor-2w': 'detector de 2 hilos',
   'sensor-3w': 'detector de 3 hilos',
+  logo: 'LOGO',
 };
 
 /** The kind of a schematic device, in Spanish. */
@@ -182,6 +179,20 @@ function noSlotText(circuit: Circuit, index: number, panel: string): string {
   return `${panel} no tiene sitio libre para ${partName(element)} de ${deviceName(owner)}.${timerHint}`;
 }
 
+/** How each kind of part is called, from its pins and its contact (NA or NC). */
+const PART_NAME: Readonly<
+  Partial<Record<CircuitElement['kind'], (pins: string, type: string, first: string) => string>>
+> = {
+  contact: (pins, type) => `el contacto ${type} ${pins}`,
+  'timed-contact': (pins, type) => `el contacto temporizado ${type} ${pins}`,
+  'main-pole': (pins) => `el contacto principal ${pins}`,
+  'breaker-pole': (pins) => `el polo ${pins}`,
+  coil: () => 'la bobina',
+  lamp: () => 'la lámpara',
+  'logo-cpu': () => 'la alimentación y las entradas',
+  'logo-output': (_, __, first) => `la salida ${first.split('.')[0] ?? ''}`,
+};
+
 /** A part of a schematic device, in Spanish. */
 export function partName(element: CircuitElement | undefined): string {
   if (element === undefined) {
@@ -189,22 +200,8 @@ export function partName(element: CircuitElement | undefined): string {
   }
   const pins = element.pins.join('-');
   const type = element.contact === 'nc' ? 'NC' : 'NA';
-  switch (element.kind) {
-    case 'contact':
-      return `el contacto ${type} ${pins}`;
-    case 'timed-contact':
-      return `el contacto temporizado ${type} ${pins}`;
-    case 'main-pole':
-      return `el contacto principal ${pins}`;
-    case 'breaker-pole':
-      return `el polo ${pins}`;
-    case 'coil':
-      return 'la bobina';
-    case 'lamp':
-      return 'la lámpara';
-    default:
-      return `el contacto ${pins}`;
-  }
+  const name = PART_NAME[element.kind];
+  return name === undefined ? `el contacto ${pins}` : name(pins, type, element.pins[0] ?? '');
 }
 
 const MODE_TEXT: Readonly<Record<TimerMode, string>> = {

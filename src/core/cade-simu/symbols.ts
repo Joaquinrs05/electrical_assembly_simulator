@@ -14,7 +14,8 @@ export type SymbolKind =
   | 'coil'
   | 'lamp'
   | 'sensor-2w'
-  | 'sensor-3w';
+  | 'sensor-3w'
+  | 'logo';
 
 /** A symbol of the CADe_SIMU library: what it is and where its pins are drawn. */
 export interface SymbolDef {
@@ -36,6 +37,30 @@ const TWO_PINS = [
 function twoPins(kind: SymbolKind, extra: Partial<SymbolDef> = {}): SymbolDef {
   return { kind, pins: TWO_PINS, ...extra };
 }
+
+/**
+ * The LOGO, which the file draws without pin names. Along its top edge P1 and P2 (its supply) and
+ * I1-I8, with a gap after I4; along its bottom edge, 102 lower, the relay outputs Q1-Q4, each with
+ * its terminals 1 and 2. P2, I1, I2, Q1, Q2 and Q3.1 were measured on the class files; the rest
+ * follow the same 6-unit pitch, as the symbol's picture shows.
+ */
+const LOGO_TOP = ['P1', 'P2', 'I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
+const LOGO_TOP_X = [12, 18, 24, 30, 36, 42, 54, 60, 66, 72];
+const LOGO_BOTTOM = ['Q1.1', 'Q1.2', 'Q2.1', 'Q2.2', 'Q3.1', 'Q3.2', 'Q4.1', 'Q4.2'];
+const LOGO_BOTTOM_X = [12, 18, 30, 36, 48, 54, 66, 72];
+const LOGO_HEIGHT = 102;
+
+const LOGO: SymbolDef = {
+  kind: 'logo',
+  pins: [
+    ...LOGO_TOP_X.map((x) => [x, 0] as const),
+    ...LOGO_BOTTOM_X.map((x) => [x, LOGO_HEIGHT] as const),
+  ],
+  names: [...LOGO_TOP, ...LOGO_BOTTOM],
+};
+
+/** Codes of symbols added after the class relay files: the LOGO. */
+export const LOGO_CODE = 10202;
 
 /**
  * The symbols the class schematics use, by code. Every one is drawn upright; the pin offsets were
@@ -131,6 +156,7 @@ export const SYMBOLS: ReadonlyMap<number, SymbolDef> = new Map<number, SymbolDef
       ],
     },
   ],
+  [LOGO_CODE, LOGO],
 ]);
 
 /** Wires: on the + or L line, on the − or N line, and two kinds of plain wire. */

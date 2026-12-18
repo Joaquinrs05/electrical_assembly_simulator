@@ -27,6 +27,8 @@ Modes:
 - **Exam:** you only get the schematic, and it is checked when you hand it in.
 - **Free:** you build whatever you want, with no work order open.
 - **Guided:** shows and marks the next thing to do while you build: a device, a join, then what is untidy.
+
+A LOGO is programmed in the simulator: select it and press «Programar». The editor works like LOGO!Soft: blocks from a palette (AND, OR, NOT, timers, RS, the pulse relay and the counter), joined from an output to an input, a test mode with the inputs switched by hand, and «Guardar en el LOGO». Programs can be exported and imported as JSON.
 - **Fault:** «Meter avería» hides a fault in your own panel: a wire cut inside its insulation, a lamp or coil open, a contact that never closes or one welded closed. You power it, see what fails and find it with the multimeter, which measures volts with the power on and continuity with it off; then you mark the wire or the device. It counts your measurements and your guesses.
 
 ## The class panel
@@ -47,7 +49,7 @@ A perforated mounting plate with a cable duct along the top, a DIN rail and a du
 | Three-wire sensor | BN +, BU −, BK output | Its output gives +24 V while it is powered and detects (PNP assumed) |
 | Selector switches: 0-I, I-0-II and key 0-I (generic) | 13-14, and 23-24 on the three-position one | Stay where they are turned. Not seen on the class panel yet, so their numbering is the usual one |
 | Limit switch with a roller lever (generic) | 13-14 NO, 21-22 NC | Mounted on the plate; acts while its lever is held down |
-| LOGO! 12/24RCE | L+, M, I1-I8, Q1-Q4 (1-2) | Runs the exercise's program |
+| LOGO! 230RCE and LOGO! 12/24RCE (which one the class has is not known yet) | L1, N (or L+, M), I1-I8, Q1-Q4 (Q1.1-Q1.2…) | Runs the program made in the simulator's block editor; its relay outputs follow it. The 230RCE takes 230 V on its supply and inputs, as CADe_SIMU draws it; the 12/24RCE is fed from the power supply |
 
 ## Why build it
 
@@ -127,7 +129,7 @@ It is a switch-level model: it says what is connected to what and what is live, 
 
 The exercises are the course's CADe_SIMU circuits. They are not in this repository: you open your own `.cad` from your computer, and it stays in your browser. The specs use small schematics written for them in the same format.
 
-The reader merges the symbols that share a label into one device (coil −K1 and contact −K1) and joins the wires by their coordinates, so the material and the nets come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Every L and N symbol is the same line and neutral, a breaker drawn twice (over the control and the power circuits) is one device, and when the `.cad` draws no breaker the mains feeds the rest through one, as on the class panel. A lamp that contacts can bring the mains asks for a 230 V pilot. An off-delay timer coil is wired as on the class timer: the signal the schematic draws on its A1 goes to S, and A1 takes the + of its supply for good (or L, at 230 V). The timer's NO and NC timed contacts come out of one common, 15: when the schematic draws them with different commons and one is further down the same branch, the other contact takes its common from there too, as the teacher's correction of an exam does. The material says so beside the timer. LOGO schematics come in F4.
+The reader merges the symbols that share a label into one device (coil −K1 and contact −K1) and joins the wires by their coordinates, so the material and the nets come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Every L and N symbol is the same line and neutral, a breaker drawn twice (over the control and the power circuits) is one device, and when the `.cad` draws no breaker the mains feeds the rest through one, as on the class panel. A lamp that contacts can bring the mains asks for a 230 V pilot. An off-delay timer coil is wired as on the class timer: the signal the schematic draws on its A1 goes to S, and A1 takes the + of its supply for good (or L, at 230 V). The timer's NO and NC timed contacts come out of one common, 15: when the schematic draws them with different commons and one is further down the same branch, the other contact takes its common from there too, as the teacher's correction of an exam does. The material says so beside the timer. A LOGO is its CPU (P1, P2 and I1-I8) and four relay outputs; CADe_SIMU lets it run with P1 free, so P1 takes the other pole of the supply P2 is on, and the LOGO the schematic asks for is the 230RCE on the mains or the 12/24RCE on the power supply.
 
 > [!NOTE]
 > **The `.cad` format (CADe_SIMU V4.2)**
@@ -143,6 +145,7 @@ The reader merges the symbols that share a label into one device (coil −K1 and
 >   - wiring: 4000/4009 wire on +/L and −/N, 4018 and 4019 plain wires, 4001 junction point;
 >   - drawing: 20000 title block.
 > - Pins, all upright: two-pin symbols at (x, y) and (x, y+12); the power supply's L and N at (x, y) and (x+6, y), + and − 18 below; the breaker's 1 and 3 above, 2 and 4 21 below; the main contacts' 1 3 5 above, 2 4 6 12 below; the three-wire sensor's output at (x+9, y+6). A timer coil writes its seconds after its pins: `A1#A2#0#3` is 3 s.
+> - The LOGO (10202) names no pins and writes the address of the real LOGO after the `#` that ends its record. Along its top edge, 12 to 72 right of its origin: P1, P2, I1-I4, a gap, I5-I8, 6 apart; along its bottom edge, 102 below: Q1-Q4, each with its terminals 1 and 2.
 > - Wires join at their ends and at junction points. A wire that reaches the middle of another one, or crosses it, does not join it.
 >
 > All of it was checked on the twelve class files: every wire ends on a pin, and every circuit reads as drawn.
@@ -164,6 +167,7 @@ src/core/             pure TypeScript + tests
 ├─ progress.ts        the best result of each exercise
 ├─ breakdowns.ts      hidden faults for the fault mode
 ├─ multimeter.ts      what the multimeter reads between two terminals
+├─ logo/              LOGO programs: blocks, the scan cycle, editing and saving
 └─ work-order.ts      the open work order and how it is saved
 src/app/              Angular: panel, device, wire, parts bin, work order (schematic,
                       material, result), and the stores (signals)
@@ -193,12 +197,12 @@ Each phase leaves something that can already be used.
 | F2 · Relays | Relays with 2 and 3 changeovers, contactor, on-delay and off-delay timers, two-wire sensor. In free mode, circuits 3 to 8 can be built and tested | Done |
 | F3a · Work orders | CADe_SIMU reader, SVG schematic, materials, connection and function checker, exam mode, errors marked on the schematic and on the panel | Done |
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Done |
-| F4 · LOGO | The LOGO with each exercise's program, and practices 3.1 and 3.2. LOGO!Soft programs (`.lsc`) are encrypted, so they would have to be transcribed | On hold |
+| F4 · LOGO | The LOGO on the panel, programmed in a visual block editor like LOGO!Soft (LOGO!Soft's `.lsc` files are encrypted, so they cannot be read), its CADe_SIMU symbol, and checking practices 3.1 and 3.2 | Done |
 | F5 · Extras | Multimeter and fault mode, selector switches and limit switch. Reading selectors and limit switches from a `.cad` waits for a schematic that has them; the thermal relay, the motor and offline use were left out | Done |
 
 ## Still to verify on the real panel
 
-The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. The selectors and the limit switch are generic until the class ones are seen, and so are their CADe_SIMU codes, which no class schematic uses yet. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so is whether the three-wire sensors are PNP. The timer relay was checked on a photo; its dial has functions A to J, and the simulator offers the two used in class, on-delay and off-delay, without their letters.
+The catalog marks terminal numbering as `verified: false` until it is checked against close-up photos of the relay sockets, NP9 push buttons, ND9 pilot lights, push-button station, power supply and breaker. Which LOGO the class panel has, the 230RCE or the 12/24RCE, and how it is fed there, is not known yet. The selectors and the limit switch are generic until the class ones are seen, and so are their CADe_SIMU codes, which no class schematic uses yet. The wire colour code required in class and the dimensions of the plate, rails and ducts are also pending, and so is whether the three-wire sensors are PNP. The timer relay was checked on a photo; its dial has functions A to J, and the simulator offers the two used in class, on-delay and off-delay, without their letters.
 
 ## Development
 

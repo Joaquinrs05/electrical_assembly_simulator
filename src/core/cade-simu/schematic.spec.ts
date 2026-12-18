@@ -166,10 +166,19 @@ describe('readSchematic: errors', () => {
     }
   });
 
-  it('names a symbol it does not know, such as the LOGO', () => {
-    expect(readSchematic(cad(symbol(10202, '-LOGO', ['L+', 'M'], [10, 10])))).toEqual({
+  it('reads a record that keeps text after its last number, like the LOGO with its address', () => {
+    const logo = symbol(10202, 'LOGO', [], [10, 10]).replace(
+      /0#$/,
+      '4#192.128.000.001 1 4000##########',
+    );
+    const read = readSchematic(cad(logo));
+    expect(read.ok && read.value.symbols.map((placed) => placed.def.kind)).toEqual(['logo']);
+  });
+
+  it('names a symbol it does not know, such as the motor', () => {
+    expect(readSchematic(cad(symbol(1000, '-M', ['U1', 'V1', 'W1', 'PE'], [10, 10])))).toEqual({
       ok: false,
-      error: { kind: 'unknown-symbol', code: 10202, label: '-LOGO' },
+      error: { kind: 'unknown-symbol', code: 1000, label: '-M' },
     });
   });
 
