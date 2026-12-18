@@ -167,3 +167,14 @@ export {
   serializeProgress,
   type Progress,
 } from './progress';
+export {
+  breakdownApplies,
+  isBreakdownAt,
+  parseBreakdownSession,
+  pickBreakdown,
+  serializeBreakdownSession,
+  type Breakdown,
+  type BreakdownGuess,
+  type BreakdownSession,
+} from './breakdowns';
+export { measure, type MeterMode, type MeterReading, type Probes } from './multimeter';

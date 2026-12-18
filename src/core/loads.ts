@@ -1,3 +1,4 @@
+import { loadOpen } from './breakdowns';
 import { deviceDef } from './catalog';
 import type { LoadKind } from './electrical';
 import { voltageAcross, type Evaluation } from './potentials';
@@ -38,9 +39,8 @@ export function readLoads(
   const energized: LoadRef[] = [];
   const burns: Burn[] = [];
   for (const device of assembly.devices) {
-    const { burnt } = deviceState(state, device.id);
     for (const load of deviceDef(device.type).loads ?? []) {
-      if (burnt.includes(load.id)) {
+      if (!intact(state, device.id, load.id)) {
         continue;
       }
       const ref = { device: device.id, load: load.id };
@@ -53,6 +53,12 @@ export function readLoads(
     }
   }
   return { lit, energized, burns };
+}
+
+/** Whether a load can work: it has not burnt out and no breakdown leaves it open. */
+function intact(state: SimState, device: string, load: string): boolean {
+  const { burnt } = deviceState(state, device);
+  return !burnt.includes(load) && !loadOpen(state.breakdowns ?? [], device, load);
 }
 
 /** The state after a reading: burnt loads, and each device's energized coils. A change of coils restarts the device's time count. */

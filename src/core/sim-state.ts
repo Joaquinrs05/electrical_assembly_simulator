@@ -1,3 +1,4 @@
+import type { Breakdown } from './breakdowns';
 import { DEFAULT_DEVICE_STATE, type DeviceState } from './electrical';
 
 /** Everything the user has done to the devices: plugged in or not, buttons, levers, what burnt out. */
@@ -5,6 +6,8 @@ export interface SimState {
   /** The panel's plug is in the socket. */
   readonly supply: boolean;
   readonly devices: Readonly<Record<string, DeviceState>>;
+  /** Hidden faults put into the panel for the user to find; none if absent. */
+  readonly breakdowns?: readonly Breakdown[];
 }
 
 /** Unplugged, with every device untouched. */
