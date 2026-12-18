@@ -44,26 +44,10 @@ describe('block geometry', () => {
     expect(snap(5.1)).toBe(6);
   });
 
-  it('fills the view, and leaves room past the last block to drag it further', () => {
-    expect(canvasBox(EMPTY_PROGRAM, { width: 150, height: 90 })).toEqual({
-      x: 0,
-      y: 0,
-      width: 150,
-      height: 90,
-    });
+  it('takes the blocks and leaves room past the last one to drag it further', () => {
+    expect(canvasBox(EMPTY_PROGRAM)).toEqual({ width: 100, height: 70 });
     const far = addBlock(EMPTY_PROGRAM, 'counter', { x: 200, y: 100 }).program;
-    expect(canvasBox(far, { width: 150, height: 90 })).toEqual({
-      x: 0,
-      y: 0,
-      width: 278,
-      height: 158,
-    });
-    expect(canvasBox(EMPTY_PROGRAM, { width: 0, height: 0 })).toEqual({
-      x: 0,
-      y: 0,
-      width: 100,
-      height: 70,
-    });
+    expect(canvasBox(far)).toEqual({ width: 242, height: 142 });
   });
 
   it('zooms in steps, between a smallest and a largest scale', () => {

@@ -38,8 +38,6 @@
   <div class="canvas">
     <div #area class="scroller" (wheel)="canvas.wheel($event)">
       <svg
-        #svg
-        [attr.viewBox]="box().viewBox"
         [attr.width]="box().width"
         [attr.height]="box().height"
         role="application"
@@ -47,93 +45,100 @@
         (pointerdown)="onBackground($event)"
       >
         <defs>
-          <pattern id="logo-grid" width="4" height="4" patternUnits="userSpaceOnUse">
+          <pattern
+            id="logo-grid"
+            width="4"
+            height="4"
+            patternUnits="userSpaceOnUse"
+            [attr.patternTransform]="'scale(' + box().zoom + ')'"
+          >
             <circle cx="0.5" cy="0.5" r="0.25" />
           </pattern>
         </defs>
         <rect class="grid" width="100%" height="100%" fill="url(#logo-grid)" />
-
-        @for (link of links(); track link.key) {
-          <path
-            class="link"
-            [class.on]="link.on"
-            [class.selected]="link.selected"
-            [attr.d]="link.d"
-          />
-        }
-
-        @for (item of blocks(); track item.block.id) {
-          <g
-            class="block"
-            [class.selected]="item.selected"
-            [class.on]="item.on"
-            [class.io]="item.io"
-            [attr.transform]="'translate(' + item.block.at.x + ' ' + item.block.at.y + ')'"
-          >
-            <text class="name" x="0" y="-1">{{ item.name }}</text>
-            <rect
-              class="body"
-              [attr.width]="item.width"
-              [attr.height]="item.height"
-              rx="0.6"
-              role="button"
-              tabindex="0"
-              [attr.aria-label]="names[item.block.kind] + ' ' + item.name"
-              (pointerdown)="grab(item.block.id, $event)"
-              (keydown.enter)="store.select(item.block.id)"
+        <g #sheet [attr.transform]="'scale(' + box().zoom + ')'">
+          @for (link of links(); track link.key) {
+            <path
+              class="link"
+              [class.on]="link.on"
+              [class.selected]="link.selected"
+              [attr.d]="link.d"
             />
-            <text class="symbol" [attr.x]="item.width / 2" [attr.y]="item.height / 2 + 1.4">
-              {{ item.symbol }}
-            </text>
-            @if (item.negated) {
-              <circle
-                class="negation"
-                [attr.cx]="item.width + 0.9"
-                [attr.cy]="item.height / 2"
-                r="0.9"
+          }
+
+          @for (item of blocks(); track item.block.id) {
+            <g
+              class="block"
+              [class.selected]="item.selected"
+              [class.on]="item.on"
+              [class.io]="item.io"
+              [attr.transform]="'translate(' + item.block.at.x + ' ' + item.block.at.y + ')'"
+            >
+              <text class="name" x="0" y="-1">{{ item.name }}</text>
+              <rect
+                class="body"
+                [attr.width]="item.width"
+                [attr.height]="item.height"
+                rx="0.6"
+                role="button"
+                tabindex="0"
+                [attr.aria-label]="names[item.block.kind] + ' ' + item.name"
+                (pointerdown)="grab(item.block.id, $event)"
+                (keydown.enter)="store.select(item.block.id)"
               />
-            }
-            @for (pin of item.pins; track pin.index) {
-              <line class="pin-line" x1="-2.5" x2="0" [attr.y1]="pin.y" [attr.y2]="pin.y" />
-              @if (!item.io && pin.label.length > 1) {
-                <text class="pin-label" x="0.8" [attr.y]="pin.y + 0.9">{{ pin.label }}</text>
+              <text class="symbol" [attr.x]="item.width / 2" [attr.y]="item.height / 2 + 1.4">
+                {{ item.symbol }}
+              </text>
+              @if (item.negated) {
+                <circle
+                  class="negation"
+                  [attr.cx]="item.width + 0.9"
+                  [attr.cy]="item.height / 2"
+                  r="0.9"
+                />
               }
+              @for (pin of item.pins; track pin.index) {
+                <line class="pin-line" x1="-2.5" x2="0" [attr.y1]="pin.y" [attr.y2]="pin.y" />
+                @if (!item.io && pin.label.length > 1) {
+                  <text class="pin-label" x="0.8" [attr.y]="pin.y + 0.9">{{ pin.label }}</text>
+                }
+                <circle
+                  class="pin input"
+                  cx="-2.5"
+                  [attr.cy]="pin.y"
+                  r="1.3"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-label]="'Entrada ' + pin.label + ' de ' + item.name"
+                  (pointerdown)="pickInput(item.block.id, pin.index, $event)"
+                  (keydown.enter)="pickInput(item.block.id, pin.index, $event)"
+                />
+              }
+              <line
+                class="pin-line"
+                [attr.x1]="item.width"
+                [attr.x2]="item.width + 2.5"
+                [attr.y1]="item.height / 2"
+                [attr.y2]="item.height / 2"
+              />
               <circle
-                class="pin input"
-                cx="-2.5"
-                [attr.cy]="pin.y"
+                class="pin output"
+                [class.pending]="item.pending"
+                [attr.cx]="item.width + 2.5"
+                [attr.cy]="item.height / 2"
                 r="1.3"
                 role="button"
                 tabindex="0"
-                [attr.aria-label]="'Entrada ' + pin.label + ' de ' + item.name"
-                (pointerdown)="pickInput(item.block.id, pin.index, $event)"
-                (keydown.enter)="pickInput(item.block.id, pin.index, $event)"
+                [attr.aria-label]="'Salida de ' + item.name"
+                (pointerdown)="pickOutput(item.block.id, $event)"
+                (keydown.enter)="pickOutput(item.block.id, $event)"
               />
-            }
-            <line
-              class="pin-line"
-              [attr.x1]="item.width"
-              [attr.x2]="item.width + 2.5"
-              [attr.y1]="item.height / 2"
-              [attr.y2]="item.height / 2"
-            />
-            <circle
-              class="pin output"
-              [class.pending]="item.pending"
-              [attr.cx]="item.width + 2.5"
-              [attr.cy]="item.height / 2"
-              r="1.3"
-              role="button"
-              tabindex="0"
-              [attr.aria-label]="'Salida de ' + item.name"
-              (pointerdown)="pickOutput(item.block.id, $event)"
-              (keydown.enter)="pickOutput(item.block.id, $event)"
-            />
-            @if (item.params !== '') {
-              <text class="params" x="0" [attr.y]="item.height + 3">{{ item.params }}</text>
-            }
-          </g>
-        }
+              @if (item.params !== '') {
+                <text class="params" x="0" [attr.y]="item.height + 3">{{ item.params }}</text>
+              }
+            </g>
+          }
+        </g>
       </svg>
     </div>
     <div class="zoom" role="group" aria-label="Zoom">

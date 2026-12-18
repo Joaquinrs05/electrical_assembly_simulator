@@ -34,7 +34,7 @@ const IO_KINDS: readonly BlockKind[] = ['input', 'output', 'flag', 'hi', 'lo'];
 export class LogoEditorComponent {
   protected readonly store = inject(LogoEditorStore);
   private readonly document = inject(DOCUMENT);
-  private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
+  private readonly sheet = viewChild.required<ElementRef<SVGGElement>>('sheet');
   private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
   private readonly drag = signal<Drag | null>(null);
@@ -57,15 +57,11 @@ export class LogoEditorComponent {
   /** Zoom, visible size and dragging of the canvas. */
   protected readonly canvas = new CanvasView(() => this.area().nativeElement);
 
-  /** The canvas: the visible view at least, and past the blocks so they can go further. */
+  /** The canvas in screen pixels; CSS stretches it to fill the visible area. */
   protected readonly box = computed(() => {
-    const box = canvasBox({ blocks: this.shown() }, this.canvas.view());
+    const box = canvasBox({ blocks: this.shown() });
     const zoom = this.canvas.zoom();
-    return {
-      viewBox: `0 0 ${String(box.width)} ${String(box.height)}`,
-      width: box.width * zoom,
-      height: box.height * zoom,
-    };
+    return { width: box.width * zoom, height: box.height * zoom, zoom };
   });
 
   protected readonly blocks = computed(() => {
@@ -247,6 +243,6 @@ export class LogoEditorComponent {
   }
 
   private toCanvas(event: PointerEvent): Point | null {
-    return toPlate(this.svg().nativeElement, { x: event.clientX, y: event.clientY });
+    return toPlate(this.sheet().nativeElement, { x: event.clientX, y: event.clientY });
   }
 }

@@ -78,24 +78,19 @@ function columnOf(kind: BlockKind): number {
 }
 
 /** Room left past the last block, so it can always be dragged further right or down. */
-const ROOM = { x: 60, y: 40 };
+const ROOM = { x: 24, y: 24 };
 const SMALLEST = { width: 100, height: 70 };
 
 /**
- * The canvas: at least the visible view (in drawing units), and past the blocks by a margin, so
- * the canvas grows as blocks are dragged towards its edge.
+ * The canvas, in drawing units: the blocks and room past them, so it grows as blocks are dragged
+ * towards its edge. On screen it is stretched to fill at least the visible area.
  */
-export function canvasBox(
-  program: LogoProgram,
-  view: { readonly width: number; readonly height: number },
-): { x: number; y: number; width: number; height: number } {
+export function canvasBox(program: LogoProgram): { width: number; height: number } {
   const right = program.blocks.map((block) => block.at.x + blockSize(block.kind).width + ROOM.x);
   const bottom = program.blocks.map((block) => block.at.y + blockSize(block.kind).height + ROOM.y);
   return {
-    x: 0,
-    y: 0,
-    width: Math.ceil(Math.max(SMALLEST.width, view.width, ...right)),
-    height: Math.ceil(Math.max(SMALLEST.height, view.height, ...bottom)),
+    width: Math.max(SMALLEST.width, ...right),
+    height: Math.max(SMALLEST.height, ...bottom),
   };
 }
 

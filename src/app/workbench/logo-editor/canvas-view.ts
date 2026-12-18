@@ -1,12 +1,4 @@
-import {
-  DestroyRef,
-  Injector,
-  afterNextRender,
-  computed,
-  inject,
-  signal,
-  type Signal,
-} from '@angular/core';
+import { Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import type { Point } from '../../../core';
 import { ZOOM, zoomBy } from './block-geometry';
 
@@ -16,41 +8,18 @@ interface Pan {
 }
 
 /**
- * How the editor's canvas is looked at: its zoom, the size of the scrolling area that shows it,
- * and dragging the empty canvas around like a sheet of paper. Made in an injection context.
+ * How the editor's canvas is looked at: its zoom, and dragging the empty canvas around like a
+ * sheet of paper. Made in an injection context.
  */
 export class CanvasView {
   /** Screen pixels per drawing unit. */
   readonly zoom = signal<number>(ZOOM.start);
-  /** The visible part of the canvas, in screen pixels. */
-  readonly viewport = signal({ width: 0, height: 0 });
-  /** The visible part of the canvas, in drawing units. */
-  readonly view: Signal<{ width: number; height: number }> = computed(() => ({
-    width: this.viewport().width / this.zoom(),
-    height: this.viewport().height / this.zoom(),
-  }));
   readonly percent = computed(() => Math.round((this.zoom() / ZOOM.start) * 100));
 
   private readonly injector = inject(Injector);
   private pan: Pan | null = null;
 
-  constructor(private readonly area: () => HTMLElement) {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      const element = area();
-      this.measure(element);
-      if (typeof ResizeObserver === 'undefined') {
-        return;
-      }
-      const observer = new ResizeObserver(() => {
-        this.measure(element);
-      });
-      observer.observe(element);
-      destroyRef.onDestroy(() => {
-        observer.disconnect();
-      });
-    });
-  }
+  constructor(private readonly area: () => HTMLElement) {}
 
   /** Zooms in or out by some steps, keeping still the point under the pointer, or the middle. */
   zoomBy(steps: number, client?: Point): void {
@@ -118,9 +87,5 @@ export class CanvasView {
 
   endPan(): void {
     this.pan = null;
-  }
-
-  private measure(element: HTMLElement): void {
-    this.viewport.set({ width: element.clientWidth, height: element.clientHeight });
   }
 }
