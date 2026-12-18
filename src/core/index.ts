@@ -178,3 +178,27 @@ export {
   type BreakdownSession,
 } from './breakdowns';
 export { measure, type MeterMode, type MeterReading, type Probes } from './multimeter';
+export {
+  BLOCK_SPECS,
+  EMPTY_PROGRAM,
+  IO_COUNT,
+  MAX_COUNT,
+  MAX_TIME_S,
+  blockById,
+  blockName,
+  type Block,
+  type BlockKind,
+  type BlockSpec,
+  type LogoProgram,
+} from './logo/program';
+export {
+  addBlock,
+  connect,
+  disconnect,
+  moveBlock,
+  removeBlock,
+  setParam,
+  type ProgramError,
+} from './logo/edit';
+export { PROGRAM_FORMAT_VERSION, parseProgram, serializeProgram } from './logo/program-io';
+export { EMPTY_MEMORY, scan, type LogoMemory, type ScanResult } from './logo/scan';

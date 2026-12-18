@@ -3,6 +3,7 @@ import { CIRCUIT_BREAKER_2P } from './circuit-breaker';
 import { CONTACTOR } from './contactor';
 import type { DeviceDef } from './device-def';
 import { LIMIT_SWITCH } from './limit-switch';
+import { LOGO_12_24RCE, LOGO_230RCE } from './logo';
 import { MAINS_FEED } from './mains-feed';
 import { PILOT_LIGHT_230V, PILOT_LIGHT_24V, PILOT_LIGHT_AMBER } from './pilot-light';
 import { POWER_SUPPLY_24V } from './power-supply';
@@ -49,6 +50,8 @@ export const CATALOG: Readonly<Record<DeviceType, DeviceDef>> = {
   timer: TIMER_RELAY,
   'sensor-2w': SENSOR_2_WIRE,
   'sensor-3w': SENSOR_3_WIRE,
+  'logo-230rce': LOGO_230RCE,
+  'logo-12-24rce': LOGO_12_24RCE,
 };
 
 /** The order in which the parts bin lists the devices. Fixed devices, like the mains feed, are not in it. */
@@ -73,6 +76,8 @@ export const PARTS_BIN: readonly DeviceType[] = [
   'sensor-2w',
   'sensor-3w',
   'limit-switch',
+  'logo-230rce',
+  'logo-12-24rce',
 ];
 
 /** The definition of a kind of device. */

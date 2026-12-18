@@ -37,6 +37,8 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   timer: '#eceae4',
   'sensor-2w': '#c9ced3',
   'sensor-3w': '#c9ced3',
+  'logo-230rce': '#8e979d',
+  'logo-12-24rce': '#8e979d',
 };
 
 const TERMINAL_TEXT_GAP = 5.4;

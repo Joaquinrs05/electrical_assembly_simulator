@@ -4,6 +4,7 @@ import { applyLoads, coilChanges, readLoads, type LoadReading, type LoadRef } fr
 import { terminalKey } from './nets';
 import { evaluate, type Evaluation, type Fault } from './potentials';
 import { deviceState, unplug, withDevice, type SimState } from './sim-state';
+import { outputChanges, stepDevices } from './stepping';
 import type { Assembly, TerminalRef } from './types';
 
 export { actuate, type Actuation } from './actuation';
@@ -90,9 +91,9 @@ export function simulate(assembly: Assembly, state: SimState): Simulation {
       continue;
     }
     const reading = readLoads(assembly, current, evaluation);
-    const next = applyLoads(assembly, current, reading);
+    const next = stepDevices(assembly, applyLoads(assembly, current, reading), 0);
     events.push(...reading.burns.map((burn): SimEvent => ({ kind: 'burnt', ...burn })));
-    changed = coilChanges(assembly, current, next);
+    changed = [...coilChanges(assembly, current, next), ...outputChanges(assembly, current, next)];
     if (changed.length === 0) {
       return solved({ state: next, evaluation, reading, events });
     }
@@ -104,7 +105,7 @@ export function simulate(assembly: Assembly, state: SimState): Simulation {
   return solved({ state: current, evaluation, reading, events });
 }
 
-/** Lets `dtS` seconds go by, which is what timer relays count, and solves the circuit again. */
+/** Lets `dtS` seconds go by, which is what timer relays and programs count, and solves the circuit again. */
 export function advance(assembly: Assembly, state: SimState, dtS: number): Simulation {
   const devices = Object.fromEntries(
     Object.entries(state.devices).map(([id, device]) => [
@@ -112,7 +113,7 @@ export function advance(assembly: Assembly, state: SimState, dtS: number): Simul
       { ...device, sinceS: device.sinceS + dtS },
     ]),
   );
-  return simulate(assembly, { ...state, devices });
+  return simulate(assembly, stepDevices(assembly, { ...state, devices }, dtS));
 }
 
 function clears(assembly: Assembly, state: SimState): boolean {
