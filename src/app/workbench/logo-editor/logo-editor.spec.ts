@@ -63,6 +63,20 @@ describe('LogoEditorComponent', () => {
     expect(element.querySelector('app-logo-editor')).toBeNull();
   });
 
+  it('explains a block when it is added or selected: what it does, its letters and its pins', async () => {
+    const { element, click, button } = await render();
+    await click(button('Programar U1'));
+    const help = () => element.querySelector('.block-help')?.textContent ?? '';
+    expect(button('Estado 0 (lo)')?.title).toContain('Vale siempre 0');
+    await click(button('Estado 0 (lo)'));
+    expect(help()).toContain('lo = low');
+    expect(help()).toContain('Vale siempre 0');
+    await click(button('Relé autoenclavador (RS)'));
+    expect(help()).toContain('R = Reset');
+    const pins = [...element.querySelectorAll('.block-help dt')].map((pin) => pin.textContent);
+    expect(pins).toEqual(['S', 'R']);
+  });
+
   it('edits the parameters of the selected block and deletes it with the key', async () => {
     const { element, click, button, labelled } = await render();
     await click(button('Programar U1'));

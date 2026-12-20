@@ -32,6 +32,7 @@ A LOGO is programmed in the simulator: select it and press «Programar». The ed
 
 The palette has the 63 blocks of LOGO!Soft Comfort V8.3, and each follows the rules of Siemens' LOGO! system manual (7/2022). Analog values only join analog pins, a parameter can take the actual value of another block, and a message can show one, as `{B003}`. The test mode also has the analog inputs, the cursor and function keys, the screen, the LOGO's clock and buttons to skip time ahead. On the panel:
 
+- Selecting a block explains it: what it does, what its letters stand for and what each pin is for.
 - The keys on the LOGO's front are the cursor keys and OK, and its screen shows the message of highest priority.
 - The 12/24RCE reads AI1-AI4 on I7, I8, I1 and I2; the panel only has 24 V, which reads as 1000, like anything over 10 V. The 230RCE has no analog inputs.
 - The function keys F1-F4 only work in the test mode, since they are on a LOGO! TDE that the panel does not have, and AQ1-AQ8 have no terminals, since they need an expansion module.
