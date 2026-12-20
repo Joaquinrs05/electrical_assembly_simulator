@@ -1,13 +1,14 @@
 import type { Link, LoadDef } from '../electrical';
 import { modularTerminals, type DeviceDef } from './device-def';
+import { lampLoad } from './pilot-light';
 
 const SIZE = { width: 18, height: 82 };
 const NUMBERING = {
   source:
-    'Usual contact numbering (NO 13-14, NC 11-12) and a 24 V light X1-X2; pending a photo of the NP9.',
+    'Usual contact numbering (NO 13-14, NC 11-12) and a light X1-X2; pending a photo of the NP9.',
   verified: false,
 };
-const LIGHT: readonly LoadDef[] = [{ id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV: 24 }];
+const LIGHT: readonly LoadDef[] = [lampLoad('X1', 'X2')];
 const BUTTON = [{ id: 'button', kind: 'momentary', name: 'Pulsador' }] as const;
 const NO_CONTACT: readonly Link[] = [['13', '14']];
 const NC_CONTACT: readonly Link[] = [['11', '12']];

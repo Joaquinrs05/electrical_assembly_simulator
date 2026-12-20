@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAINS_FEED_DEVICE } from './assembly';
 import { DEFAULT_DEVICE_STATE } from './electrical';
-import { INITIAL_SIM, deviceState, resetSimulation, simulate, unplug } from './simulator';
+import { deviceState, simulate, unplug } from './simulator';
 import {
   FEED,
   SUPPLY_WIRING,
@@ -18,7 +17,7 @@ import type { Assembly } from './types';
 
 /** Test 1 of the design: an NO push button S1 lights a 24 V pilot light H1. */
 const PILOT_CIRCUIT: Assembly = circuit(
-  [device('S1', 'np9-green'), device('H1', 'nd9-24v')],
+  [device('S1', 'np9-green'), device('H1', 'nd9')],
   ['V1:+V1', 'S1:13'],
   ['S1:14', 'H1:X1'],
   ['H1:X2', 'V1:-V1'],
@@ -127,51 +126,22 @@ describe('simulate: test 2, short circuits', () => {
 });
 
 describe('simulate: test 3, pilot lights and their voltage', () => {
-  /** H1 is a 24 V pilot light wired straight to 230 V after the breaker. */
-  const wrongVoltage = withWires(PILOT_CIRCUIT, ['Q1:2', 'H1:X3'], ['Q1:4', 'H1:X4']);
-
-  it('burns out a 24 V pilot light connected to 230 V', () => {
-    const simulation = simulate(wrongVoltage, powered(wrongVoltage));
-    expect(simulation.events).toContainEqual({
-      kind: 'burnt',
-      device: 'H1',
-      load: 'X3-X4',
-      loadKind: 'lamp',
-      volts: 230,
-      ratedV: 24,
-    });
-    expect(deviceState(simulation.state, 'H1').burnt).toEqual(['X3-X4']);
-  });
-
-  it('keeps it burnt after the mistake is fixed, until the simulation is reset', () => {
-    const burnt = simulate(wrongVoltage, powered(wrongVoltage)).state;
-    const fixed = withWires(PILOT_CIRCUIT, ['V1:+V2', 'H1:X3'], ['H1:X4', 'V1:-V2']);
-    expect(isLit(simulate(fixed, burnt), 'H1', 'X3-X4')).toBe(false);
-    const fresh = powered(fixed);
-    expect(isLit(simulate(fixed, fresh), 'H1', 'X3-X4')).toBe(true);
-    expect(resetSimulation()).toEqual(INITIAL_SIM);
-  });
-
-  it('lights a 230 V pilot light at 230 V but not at 24 V', () => {
-    const mains: Assembly = {
-      devices: [
-        MAINS_FEED_DEVICE,
-        device('Q1', 'mcb-2p'),
-        device('V1', 'psu-24v'),
-        device('H2', 'nd9-230v'),
-      ],
-      wires: wires(
-        ...SUPPLY_WIRING,
-        ['Q1:2', 'H2:X1'],
-        ['Q1:4', 'H2:X2'],
-        ['V1:+V1', 'H2:X3'],
-        ['V1:-V1', 'H2:X4'],
+  it('lights the same pilot light at 24 V and at 230 V, and burns nothing', () => {
+    const both = withWires(
+      circuit(
+        [device('H1', 'nd9'), device('S1', 'np9-green')],
+        ['Q1:2', 'H1:X1'],
+        ['Q1:4', 'H1:X2'],
+        ['V1:+V1', 'H1:X3'],
+        ['V1:-V1', 'H1:X4'],
       ),
-      jumpers: [],
-    };
-    const simulation = simulate(mains, powered(mains));
-    expect(isLit(simulation, 'H2', 'X1-X2')).toBe(true);
-    expect(isLit(simulation, 'H2', 'X3-X4')).toBe(false);
+      ['Q1:2', 'S1:X1'],
+      ['Q1:4', 'S1:X2'],
+    );
+    const simulation = simulate(both, powered(both));
+    expect(isLit(simulation, 'H1', 'X1-X2')).toBe(true);
+    expect(isLit(simulation, 'H1', 'X3-X4')).toBe(true);
+    expect(isLit(simulation, 'S1', 'X1-X2')).toBe(true);
     expect(simulation.events).toEqual([]);
   });
 });

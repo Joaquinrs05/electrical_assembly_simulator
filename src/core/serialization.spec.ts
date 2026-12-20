@@ -103,12 +103,33 @@ describe('serializeAssembly and parseAssembly', () => {
     expect(parseAssembly(serializeAssembly(timed.value))).toEqual({ ok: true, value: timed.value });
   });
 
+  it('reads the 24 V and 230 V pilots of version 9 as the ones for both voltages', () => {
+    const old = (type: string, x: number) => ({
+      id: `${type}-${String(x)}`,
+      type,
+      label: `H${String(x)}`,
+      mount: { kind: 'rail', rail: 0, x },
+    });
+    const text = JSON.stringify({
+      version: 9,
+      devices: [old('nd9-24v', 0), old('nd9-230v', 20), old('jd9-230v', 40)],
+      wires: [],
+      jumpers: [],
+    });
+    const result = parseAssembly(text);
+    expect(result.ok ? result.value.devices.map((device) => device.type) : result.error).toEqual([
+      'nd9',
+      'nd9',
+      'jd9',
+    ]);
+  });
+
   it('refuses text that is not JSON', () => {
     expect(parseAssembly('{ not json')).toEqual({ ok: false, error: 'invalid-json' });
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 10)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 11)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });

@@ -25,7 +25,7 @@ export const START_STOP_DEVICES: readonly Device[] = [
   device('P', 'np9-red'),
   device('M', 'np9-green'),
   device('K1', 'relay-3co'),
-  device('H1', 'nd9-230v'),
+  device('H1', 'nd9'),
 ];
 
 /** The start-stop wired as drawn: K1 11-14 holds it in, K1 21-24 lights H1 from L. */

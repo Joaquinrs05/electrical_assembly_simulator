@@ -193,7 +193,7 @@ describe('saved assemblies across versions', () => {
         jumpers: [],
       }),
     );
-    expect(ASSEMBLY_FORMAT_VERSION).toBe(9);
+    expect(ASSEMBLY_FORMAT_VERSION).toBe(10);
     expect(read.ok && read.value.devices[0]?.settings?.program?.blocks[1]?.inputs).toEqual([
       'B001',
     ]);

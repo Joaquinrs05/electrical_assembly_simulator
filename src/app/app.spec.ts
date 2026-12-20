@@ -2,13 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { START_STOP } from '../core/cade-simu/test-cad';
 import { App } from './app';
 import { ASSEMBLY_STORAGE } from './workbench/assembly-store';
+import { FRAME_SCHEDULER } from './workbench/frame-scheduler';
+import { SimulationStore } from './workbench/simulation-store';
 import { WorkOrderStore } from './workbench/work-order/work-order-store';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [{ provide: ASSEMBLY_STORAGE, useValue: null }],
+      providers: [
+        { provide: ASSEMBLY_STORAGE, useValue: null },
+        { provide: FRAME_SCHEDULER, useValue: null },
+      ],
     }).compileComponents();
   });
 
@@ -35,5 +40,28 @@ describe('App', () => {
     orders.setMode('exam');
     await fixture.whenStable();
     expect(bench()).toBe('Orden de trabajo «Marcha-paro», examen');
+  });
+
+  it('keeps the file actions in the header, and none that changes the panel while it has power', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const buttons = () =>
+      [
+        ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+          'header button',
+        ),
+      ].map((button) => [button.textContent.trim(), button.disabled]);
+    expect(buttons().map(([name]) => name)).toEqual([
+      'Abrir esquema',
+      'Importar',
+      'Exportar',
+      'Vaciar panel',
+    ]);
+    TestBed.inject(SimulationStore).togglePower();
+    await fixture.whenStable();
+    expect(buttons().filter(([, disabled]) => disabled === true)).toEqual([
+      ['Importar', true],
+      ['Vaciar panel', true],
+    ]);
   });
 });

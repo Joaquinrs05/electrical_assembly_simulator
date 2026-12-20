@@ -81,7 +81,7 @@
     <button type="button" (click)="store.cancel()">Cancelar</button>
   }
   @if (simulation.anyBurnt()) {
-    <button type="button" (click)="simulation.replaceBurnt()">Reponer pilotos fundidos</button>
+    <button type="button" (click)="simulation.replaceBurnt()">Reponer lo quemado</button>
   }
   @for (warning of warnings(); track warning) {
     <p class="warning">{{ warning }}</p>

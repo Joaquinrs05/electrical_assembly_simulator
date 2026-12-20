@@ -268,6 +268,38 @@ header {
   }
 }
 
+.block-help {
+  font-size: 0.85rem;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  .sign {
+    padding-left: 0.5rem;
+    border-left: 3px solid #b8923a;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.4rem;
+    margin-bottom: 0.3rem;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
 .message {
   grid-area: message;
   min-height: 2rem;

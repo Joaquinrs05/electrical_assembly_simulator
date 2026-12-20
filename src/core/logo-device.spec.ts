@@ -39,7 +39,7 @@ function at230(program: LogoProgram | undefined): Assembly {
     [
       device('U1', 'logo-230rce', program === undefined ? undefined : { program }),
       device('S1', 'np9-green'),
-      device('H1', 'nd9-230v'),
+      device('H1', 'nd9'),
     ],
     ['Q1:2', 'U1:L1'],
     ['Q1:4', 'U1:N'],
@@ -54,11 +54,7 @@ function at230(program: LogoProgram | undefined): Assembly {
 /** A LOGO 12/24RCE fed from the power supply; S1 brings +24 V to I1; Q1 lights H1 at 24 V. */
 function at24(program: LogoProgram): Assembly {
   return circuit(
-    [
-      device('U1', 'logo-12-24rce', { program }),
-      device('S1', 'np9-green'),
-      device('H1', 'nd9-24v'),
-    ],
+    [device('U1', 'logo-12-24rce', { program }), device('S1', 'np9-green'), device('H1', 'nd9')],
     ['V1:+V1', 'U1:L+'],
     ['V1:-V1', 'U1:M'],
     ['V1:+V2', 'S1:13'],

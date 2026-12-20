@@ -14,10 +14,7 @@ describe('slots', () => {
       expect(terminals).toEqual(expect.arrayContaining([...slot.terminals]));
       if (slot.load !== undefined) {
         const load = def.loads?.find((candidate) => candidate.id === slot.load);
-        expect([load?.a, load?.b, load?.ratedV]).toEqual([
-          ...slot.terminals.slice(0, 2),
-          slot.ratedV,
-        ]);
+        expect([load?.a, load?.b]).toEqual(slot.terminals.slice(0, 2));
       }
       if (slot.actuator !== undefined) {
         expect(def.actuators?.map((actuator) => actuator.id)).toContain(slot.actuator);

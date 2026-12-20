@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.danger {
+  color: var(--signal-red);
+}
+
+@media (width <= 700px) {
+  :host {
+    gap: 0.3rem;
+  }
+
+  button {
+    padding-inline: 0.45rem;
+  }
+
+  .long {
+    display: none;
+  }
+}

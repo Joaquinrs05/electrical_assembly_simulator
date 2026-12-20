@@ -38,7 +38,7 @@ function panel(
       device('Q1', 'mcb-2p'),
       device('LOGO', type, { program: program() }),
       device('S1', 'np9-green'),
-      device('H1', 'nd9-230v'),
+      device('H1', 'nd9'),
     ],
     wires: wires(
       ['feed:L', 'Q1:1'],

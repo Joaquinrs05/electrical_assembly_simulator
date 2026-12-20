@@ -8,7 +8,7 @@ import type { Assembly } from './types';
 /** H1 lights through the given contact of S1, from +24 V. */
 function pilotThrough(type: Parameters<typeof device>[1], from: string, to: string): Assembly {
   return circuit(
-    [device('S1', type), device('H1', 'nd9-24v')],
+    [device('S1', type), device('H1', 'nd9')],
     ['V1:+V1', `S1:${from}`],
     [`S1:${to}`, 'H1:X1'],
     ['H1:X2', 'V1:-V1'],

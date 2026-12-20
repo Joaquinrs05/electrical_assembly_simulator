@@ -25,7 +25,7 @@ function timedSensorPanel(
   signal: readonly [string, string] = ['B1:BK', 'KT1:S'],
 ) {
   return circuit(
-    [device('B1', 'sensor-3w'), device('KT1', 'timer', settings), device('H1', 'nd9-24v')],
+    [device('B1', 'sensor-3w'), device('KT1', 'timer', settings), device('H1', 'nd9')],
     ['V1:+V1', 'B1:BN'],
     ['B1:BU', 'V1:-V1'],
     signal,
@@ -50,10 +50,16 @@ describe('checkAssembly: materials', () => {
     );
   });
 
-  it('refuses a 24 V pilot where the schematic puts the lamp on 230 V', () => {
+  it('refuses a device of another kind under the label of the lamp', () => {
     const result = check(
       START_STOP,
-      startStopPanel({ devices: replacing('H1', device('H1', 'nd9-24v')) }),
+      startStopPanel({
+        devices: replacing('H1', device('H1', 'relay-2co')),
+        without: [
+          ['K1:24', 'H1:X1'],
+          ['H1:X2', 'Q1:4'],
+        ],
+      }),
     );
     expect(result.verdict).toBe('incomplete');
     expect(result.issues).toContainEqual({
@@ -77,7 +83,7 @@ describe('checkAssembly: materials', () => {
     const devices = [
       { ...device('S', 'push-button-station'), label: 'P/M' },
       device('K1', 'relay-3co'),
-      device('H1', 'nd9-230v'),
+      device('H1', 'nd9'),
     ];
     const wiring = [
       ['V1:+V1', 'S:11'],
@@ -172,8 +178,8 @@ describe('checkAssembly: materials', () => {
         device('M', 'np9-green'),
         device('K1', 'relay-3co'),
         device('KT1', 'timer', { delayS: 3, mode: 'on-delay' }),
-        device('H1', 'nd9-24v'),
-        device('H2', 'nd9-24v'),
+        device('H1', 'nd9'),
+        device('H2', 'nd9'),
       ],
       ['V1:+V1', 'M:13'],
       ['M:14', 'K1:A1'],
@@ -197,7 +203,7 @@ describe('checkAssembly: materials', () => {
       device('M', 'np9-green'),
       device('T1', 'timer', { delayS: 3, mode: 'on-delay' }),
       device('T2', 'timer', { delayS: 3, mode: 'on-delay' }),
-      device('L2', 'jd9-230v'),
+      device('L2', 'jd9'),
     ]);
     const result = check(TIMER_TWO_SUPPLIES, panel);
     expect(result.issues.map((issue) => issue.kind)).toContain('no-slot');

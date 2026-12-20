@@ -14,7 +14,7 @@ import type { Assembly } from './types';
 
 /** S1 (NO) lights H1 at 24 V: wires w5 V1:+V1 → S1:13, w6 S1:14 → H1:X1, w7 H1:X2 → V1:−V1. */
 const PILOT: Assembly = circuit(
-  [device('S1', 'np9-green'), device('H1', 'nd9-24v')],
+  [device('S1', 'np9-green'), device('H1', 'nd9')],
   ['V1:+V1', 'S1:13'],
   ['S1:14', 'H1:X1'],
   ['H1:X2', 'V1:-V1'],
@@ -57,7 +57,7 @@ describe('breakdownCandidates', () => {
   const candidates = breakdownCandidates(PILOT);
 
   it('offers every wire, but not the earth', () => {
-    const withEarth = circuit([device('H1', 'nd9-24v')], ['V1:PE', 'H1:X1']);
+    const withEarth = circuit([device('H1', 'nd9')], ['V1:PE', 'H1:X1']);
     expect(candidates).toContainEqual({ kind: 'open-wire', wire: 'w6' });
     expect(breakdownCandidates(withEarth)).not.toContainEqual({ kind: 'open-wire', wire: 'w5' });
   });

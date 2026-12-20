@@ -80,7 +80,7 @@ describe('catalog', () => {
   it('gives modular devices whole DIN modules', () => {
     expect(deviceDef('mcb-2p').width).toBe(2 * DIN_MODULE);
     expect(deviceDef('np9-green').width).toBe(DIN_MODULE);
-    expect(deviceDef('nd9-24v').width).toBe(DIN_MODULE);
+    expect(deviceDef('nd9').width).toBe(DIN_MODULE);
   });
 
   it('numbers the push buttons like their contacts: NO 13-14, NC 11-12, light X1-X2', () => {
@@ -135,31 +135,38 @@ describe('catalog', () => {
     });
   });
 
-  it.each(['nd9-24v', 'nd9-230v'] as const)(
-    '%s lights its upper lamp between the top terminals and its lower lamp between the bottom ones',
-    (type) => {
-      const def = deviceDef(type);
-      const row = (side: string) =>
-        def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
-      expect([row('top'), row('bottom')]).toEqual([
-        ['X1', 'X2'],
-        ['X3', 'X4'],
-      ]);
-      expect(def.loads?.map((load) => [load.a, load.b])).toEqual([
-        ['X1', 'X2'],
-        ['X3', 'X4'],
-      ]);
-    },
-  );
+  it('has a double pilot with its upper lamp on the top terminals and its lower one on the bottom ones', () => {
+    const def = deviceDef('nd9');
+    const row = (side: string) =>
+      def.terminals.filter((terminal) => terminal.side === side).map((terminal) => terminal.id);
+    expect([row('top'), row('bottom')]).toEqual([
+      ['X1', 'X2'],
+      ['X3', 'X4'],
+    ]);
+    expect(def.loads?.map((load) => [load.a, load.b])).toEqual([
+      ['X1', 'X2'],
+      ['X3', 'X4'],
+    ]);
+  });
 
-  it('has the single amber pilot of the class, a 230 V JD9 with one terminal above and one below', () => {
-    const def = deviceDef('jd9-230v');
+  it('has every lamp for both 24 V and 230 V', () => {
+    const lamps = Object.values(CATALOG).flatMap((def) =>
+      (def.loads ?? []).filter((load) => load.kind === 'lamp').map((load) => [def.type, load]),
+    );
+    expect(lamps).toHaveLength(5);
+    for (const [, load] of lamps) {
+      expect(load).toMatchObject({ minV: 24, ratedV: 230 });
+    }
+  });
+
+  it('has the single amber pilot of the class, a JD9 with one terminal above and one below', () => {
+    const def = deviceDef('jd9');
     expect(def.terminals.map((terminal) => [terminal.id, terminal.side])).toEqual([
       ['X1', 'top'],
       ['X2', 'bottom'],
     ]);
-    expect(def.loads).toEqual([{ id: 'X1-X2', kind: 'lamp', a: 'X1', b: 'X2', ratedV: 230 }]);
-    expect(PARTS_BIN).toContain('jd9-230v');
+    expect(def.loads?.map((load) => load.id)).toEqual(['X1-X2']);
+    expect(PARTS_BIN).toContain('jd9');
   });
 
   it.each(['terminal-block', 'terminal-block-pe'] as const)(

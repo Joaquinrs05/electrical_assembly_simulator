@@ -38,7 +38,9 @@
       <details [open]="group.open">
         <summary>{{ group.group }}</summary>
         @for (kind of group.kinds; track kind) {
-          <button type="button" (click)="store.add(kind)">{{ names[kind] }}</button>
+          <button type="button" [title]="helpOf(kind).does" (click)="store.add(kind)">
+            {{ names[kind] }}
+          </button>
         }
       </details>
     } @empty {
@@ -192,6 +194,21 @@
   <aside class="side">
     @if (store.selectedBlock(); as block) {
       <h3>{{ names[block.kind] }} · {{ selectedName() }}</h3>
+      @let help = helpOf(block.kind);
+      <div class="block-help">
+        <p>{{ help.does }}</p>
+        <p class="sign">{{ help.sign }}</p>
+        @if (help.pins.length > 0) {
+          <dl aria-label="Patillas">
+            @for (pin of help.pins; track pin.name) {
+              <div>
+                <dt>{{ pin.name }}</dt>
+                <dd>{{ pin.use }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </div>
       <app-logo-params />
       <button type="button" class="danger" (click)="store.deleteSelected()">Borrar bloque</button>
     } @else if (store.selection()?.kind === 'link') {
@@ -199,9 +216,10 @@
       <button type="button" class="danger" (click)="store.deleteSelected()">Borrar unión</button>
     } @else {
       <p class="help">
-        Pincha un bloque de la paleta para añadirlo y arrástralo. Para unir, pincha la salida de un
-        bloque (a la derecha) y luego una entrada (a la izquierda) de otro. Arrastra el fondo para
-        moverte por el lienzo; Ctrl y la rueda, o los botones de abajo, hacen zoom.
+        Pincha un bloque de la paleta para añadirlo y arrástralo. Con un bloque seleccionado, aquí
+        se explica qué hace. Para unir, pincha la salida de un bloque (a la derecha) y luego una
+        entrada (a la izquierda) de otro. Arrastra el fondo para moverte por el lienzo; Ctrl y la
+        rueda, o los botones de abajo, hacen zoom.
       </p>
     }
 

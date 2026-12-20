@@ -32,6 +32,7 @@ A LOGO is programmed in the simulator: select it and press «Programar». The ed
 
 The palette has the 63 blocks of LOGO!Soft Comfort V8.3, and each follows the rules of Siemens' LOGO! system manual (7/2022). Analog values only join analog pins, a parameter can take the actual value of another block, and a message can show one, as `{B003}`. The test mode also has the analog inputs, the cursor and function keys, the screen, the LOGO's clock and buttons to skip time ahead. On the panel:
 
+- Selecting a block explains it: what it does, what its letters stand for and what each pin is for.
 - The keys on the LOGO's front are the cursor keys and OK, and its screen shows the message of highest priority.
 - The 12/24RCE reads AI1-AI4 on I7, I8, I1 and I2; the panel only has 24 V, which reads as 1000, like anything over 10 V. The 230RCE has no analog inputs.
 - The function keys F1-F4 only work in the test mode, since they are on a LOGO! TDE that the panel does not have, and AQ1-AQ8 have no terminals, since they need an expansion module.
@@ -48,8 +49,8 @@ A perforated mounting plate with a cable duct along the top, a DIN rail and a du
 | Two-pole circuit breaker (Merlin Gerin K60N C10) | 1-2, 3-4 | Switches the 230 V supply on and off; trips on a short circuit |
 | Power supply, 230 V AC → 24 V DC (Omron S8FS-G10024C) | L, N, PE → +V, −V | Gives 24 V when it gets 230 V; protects itself on a short circuit |
 | Feed-through and earth terminal blocks, four clamps | 1 and 3 above, 4 and 2 below | All four clamps are the same point; neighbouring blocks are joined with jumpers |
-| Modular push button with pilot light (CHNT NP9) | 13-14 or 11-12, X1-X2 | The green NO contact closes when pressed and the red NC contact opens; the built-in light works as a separate pilot light |
-| Double pilot light (CHNT ND9) | X1-X2 per light | Lights at its rated voltage (24 V or 230 V); burns out above it |
+| Modular push button with pilot light (CHNT NP9) | 13-14 or 11-12, X1-X2 | The green NO contact closes when pressed and the red NC contact opens; the built-in light works as a separate pilot light, at 24 V or 230 V |
+| Double pilot light (CHNT ND9) and single amber one (JJ EIB JD9) | X1-X2 and X3-X4; X1-X2 | Every light of the simulator takes 24 V and 230 V alike, so there is one of each to choose from. The real ones are made for one voltage: check the label before wiring them |
 | Push-button station: emergency stop, start, stop | NC, NO, NC | Mounted on the plate, not on the rail. The emergency stop stays latched until it is turned |
 | Relay with socket, 2 or 3 changeover contacts | A1-A2, 11-12-14, 21-22-24, 31-32-34 | With the coil energized, each changeover switches: x1 is the common, x2 the NC and x4 the NO contact |
 | Multifunction timer relay (WENGART TBT7-A1), 12-240 V AC/DC | A1, S, A2, 15-16-18 | Its dial sets the function. On-delay: the signal goes to A1, and it switches T s after it is powered. Off-delay: powered for good on A1-A2, the signal goes to S; it switches at once and switches back T s after the signal goes. It works on 24 V and on 230 V. It has one changeover: when a schematic draws an NO and an NC timed contact with different commons, both are wired from 15, as in class. Exercise 7, whose two NO timed contacts switch 24 V and 230 V, cannot be wired as drawn with one timer |
@@ -186,9 +187,9 @@ src/app/              Angular: panel, device, wire, parts bin, work order (schem
 
 They act as the specification of the core:
 
-1. An NO push button with a 24 V pilot light: the light turns on while the button is pressed and off when it is released.
+1. An NO push button with a pilot light at 24 V: the light turns on while the button is pressed and off when it is released.
 2. Joining L and N trips the breaker. Joining +V and −V makes the power supply protect itself.
-3. A 24 V pilot light connected to 230 V burns out.
+3. The same pilot light lights at 24 V and at 230 V; a 24 V relay coil connected to 230 V burns out.
 4. Start-stop with self-holding: K1 stays on after S1 is released and drops out with S0.
 5. A 3 s on-delay timer switches at 3 s, not before.
 6. A relay that cuts its own coil raises the chattering warning.

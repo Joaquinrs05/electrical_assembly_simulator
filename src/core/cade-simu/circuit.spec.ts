@@ -84,9 +84,10 @@ describe('buildCircuit: devices', () => {
     expect(named(circuit, 'V').types).toEqual(['psu-24v']);
   });
 
-  it('asks for a 230 V pilot where the lamp hangs from L and N, and a 24 V one on the supply', () => {
-    expect(named(circuitOf(START_STOP), 'H1').types).toEqual(['nd9-230v', 'jd9-230v']);
-    expect(named(circuitOf(TIMED_SENSOR), 'H1').types).toEqual(['nd9-24v', 'np9-green', 'np9-red']);
+  it('takes any pilot light for a lamp, on 230 V or on 24 V', () => {
+    const lamps = ['nd9', 'jd9', 'np9-green', 'np9-red'];
+    expect(named(circuitOf(START_STOP), 'H1').types).toEqual(lamps);
+    expect(named(circuitOf(TIMED_SENSOR), 'H1').types).toEqual(lamps);
   });
 
   it('reads the timer relay with its mode and its delay, and the three-wire sensor', () => {
@@ -318,6 +319,6 @@ describe('buildCircuit: odd drawings', () => {
       ['breaker:1', 'mains:L'],
       ['H1:X1', 'breaker:2'],
     ]);
-    expect(named(circuit, 'H1').types).toEqual(['nd9-230v', 'jd9-230v']);
+    expect(named(circuit, 'H1').types).toEqual(['nd9', 'jd9', 'np9-green', 'np9-red']);
   });
 });

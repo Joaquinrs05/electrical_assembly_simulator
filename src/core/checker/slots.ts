@@ -29,7 +29,6 @@ export interface Slot {
   readonly terminals: readonly string[];
   /** The load it lights or pulls in, for lamps and coils. */
   readonly load?: string;
-  readonly ratedV?: number;
   /** What the user operates on it, for buttons and sensors. */
   readonly actuator?: string;
   /** A timer relay's changeover, which switches with the delay. */
@@ -42,18 +41,18 @@ function changeover(common: string, nc: string, no: string): Slot {
   return { kind: 'changeover', terminals: [common, nc, no] };
 }
 
-function coil(a: string, b: string, ratedV: number): Slot {
-  return { kind: 'coil', terminals: [a, b], load: `${a}-${b}`, ratedV };
+function coil(a: string, b: string): Slot {
+  return { kind: 'coil', terminals: [a, b], load: `${a}-${b}` };
 }
 
-function lamp(a: string, b: string, ratedV: number): Slot {
-  return { kind: 'lamp', terminals: [a, b], load: `${a}-${b}`, ratedV };
+function lamp(a: string, b: string): Slot {
+  return { kind: 'lamp', terminals: [a, b], load: `${a}-${b}` };
 }
 
 /** The timer: powered on A1-A2 when on-delay, started on S when off-delay; one timed changeover. */
 const TIMER: readonly Slot[] = [
-  coil('A1', 'A2', 240),
-  { kind: 'trigger', terminals: ['S', 'A2', 'A1'], load: 'S-A2', ratedV: 240 },
+  coil('A1', 'A2'),
+  { kind: 'trigger', terminals: ['S', 'A2', 'A1'], load: 'S-A2' },
   { ...changeover('15', '16', '18'), timed: true },
 ];
 
@@ -83,15 +82,15 @@ const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
   'psu-24v': [{ kind: 'power-supply', terminals: ['L', 'N', '+V1', '-V1'] }],
   'terminal-block': [],
   'terminal-block-pe': [],
-  'relay-2co': [coil('13', '14', 24), changeover('9', '1', '5'), changeover('12', '4', '8')],
+  'relay-2co': [coil('13', '14'), changeover('9', '1', '5'), changeover('12', '4', '8')],
   'relay-3co': [
-    coil('A1', 'A2', 24),
+    coil('A1', 'A2'),
     changeover('11', '12', '14'),
     changeover('21', '22', '24'),
     changeover('31', '32', '34'),
   ],
   contactor: [
-    coil('A1', 'A2', 230),
+    coil('A1', 'A2'),
     { kind: 'no', terminals: ['1', '2'] },
     { kind: 'no', terminals: ['3', '4'] },
     { kind: 'no', terminals: ['5', '6'] },
@@ -101,12 +100,9 @@ const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
   timer: TIMER,
   'np9-green': [
     { kind: 'button-no', terminals: ['13', '14'], actuator: 'button' },
-    lamp('X1', 'X2', 24),
+    lamp('X1', 'X2'),
   ],
-  'np9-red': [
-    { kind: 'button-nc', terminals: ['11', '12'], actuator: 'button' },
-    lamp('X1', 'X2', 24),
-  ],
+  'np9-red': [{ kind: 'button-nc', terminals: ['11', '12'], actuator: 'button' }, lamp('X1', 'X2')],
   'selector-2p': [{ kind: 'button-no', terminals: ['13', '14'], actuator: 'turn' }],
   'selector-key': [{ kind: 'button-no', terminals: ['13', '14'], actuator: 'turn' }],
   'selector-3p': [
@@ -122,9 +118,8 @@ const SLOTS: Readonly<Record<DeviceType, readonly Slot[]>> = {
     { kind: 'button-no', terminals: ['23', '24'], actuator: 'start' },
     { kind: 'button-nc', terminals: ['31', '32'], actuator: 'emergency' },
   ],
-  'nd9-24v': [lamp('X1', 'X2', 24), lamp('X3', 'X4', 24)],
-  'nd9-230v': [lamp('X1', 'X2', 230), lamp('X3', 'X4', 230)],
-  'jd9-230v': [lamp('X1', 'X2', 230)],
+  nd9: [lamp('X1', 'X2'), lamp('X3', 'X4')],
+  jd9: [lamp('X1', 'X2')],
   'sensor-2w': [{ kind: 'sensor-2w', terminals: ['BN', 'BU'], actuator: 'target' }],
   'sensor-3w': [{ kind: 'sensor-3w', terminals: ['BN', 'BU', 'BK'], actuator: 'target' }],
   'logo-230rce': logoSlots('L1', 'N'),

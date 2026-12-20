@@ -33,15 +33,23 @@ import {
  * fitted on the class panel; those become the plate they made.
  * Version 9 added every block of LOGO!Soft to the programs, with references, texts and a clock;
  * the wiping relay of older programs loses its R, which the LOGO does not have.
+ * Version 10 made the 24 V and 230 V pilot lights one that takes both voltages.
  */
-export const ASSEMBLY_FORMAT_VERSION = 9;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8, ASSEMBLY_FORMAT_VERSION];
+export const ASSEMBLY_FORMAT_VERSION = 10;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, ASSEMBLY_FORMAT_VERSION];
 
-/** The timers of version 3, one device per function, and the function each one is. */
-const OLD_TIMERS: Readonly<Record<string, TimerMode>> = {
-  'timer-on': 'on-delay',
-  'timer-off': 'off-delay',
-};
+/**
+ * Device types of older versions and what they are now: the timers of version 3, one per function,
+ * and the pilot lights of version 9, one per voltage.
+ */
+const OLD_TYPES: ReadonlyMap<string, { readonly type: DeviceType; readonly mode?: TimerMode }> =
+  new Map([
+    ['timer-on', { type: 'timer', mode: 'on-delay' }],
+    ['timer-off', { type: 'timer', mode: 'off-delay' }],
+    ['nd9-24v', { type: 'nd9' }],
+    ['nd9-230v', { type: 'nd9' }],
+    ['jd9-230v', { type: 'jd9' }],
+  ]);
 
 const MODES: readonly unknown[] = ['on-delay', 'off-delay'] satisfies TimerMode[];
 
@@ -161,13 +169,12 @@ function readDevice(value: unknown, panel: PanelDef): Result<Device, ParseError>
   );
 }
 
-/** A device's type and settings; the timers of version 3 become the timer set to their function. */
+/** A device's type and settings, with the types of older versions turned into today's. */
 function readKind(
   saved: string,
   value: unknown,
 ): Result<{ type: DeviceType; settings: DeviceSettings | undefined }, ParseError> {
-  const oldMode = Object.hasOwn(OLD_TIMERS, saved) ? OLD_TIMERS[saved] : undefined;
-  const type = oldMode === undefined ? saved : 'timer';
+  const { type, mode } = OLD_TYPES.get(saved) ?? { type: saved, mode: undefined };
   if (!isDeviceType(type)) {
     return fail('unknown-device-type');
   }
@@ -175,7 +182,7 @@ function readKind(
   if (settings === null) {
     return fail('invalid-shape');
   }
-  return ok({ type, settings: oldMode === undefined ? settings : { ...settings, mode: oldMode } });
+  return ok({ type, settings: mode === undefined ? settings : { ...settings, mode } });
 }
 
 /**

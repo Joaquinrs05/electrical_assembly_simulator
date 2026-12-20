@@ -3,6 +3,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { blockName, type Block, type Point } from '../../../core';
 import { toPlate } from '../panel/view';
 import { canvasBox } from './block-geometry';
+import { helpOf } from './block-help';
 import { blockViews, linkViews } from './block-views';
 import { CanvasView } from './canvas-view';
 import { LogoEditorStore } from './logo-editor-store';
@@ -50,6 +51,7 @@ export class LogoEditorComponent {
   private readonly drag = signal<Drag | null>(null);
 
   protected readonly names = BLOCK_NAME;
+  protected readonly helpOf = helpOf;
   protected readonly search = signal('');
 
   /** The groups of blocks; while searching, only what matches, unfolded. */

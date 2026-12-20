@@ -11,7 +11,7 @@ export type { CircuitDeviceKind } from './devices';
 export type { ElementKind } from './parts';
 
 /** One part of a schematic device, on the nets of the circuit. */
-export type CircuitElement = Omit<RatedPart, 'name' | 'delayS'> & {
+export type CircuitElement = Omit<Part, 'name' | 'delayS'> & {
   /** The device it belongs to, by index in `Circuit.devices`. */
   readonly device: number;
 };
@@ -50,8 +50,8 @@ export interface Circuit {
  * Turns a schematic into the circuit it asks for. Every L symbol is one line and every N symbol
  * one neutral. A coil, a power supply or a breaker drawn twice is one device: the breaker's poles
  * are paired by the phase that reaches them. When no breaker is drawn, the mains feeds the rest
- * through one, as on the class panel. Lamps and coils work at 230 V when contacts can bring them
- * the mains, and at 24 V otherwise.
+ * through one, as on the class panel. Coils work at 230 V when contacts can bring them the mains,
+ * and at 24 V otherwise; lamps take both.
  */
 export function buildCircuit(schematic: Schematic): Circuit {
   const nets = new NetUnion(schematic.netCount);
@@ -228,7 +228,6 @@ function group(
     pins: part.pins,
     nets: part.nets,
     symbol: part.symbol,
-    ratedV: part.ratedV,
   }));
   return { devices, elements };
 }

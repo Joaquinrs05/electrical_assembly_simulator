@@ -9,7 +9,7 @@ const PANEL: Assembly = {
     MAINS_FEED_DEVICE,
     device('K1', 'relay-3co'),
     device('S1', 'np9-green'),
-    device('H1', 'nd9-24v'),
+    device('H1', 'nd9'),
   ],
   wires: [],
   jumpers: [],

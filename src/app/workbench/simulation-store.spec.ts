@@ -33,7 +33,7 @@ function buildPilotCircuit(assembly: AssemblyStore): void {
     ['mcb-2p', 80],
     ['psu-24v', 200],
     ['np9-green', 300],
-    ['nd9-24v', 330],
+    ['nd9', 330],
   ] as const) {
     assembly.startPlacing(type);
     assembly.placeAt(at(x));
@@ -82,16 +82,18 @@ describe('SimulationStore', () => {
     );
   });
 
-  it('replaces burnt pilot lights', () => {
+  it('replaces what has burnt out', () => {
     const { assembly, simulation } = setup();
     buildPilotCircuit(assembly);
-    wire(assembly, 'd1:2', 'd4:X3');
-    wire(assembly, 'd1:4', 'd4:X4');
+    assembly.startPlacing('relay-2co');
+    assembly.placeAt(at(400));
+    wire(assembly, 'd1:2', 'd5:13');
+    wire(assembly, 'd1:4', 'd5:14');
     simulation.togglePower();
     simulation.operate('d1', 'lever', 'press');
     expect(simulation.anyBurnt()).toBe(true);
     expect(assembly.notice()?.text).toBe(
-      'Se ha fundido el piloto X3-X4 de H1: le llegan 230 V y es de 24 V.',
+      'Se ha quemado la bobina 13-14 de K1: le llegan 230 V y es de 24 V.',
     );
     simulation.togglePower();
     simulation.replaceBurnt();
@@ -129,7 +131,7 @@ function buildTimerCircuit(assembly: AssemblyStore): void {
     ['psu-24v', 200],
     ['np9-green', 300],
     ['timer', 330],
-    ['nd9-24v', 360],
+    ['nd9', 360],
   ] as const) {
     assembly.startPlacing(type);
     assembly.placeAt(at(x));

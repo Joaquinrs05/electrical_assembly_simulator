@@ -32,7 +32,7 @@ describe('checkAssembly: behaviour', () => {
 
   it('switches a two-wire sensor and leaves it switched, like the real one', () => {
     const wired = (pairs: readonly (readonly [string, string])[]) =>
-      circuit([device('B', 'sensor-2w'), device('H1', 'nd9-24v')], ...pairs);
+      circuit([device('B', 'sensor-2w'), device('H1', 'nd9')], ...pairs);
     const asDrawn = wired([
       ['V1:+V1', 'B:BU'],
       ['B:BN', 'H1:X1'],
