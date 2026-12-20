@@ -63,8 +63,7 @@ const FITS: Readonly<Record<ElementKind, Fitter>> = {
       : [],
   coil: (element, slot) =>
     slot.kind === (element.timer === 'off-delay' ? 'trigger' : 'coil') ? exactly(slot) : [],
-  lamp: (element, slot) =>
-    slot.kind === 'lamp' && slot.ratedV === element.ratedV ? eitherWay(...ends(slot)) : [],
+  lamp: (_, slot) => (slot.kind === 'lamp' ? eitherWay(...ends(slot)) : []),
   'sensor-2w': (_, slot) => (slot.kind === 'sensor-2w' ? eitherWay(...ends(slot)) : []),
   'sensor-3w': (_, slot) => (slot.kind === 'sensor-3w' ? exactly(slot) : []),
   'logo-cpu': (_, slot) => (slot.kind === 'logo-cpu' ? exactly(slot) : []),

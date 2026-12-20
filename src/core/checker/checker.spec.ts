@@ -27,7 +27,7 @@ describe('checkAssembly: a panel wired as drawn', () => {
         device('P', 'np9-red'),
         device('M', 'np9-green'),
         device('K1', 'relay-3co'),
-        device('H1', 'nd9-230v'),
+        device('H1', 'nd9'),
       ],
       ['V1:+V2', 'P:11'],
       ['P:12', 'M:13'],
@@ -46,7 +46,7 @@ describe('checkAssembly: a panel wired as drawn', () => {
 
   it('takes the single amber pilot as the lamp as well', () => {
     const devices = START_STOP_DEVICES.map((placed) =>
-      placed.id === 'H1' ? device('H1', 'jd9-230v') : placed,
+      placed.id === 'H1' ? device('H1', 'jd9') : placed,
     );
     expect(check(START_STOP, startStopPanel({ devices })).verdict).toBe('correct');
   });
@@ -75,7 +75,7 @@ describe('checkAssembly: a panel wired as drawn', () => {
 
   it('lets one changeover take an NO and an NC contact that share their common', () => {
     const panel = circuit(
-      [device('M', 'np9-green'), device('K1', 'relay-2co'), device('H1/H2', 'nd9-230v')],
+      [device('M', 'np9-green'), device('K1', 'relay-2co'), device('H1/H2', 'nd9')],
       ['V1:+V1', 'M:13'],
       ['M:14', 'K1:13'],
       ['K1:14', 'V1:-V1'],
@@ -152,11 +152,7 @@ describe('checkAssembly: wiring mistakes', () => {
   });
 
   it('never puts two nets on one terminal, even on a panel with nothing wired', () => {
-    const panel = circuit([
-      device('K1', 'relay-3co'),
-      device('H1', 'nd9-24v'),
-      device('H2', 'nd9-230v'),
-    ]);
+    const panel = circuit([device('K1', 'relay-3co'), device('H1', 'nd9'), device('H2', 'nd9')]);
     const schematic = circuitOf(MIXED_COMMONS);
     const result = checkAssembly(schematic, panel);
     const nets = new Map<string, number>();
@@ -179,7 +175,7 @@ describe('checkAssembly: a contactor', () => {
         device('Paro', 'np9-red'),
         device('Marc', 'np9-green'),
         device('KM1', 'contactor'),
-        device('H1', 'nd9-230v'),
+        device('H1', 'nd9'),
       ],
       wires: wires(
         ['feed:L', 'Q1:1'],

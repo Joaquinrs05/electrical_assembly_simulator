@@ -141,7 +141,7 @@ export class SimulationStore {
     this.publish(simulate(this.assemblyStore.assembly(), this.current));
   }
 
-  /** Puts new lamps and coils in place of the burnt ones. */
+  /** Puts new coils and electronics in place of the burnt ones. */
   replaceBurnt(): void {
     this.current = {
       ...this.current,

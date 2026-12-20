@@ -51,73 +51,18 @@
           />
         }
         @case ('np9-green') {
-          <circle
-            class="lens green"
-            [class.lit]="isLit('X1-X2')"
-            [class.burnt]="isBurnt('X1-X2')"
-            cx="9"
-            cy="48"
-            r="5"
-          />
+          <circle class="lens green" [class.lit]="isLit('X1-X2')" cx="9" cy="48" r="5" />
         }
         @case ('np9-red') {
-          <circle
-            class="lens red"
-            [class.lit]="isLit('X1-X2')"
-            [class.burnt]="isBurnt('X1-X2')"
-            cx="9"
-            cy="48"
-            r="5"
-          />
+          <circle class="lens red" [class.lit]="isLit('X1-X2')" cx="9" cy="48" r="5" />
         }
-        @case ('nd9-24v') {
-          <circle
-            class="lens red"
-            [class.lit]="isLit('X1-X2')"
-            [class.burnt]="isBurnt('X1-X2')"
-            cx="9"
-            cy="32"
-            r="5"
-          />
-          <circle
-            class="lens green"
-            [class.lit]="isLit('X3-X4')"
-            [class.burnt]="isBurnt('X3-X4')"
-            cx="9"
-            cy="52"
-            r="5"
-          />
+        @case ('nd9') {
+          <circle class="lens red" [class.lit]="isLit('X1-X2')" cx="9" cy="32" r="5" />
+          <circle class="lens green" [class.lit]="isLit('X3-X4')" cx="9" cy="52" r="5" />
         }
-        @case ('nd9-230v') {
-          <circle
-            class="lens red"
-            [class.lit]="isLit('X1-X2')"
-            [class.burnt]="isBurnt('X1-X2')"
-            cx="9"
-            cy="32"
-            r="5"
-          />
-          <circle
-            class="lens green"
-            [class.lit]="isLit('X3-X4')"
-            [class.burnt]="isBurnt('X3-X4')"
-            cx="9"
-            cy="52"
-            r="5"
-          />
-          <text class="print small" x="9" y="66">230 V</text>
-        }
-        @case ('jd9-230v') {
+        @case ('jd9') {
           <text class="print small" x="9" y="22">JD9</text>
-          <circle
-            class="lens amber"
-            [class.lit]="isLit('X1-X2')"
-            [class.burnt]="isBurnt('X1-X2')"
-            cx="9"
-            cy="44"
-            r="5.5"
-          />
-          <text class="print small" x="9" y="66">230 V</text>
+          <circle class="lens amber" [class.lit]="isLit('X1-X2')" cx="9" cy="44" r="5.5" />
         }
         @case ('relay-2co') {
           <rect class="relay-case" x="3" y="16" width="22" height="46" rx="2" />

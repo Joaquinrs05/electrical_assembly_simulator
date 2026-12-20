@@ -77,6 +77,6 @@ describe('buildCircuit: a LOGO', () => {
   });
 
   it('rates a lamp on a LOGO output at 230 V when the output switches the line', () => {
-    expect(named(circuit, 'H1').types).toEqual(['nd9-230v', 'jd9-230v']);
+    expect(named(circuit, 'H1').types).toEqual(['nd9', 'jd9', 'np9-green', 'np9-red']);
   });
 });

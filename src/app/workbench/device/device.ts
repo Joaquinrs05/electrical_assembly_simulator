@@ -27,9 +27,8 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'selector-3p': '#f3f3ef',
   'selector-key': '#f3f3ef',
   'limit-switch': '#6d7f8f',
-  'nd9-24v': '#f3f3ef',
-  'jd9-230v': '#f1f1ed',
-  'nd9-230v': '#f3f3ef',
+  nd9: '#f3f3ef',
+  jd9: '#f1f1ed',
   'push-button-station': '#e4e5e1',
   'mains-feed': '#3a3f44',
   'relay-2co': '#1f2124',
@@ -270,10 +269,6 @@ export class DeviceComponent {
 
   protected isLit(load: string): boolean {
     return this.lit().includes(load);
-  }
-
-  protected isBurnt(load: string): boolean {
-    return this.state().burnt.includes(load);
   }
 
   protected terminalAt(terminal: TerminalDef): string {

@@ -5,7 +5,7 @@ import type { DeviceDef } from './device-def';
 import { LIMIT_SWITCH } from './limit-switch';
 import { LOGO_12_24RCE, LOGO_230RCE } from './logo';
 import { MAINS_FEED } from './mains-feed';
-import { PILOT_LIGHT_230V, PILOT_LIGHT_24V, PILOT_LIGHT_AMBER } from './pilot-light';
+import { PILOT_LIGHT_AMBER, PILOT_LIGHT_DOUBLE } from './pilot-light';
 import { POWER_SUPPLY_24V } from './power-supply';
 import { PUSH_BUTTON_GREEN, PUSH_BUTTON_RED } from './push-button';
 import { PUSH_BUTTON_STATION } from './push-button-station';
@@ -39,9 +39,8 @@ export const CATALOG: Readonly<Record<DeviceType, DeviceDef>> = {
   'selector-3p': SELECTOR_3P,
   'selector-key': SELECTOR_KEY,
   'limit-switch': LIMIT_SWITCH,
-  'nd9-24v': PILOT_LIGHT_24V,
-  'nd9-230v': PILOT_LIGHT_230V,
-  'jd9-230v': PILOT_LIGHT_AMBER,
+  nd9: PILOT_LIGHT_DOUBLE,
+  jd9: PILOT_LIGHT_AMBER,
   'push-button-station': PUSH_BUTTON_STATION,
   'mains-feed': MAINS_FEED,
   'relay-2co': RELAY_2CO,
@@ -65,9 +64,8 @@ export const PARTS_BIN: readonly DeviceType[] = [
   'selector-2p',
   'selector-3p',
   'selector-key',
-  'nd9-24v',
-  'nd9-230v',
-  'jd9-230v',
+  'nd9',
+  'jd9',
   'relay-2co',
   'relay-3co',
   'contactor',

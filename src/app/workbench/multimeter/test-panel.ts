@@ -52,7 +52,7 @@ export function buildPilotCircuit(assembly: AssemblyStore): void {
     ['mcb-2p', 80],
     ['psu-24v', 200],
     ['np9-green', 300],
-    ['nd9-24v', 330],
+    ['nd9', 330],
   ] as const) {
     assembly.startPlacing(type);
     assembly.placeAt({ x, y: RAIL_Y });

@@ -42,8 +42,7 @@ const PART_TYPES: Readonly<Record<ElementKind, (part: RatedPart) => readonly Dev
     part.contact === 'nc'
       ? ['np9-red', 'push-button-station']
       : ['np9-green', 'push-button-station'],
-  lamp: (part) =>
-    part.ratedV === MAINS_V ? ['nd9-230v', 'jd9-230v'] : ['nd9-24v', 'np9-green', 'np9-red'],
+  lamp: () => ['nd9', 'jd9', 'np9-green', 'np9-red'],
   'sensor-2w': () => ['sensor-2w'],
   'sensor-3w': () => ['sensor-3w'],
   'logo-cpu': (part) => (part.ratedV === MAINS_V ? ['logo-230rce'] : ['logo-12-24rce']),
