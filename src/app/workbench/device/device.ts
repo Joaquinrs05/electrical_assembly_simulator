@@ -42,6 +42,31 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'logo-12-24rce': '#8e979d',
 };
 
+/** The keys on the front of a LOGO, around OK. */
+const LOGO_KEYS = [
+  { id: 'C1', name: '▲', x: 52, y: 25 },
+  { id: 'C2', name: '►', x: 58.4, y: 31.4 },
+  { id: 'C3', name: '▼', x: 52, y: 37.8 },
+  { id: 'C4', name: '◄', x: 45.6, y: 31.4 },
+  { id: 'OK', name: 'OK', x: 52, y: 31.4 },
+] as const;
+/** What fits on the LOGO's screen. */
+const SCREEN = { lines: 4, letters: 17 };
+
+/** A message cut into the lines of the LOGO's screen, between words where it can. */
+function screenLines(message: string): string[] {
+  const lines: string[] = [];
+  for (const word of message.split(/\s+/).filter((part) => part !== '')) {
+    const last = lines.at(-1);
+    if (last !== undefined && last.length + 1 + word.length <= SCREEN.letters) {
+      lines[lines.length - 1] = `${last} ${word}`;
+    } else {
+      lines.push(word.slice(0, SCREEN.letters));
+    }
+  }
+  return lines.slice(0, SCREEN.lines);
+}
+
 const TERMINAL_TEXT_GAP = 5.4;
 const MIN_NUMBERED_WIDTH = 8;
 
@@ -222,6 +247,9 @@ export class DeviceComponent {
   protected readonly logoOutputs = computed(
     () => this.state().logo?.outputs ?? [false, false, false, false],
   );
+  /** The message on the LOGO's screen, cut into lines; none when it shows its inputs and outputs. */
+  protected readonly logoLines = computed(() => screenLines(this.state().logo?.messages[0] ?? ''));
+  protected readonly logoKeys = LOGO_KEYS;
   protected readonly logoRunning = computed(() => this.state().logo !== undefined);
 
   /** Where a selector's knob points, in degrees: −45 at I (or 0 on two positions), 45 at II or I. */

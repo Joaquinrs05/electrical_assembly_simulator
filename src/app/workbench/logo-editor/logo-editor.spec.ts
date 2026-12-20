@@ -109,4 +109,134 @@ describe('LogoEditorComponent', () => {
     await click(null);
     expect(button('80 %')).toBeDefined();
   });
+
+  it('lists the 63 blocks of LOGO!Soft, and finds one by part of its name without accents', async () => {
+    const { element, click, button } = await render();
+    await click(button('Programar U1'));
+    const blocks = () => element.querySelectorAll('app-logo-editor .palette button').length;
+    expect(blocks()).toBe(63);
+    const search = element.querySelector<HTMLInputElement>('app-logo-editor .palette input');
+    if (search === null) {
+      throw new Error('no search');
+    }
+    search.value = 'cronometro';
+    await click(search, 'input');
+    expect(blocks()).toBe(1);
+    search.value = 'nada de nada';
+    await click(search, 'input');
+    expect(element.querySelector('app-logo-editor .palette')?.textContent).toContain(
+      'Ningún bloque se llama así',
+    );
+  });
+
+  it('adds every block, draws it and shows its parameters', async () => {
+    const { element, click, button } = await render();
+    await click(button('Programar U1'));
+    for (const item of element.querySelectorAll('app-logo-editor .palette button')) {
+      await click(item);
+      expect(element.querySelector('app-logo-editor .side h3')?.textContent).toContain(
+        item.textContent.trim(),
+      );
+    }
+    expect(element.querySelectorAll('app-logo-editor .block')).toHaveLength(63);
+    expect(element.querySelectorAll('app-logo-editor .pin.output')).toHaveLength(59);
+    await click(button('Simular'));
+    expect(element.querySelector('app-logo-test .screen')).not.toBeNull();
+  });
+
+  it('edits days, times, choices and the block a value comes from', async () => {
+    const { element, click, button, labelled } = await render();
+    await click(button('Programar U1'));
+    await click(button('Temporizador semanal'));
+    const field = (index: number) =>
+      element.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+        'app-logo-params input, app-logo-params select',
+      )[index];
+    const write = async (index: number, value: string) => {
+      const input = field(index);
+      if (input !== undefined) {
+        input.value = value;
+        await click(input, 'change');
+      }
+    };
+    await click(labelled('Días de la Leva 1')?.querySelector('button'));
+    await write(0, '08:30');
+    await write(1, '15:00');
+    const summary = () =>
+      [...element.querySelectorAll('app-logo-editor .params')].map((text) =>
+        text.textContent.trim(),
+      );
+    expect(summary()).toEqual(['L 08:30-15:00']);
+    await click(button('Contador adelante/atrás'));
+    await click(button('Instrucción aritmética'));
+    expect(summary()[2]).toBe('((0+0)+0)+0');
+    const source = labelled('De dónde sale V1') as HTMLSelectElement | null;
+    if (source === null) {
+      throw new Error('no source');
+    }
+    source.value = 'B002';
+    await click(source, 'change');
+    expect(summary()[2]).toBe('((B002+0)+0)+0');
+    const refused = element.querySelector<HTMLInputElement>('app-logo-params input');
+    if (refused === null) {
+      throw new Error('no input');
+    }
+    refused.value = 'muchos';
+    await click(refused, 'change');
+    expect(element.querySelector('app-logo-editor .message')?.textContent).toContain(
+      'fuera de rango',
+    );
+    expect(refused.value).toBe('0');
+  });
+
+  it('tries analog inputs, keys and messages out, and skips time ahead', async () => {
+    const { element, click, button, labelled } = await render();
+    await click(button('Programar U1'));
+    for (const name of ['Entrada analógica (AI)', 'Conmutador analógico de valor umbral']) {
+      await click(button(name));
+    }
+    await click(button('Texto de aviso'));
+    const text = element.querySelector('textarea');
+    if (text === null) {
+      throw new Error('no text');
+    }
+    text.value = 'Nivel {B001}';
+    await click(text, 'change');
+    await click(labelled('Salida de AI1'), 'pointerdown');
+    await click(labelled('Entrada Ax de B002'), 'pointerdown');
+    await click(labelled('Salida de B002'), 'pointerdown');
+    await click(labelled('Entrada En de B003'), 'pointerdown');
+    expect(element.querySelector('app-logo-editor path.link.analog')).not.toBeNull();
+    await click(button('Tecla de cursor (C)'));
+    await click(button('Temporizador anual'));
+    await click(button('Simular'));
+    const slider = element.querySelector<HTMLInputElement>('app-logo-test input[type=range]');
+    if (slider === null) {
+      throw new Error('no slider');
+    }
+    slider.value = '345';
+    await click(slider, 'input');
+    expect(element.querySelector('app-logo-test')?.textContent).toContain('3,45 V');
+    expect(element.querySelector('app-logo-test .screen')?.textContent).toBe('Nivel 345');
+    expect(element.querySelector('app-logo-test')?.textContent).toContain('2026-01-05 08:00:00');
+    await click(button('+1 h'));
+    expect(element.querySelector('app-logo-test')?.textContent).toContain('2026-01-05 09:00:00');
+    const key = element.querySelector('app-logo-test [aria-label="Tecla ▲"]');
+    await click(key, 'pointerdown');
+    expect(key?.getAttribute('aria-pressed')).toBe('true');
+    await click(key, 'pointerup');
+    expect(key?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('refuses an analog value in a digital pin, and says what to do', async () => {
+    const { element, click, button, labelled } = await render();
+    await click(button('Programar U1'));
+    await click(button('Entrada analógica (AI)'));
+    await click(button('AND'));
+    await click(labelled('Salida de AI1'), 'pointerdown');
+    await click(labelled('Entrada 1 de B002'), 'pointerdown');
+    expect(element.querySelector('app-logo-editor .message')?.textContent).toContain(
+      'Esa entrada es digital',
+    );
+  });
 });

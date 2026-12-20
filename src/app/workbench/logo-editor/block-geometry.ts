@@ -12,13 +12,48 @@ export const GRID = 2;
 const TOP = 6;
 const GAP = 4;
 
-const IO: readonly BlockKind[] = ['input', 'output', 'flag', 'hi', 'lo'];
-const GATES: readonly BlockKind[] = ['and', 'or', 'nand', 'nor', 'xor', 'not'];
+/** Inputs, outputs, flags and constants: the small blocks. Those fed from the program go last. */
+const SOURCES: readonly BlockKind[] = [
+  'input',
+  'cursor',
+  'function-key',
+  'shift-bit',
+  'lo',
+  'hi',
+  'analog-input',
+  'net-input',
+  'net-analog-input',
+];
+const SINKS: readonly BlockKind[] = [
+  'output',
+  'open',
+  'flag',
+  'analog-output',
+  'analog-flag',
+  'net-output',
+  'net-analog-output',
+  'data-log',
+];
+const GATES: readonly BlockKind[] = [
+  'and',
+  'and-edge',
+  'nand',
+  'nand-edge',
+  'or',
+  'nor',
+  'xor',
+  'not',
+];
+
+/** Whether a block is drawn small, like I1 or Q1. */
+export function isConnector(kind: BlockKind): boolean {
+  return SOURCES.includes(kind) || SINKS.includes(kind);
+}
 
 /** How wide and tall a block is drawn. */
 export function blockSize(kind: BlockKind): { readonly width: number; readonly height: number } {
   const pins = Math.max(BLOCK_SPECS[kind].pins.length, 1);
-  const width = IO.includes(kind) ? 10 : GATES.includes(kind) ? 12 : 18;
+  const width = isConnector(kind) ? 10 : GATES.includes(kind) ? 12 : 18;
   return { width, height: TOP + (pins - 1) * PIN_PITCH + GAP };
 }
 
@@ -63,15 +98,20 @@ export function freeSpot(program: LogoProgram, kind: BlockKind): Point {
   const x = columnOf(kind);
   const bottoms = program.blocks
     .filter((block) => block.at.x === x)
-    .map((block) => block.at.y + blockSize(block.kind).height);
+    .map((block) => block.at.y + blockSize(block.kind).height + textRoom(block.kind));
   return { x, y: bottoms.length === 0 ? GAP : snap(Math.max(...bottoms) + GAP) };
 }
 
+/** The room a block needs under it for what its parameters say. */
+function textRoom(kind: BlockKind): number {
+  return Object.keys(BLOCK_SPECS[kind].params).some((key) => key !== 'number') ? GAP : 0;
+}
+
 function columnOf(kind: BlockKind): number {
-  if (kind === 'input' || kind === 'hi' || kind === 'lo') {
+  if (SOURCES.includes(kind)) {
     return GAP;
   }
-  if (kind === 'output' || kind === 'flag') {
+  if (SINKS.includes(kind)) {
     return 80;
   }
   return GATES.includes(kind) ? 24 : 48;

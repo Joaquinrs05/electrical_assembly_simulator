@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CLASS_PANEL, type Point } from '../../core';
+import { CLASS_PANEL, parseProgram, type Point } from '../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
-import { FRAME_SCHEDULER } from './frame-scheduler';
+import { FRAME_SCHEDULER, type FrameScheduler } from './frame-scheduler';
 import { SimulationStore } from './simulation-store';
 
 const RAIL_Y = CLASS_PANEL.rails[0]?.y ?? Number.NaN;
@@ -204,5 +204,63 @@ describe('SimulationStore: relays and timers', () => {
     expect(assembly.notice()?.text).toBe(
       'K1 vibra: un contacto corta su propia bobina, así que no para de conectar y desconectar.',
     );
+  });
+});
+
+/** A LOGO 230RCE (d2) fed through Q1 (d1): its Q1 comes on 3 s after it starts. */
+function buildLogoCircuit(assembly: AssemblyStore): void {
+  for (const [type, x] of [
+    ['mcb-2p', 80],
+    ['logo-230rce', 300],
+  ] as const) {
+    assembly.startPlacing(type);
+    assembly.placeAt(at(x));
+  }
+  wire(assembly, 'feed:L', 'd1:1');
+  wire(assembly, 'feed:N', 'd1:3');
+  wire(assembly, 'd1:2', 'd2:L1');
+  wire(assembly, 'd1:4', 'd2:N');
+  const program = parseProgram({
+    blocks: [
+      { id: 'B001', kind: 'hi', inputs: [], params: {}, at: { x: 0, y: 0 } },
+      { id: 'B002', kind: 'on-delay', inputs: ['B001'], params: { delayS: 3 }, at: { x: 0, y: 0 } },
+      { id: 'B003', kind: 'output', inputs: ['B002'], params: { number: 1 }, at: { x: 0, y: 0 } },
+    ],
+  });
+  if (program === null) {
+    throw new Error('no program');
+  }
+  assembly.loadProgram('d2', program);
+}
+
+describe('SimulationStore: a LOGO on its own', () => {
+  it('lets time run for its program with no timer relay on the panel, and shows its outputs', () => {
+    let next: ((timeMs: number) => void) | null = null;
+    const scheduler: FrameScheduler = {
+      request: (callback) => {
+        next = callback;
+        return 1;
+      },
+      cancel: () => {
+        next = null;
+      },
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ASSEMBLY_STORAGE, useValue: null },
+        { provide: FRAME_SCHEDULER, useValue: scheduler },
+      ],
+    });
+    const assembly = TestBed.inject(AssemblyStore);
+    const simulation = TestBed.inject(SimulationStore);
+    buildLogoCircuit(assembly);
+    simulation.togglePower();
+    simulation.operate('d1', 'lever', 'press');
+    const outputs = () => simulation.stateOf('d2').logo?.outputs;
+    expect(outputs()).toEqual([false, false, false, false]);
+    for (let frame = 0; frame <= 16; frame++) {
+      (next as ((timeMs: number) => void) | null)?.(frame * 200);
+    }
+    expect(outputs()).toEqual([true, false, false, false]);
   });
 });

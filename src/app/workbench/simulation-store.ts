@@ -195,11 +195,12 @@ export class SimulationStore {
     });
   }
 
-  /** Time only needs to run for timer relays. */
+  /** Time only needs to run for timer relays and for devices with a program, like the LOGO. */
   private startClock(): void {
-    const timed = this.assemblyStore
-      .assembly()
-      .devices.some((device) => deviceDef(device.type).timer !== undefined);
+    const timed = this.assemblyStore.assembly().devices.some((device) => {
+      const { timer, step } = deviceDef(device.type);
+      return timer !== undefined || step !== undefined;
+    });
     const scheduler = this.scheduler;
     if (!timed || scheduler === null || this.frame !== null) {
       return;
@@ -230,6 +231,9 @@ function visibleKey(simulation: Simulation, switchedTimers: readonly string[]): 
     device.tripped,
     device.burnt,
     device.energized,
+    device.logo?.inputs,
+    device.logo?.outputs,
+    device.logo?.messages,
   ]);
   const { lit, energized, active, protecting, supplyCut, potentials } = simulation;
   const { supply, breakdowns } = simulation.state;

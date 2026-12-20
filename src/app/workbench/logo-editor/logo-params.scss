@@ -1,0 +1,69 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.taken {
+  font-size: 0.85rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+input:not([type='checkbox']),
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+
+.source {
+  margin-top: -0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.15rem;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+
+  span {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  button {
+    padding: 0.2rem 0;
+  }
+
+  [aria-pressed='true'] {
+    background: #2f9e44;
+    color: #fff;
+  }
+}
+
+.now {
+  justify-self: start;
+  font-size: 0.8rem;
+}

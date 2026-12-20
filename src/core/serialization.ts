@@ -31,9 +31,11 @@ import {
  * Version 7 added the program of a LOGO to its settings; older panels have no LOGO.
  * Version 8 saves the plate the user laid out, its size, rails and ducts, instead of the extras
  * fitted on the class panel; those become the plate they made.
+ * Version 9 added every block of LOGO!Soft to the programs, with references, texts and a clock;
+ * the wiping relay of older programs loses its R, which the LOGO does not have.
  */
-export const ASSEMBLY_FORMAT_VERSION = 8;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, ASSEMBLY_FORMAT_VERSION];
+export const ASSEMBLY_FORMAT_VERSION = 9;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8, ASSEMBLY_FORMAT_VERSION];
 
 /** The timers of version 3, one device per function, and the function each one is. */
 const OLD_TIMERS: Readonly<Record<string, TimerMode>> = {

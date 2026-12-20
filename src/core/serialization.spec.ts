@@ -108,7 +108,7 @@ describe('serializeAssembly and parseAssembly', () => {
   });
 
   it('refuses another format version', () => {
-    expect(parseAssembly(withRoot((root) => (root['version'] = 9)))).toEqual({
+    expect(parseAssembly(withRoot((root) => (root['version'] = 10)))).toEqual({
       ok: false,
       error: 'unsupported-version',
     });

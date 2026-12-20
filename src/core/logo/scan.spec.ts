@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_MEMORY, scan, type LogoMemory } from './scan';
+import { EMPTY_MEMORY, NO_INPUTS, scan, type LogoInputs, type LogoMemory } from './scan';
 import type { BlockKind, LogoProgram, Block } from './program';
 
 /** A block written briefly: id, kind, inputs, and its number or parameters. */
@@ -21,8 +21,9 @@ function program(...blocks: Block[]): LogoProgram {
 }
 
 /** I1-I8 from a list of the inputs that are on, like [1, 3]. */
-function inputs(...on: number[]): boolean[] {
-  return Array.from({ length: 8 }, (_, index) => on.includes(index + 1));
+function inputs(...on: number[]): LogoInputs {
+  const digital = Array.from({ length: 8 }, (_, index) => on.includes(index + 1));
+  return { ...NO_INPUTS, digital };
 }
 
 /** Runs a sequence of scans, each with the inputs on and the seconds since the last one. */
@@ -162,7 +163,7 @@ describe('scan: timers', () => {
   });
 
   it('wiping relay: a pulse of T at most, cut short when the trigger goes', () => {
-    const logo = special('wiping', { delayS: 6 }, 2);
+    const logo = special('wiping', { delayS: 6 });
     expect(Q1(run(logo, [{ on: [1] }, { on: [1], dtS: 5 }, { on: [1], dtS: 1 }]))).toEqual([
       true,
       true,
@@ -173,7 +174,6 @@ describe('scan: timers', () => {
       false,
       true,
     ]);
-    expect(Q1(run(logo, [{ on: [1] }, { on: [1, 2] }]))).toEqual([true, false]);
   });
 });
 

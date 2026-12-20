@@ -39,7 +39,7 @@ describe('saved assemblies across versions', () => {
       throw new Error(grown.error);
     }
     expect(JSON.parse(serializeAssembly(grown.value))).toMatchObject({
-      version: 8,
+      version: ASSEMBLY_FORMAT_VERSION,
       layout: { width: 1000, height: 700 },
     });
     expect(parseAssembly(serializeAssembly(grown.value))).toEqual({ ok: true, value: grown.value });
@@ -167,5 +167,35 @@ describe('saved assemblies across versions', () => {
       ok: false,
       error: 'invalid-shape',
     });
+  });
+
+  it('reads the LOGO of a version 8 panel, whose wiping relay had an R', () => {
+    const at = { x: 0, y: 0 };
+    const program = {
+      blocks: [
+        { id: 'B001', kind: 'input', inputs: [], params: { number: 1 }, at },
+        { id: 'B002', kind: 'wiping', inputs: ['B001', null], params: { delayS: 3 }, at },
+      ],
+    };
+    const read = parseAssembly(
+      JSON.stringify({
+        version: 8,
+        devices: [
+          {
+            id: 'd1',
+            type: 'logo-230rce',
+            label: 'U1',
+            mount: { kind: 'rail', rail: 0, x: 0 },
+            settings: { program },
+          },
+        ],
+        wires: [],
+        jumpers: [],
+      }),
+    );
+    expect(ASSEMBLY_FORMAT_VERSION).toBe(9);
+    expect(read.ok && read.value.devices[0]?.settings?.program?.blocks[1]?.inputs).toEqual([
+      'B001',
+    ]);
   });
 });

@@ -42,6 +42,9 @@ describe('block geometry', () => {
     expect(freeSpot(one, 'and').x).toBe(24);
     expect(freeSpot(one, 'counter').x).toBe(48);
     expect(snap(5.1)).toBe(6);
+    // Under a timer there is room for its time.
+    const timer = addBlock(EMPTY_PROGRAM, 'on-delay', freeSpot(EMPTY_PROGRAM, 'on-delay')).program;
+    expect(freeSpot(timer, 'counter')).toEqual({ x: 48, y: 22 });
   });
 
   it('takes the blocks and leaves room past the last one to drag it further', () => {

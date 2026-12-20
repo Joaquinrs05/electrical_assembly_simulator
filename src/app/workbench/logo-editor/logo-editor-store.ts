@@ -1,8 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
-  EMPTY_MEMORY,
   EMPTY_PROGRAM,
-  IO_COUNT,
   addBlock,
   blockById,
   connect,
@@ -11,20 +9,20 @@ import {
   parseProgram,
   programOf,
   removeBlock,
-  scan,
   serializeProgram,
   setParam,
+  setRef,
+  setText,
   type BlockKind,
-  type LogoMemory,
   type LogoProgram,
   type Point,
   type ProgramError,
   type Result,
 } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
-import { FRAME_SCHEDULER } from '../frame-scheduler';
 import { SimulationStore } from '../simulation-store';
 import { freeSpot, snap } from './block-geometry';
+import { LogoTestBench } from './logo-test-bench';
 import { PROGRAM_ERROR_TEXT } from './logo-texts';
 
 /** What is selected in the editor: a block, or the join into an input pin. */
@@ -32,11 +30,6 @@ export type EditorSelection =
   | { readonly kind: 'block'; readonly id: string }
   | { readonly kind: 'link'; readonly to: string; readonly pin: number }
   | null;
-
-/** A frame longer than this counts as this long, so timers do not jump. */
-const MAX_FRAME_S = 0.25;
-
-const noInputs = (): boolean[] => Array.from({ length: IO_COUNT.input }, () => false);
 
 /**
  * The LOGO program editor: a working copy of one LOGO's program, edited block by block, tried out
@@ -46,10 +39,8 @@ const noInputs = (): boolean[] => Array.from({ length: IO_COUNT.input }, () => f
 export class LogoEditorStore {
   private readonly assemblies = inject(AssemblyStore);
   private readonly simulation = inject(SimulationStore);
-  private readonly scheduler = inject(FRAME_SCHEDULER);
-  private memory: LogoMemory = EMPTY_MEMORY;
-  private frame: number | null = null;
-  private lastFrameMs: number | null = null;
+  /** The program being tried out. */
+  readonly bench = inject(LogoTestBench);
 
   readonly device = signal<string | null>(null);
   readonly program = signal<LogoProgram>(EMPTY_PROGRAM);
@@ -58,10 +49,7 @@ export class LogoEditorStore {
   readonly pending = signal<string | null>(null);
   readonly dirty = signal(false);
   readonly message = signal<string | null>(null);
-  readonly testing = signal(false);
-  readonly testInputs = signal<boolean[]>(noInputs());
-  readonly values = signal<ReadonlyMap<string, boolean>>(new Map());
-  readonly testOutputs = signal<readonly boolean[]>([]);
+  readonly testing = this.bench.testing.asReadonly();
 
   readonly isOpen = computed(() => this.device() !== null);
   readonly label = computed(() => {
@@ -83,11 +71,11 @@ export class LogoEditorStore {
     this.message.set(
       'Añade bloques desde la paleta y únelos: pincha una salida y luego una entrada.',
     );
-    this.stopTest();
+    this.bench.stop();
   }
 
   close(): void {
-    this.stopTest();
+    this.bench.stop();
     this.device.set(null);
   }
 
@@ -148,30 +136,35 @@ export class LogoEditorStore {
     return block !== null && this.apply(setParam(this.program(), { id: block.id, key, value }));
   }
 
+  /** Makes a parameter of the selected block take the value of another one, or its own again. */
+  setRef(key: string, source: string | null): boolean {
+    const block = this.selectedBlock();
+    return block !== null && this.apply(setRef(this.program(), { id: block.id, key, source }));
+  }
+
+  /** Sets what the selected message says. */
+  setText(text: string): void {
+    const block = this.selectedBlock();
+    if (block !== null) {
+      this.apply(setText(this.program(), block.id, text));
+    }
+  }
+
+  /** Sets the date and time the LOGO's clock starts at when it gets power. */
+  setClock(clockS: number): void {
+    this.edited({ ...this.program(), clockS });
+    if (this.testing()) {
+      this.bench.start(this.program());
+    }
+  }
+
   /** Starts or stops trying the program out, with the inputs switched by hand. */
   toggleTest(): void {
     if (this.testing()) {
-      this.stopTest();
-      return;
+      this.bench.stop();
+    } else {
+      this.bench.start(this.program());
     }
-    this.testing.set(true);
-    this.memory = EMPTY_MEMORY;
-    this.testInputs.set(noInputs());
-    this.tick(0);
-    this.startClock();
-  }
-
-  toggleInput(index: number): void {
-    this.testInputs.set(this.testInputs().map((on, at) => (at === index ? !on : on)));
-    this.tick(0);
-  }
-
-  /** One cycle of the program being tried out, `dtS` seconds after the last one. */
-  tick(dtS: number): void {
-    const result = scan(this.program(), this.testInputs(), this.memory, dtS);
-    this.memory = result.memory;
-    this.values.set(result.values);
-    this.testOutputs.set(result.outputs);
   }
 
   /** Loads the program into the LOGO. */
@@ -209,34 +202,7 @@ export class LogoEditorStore {
   private edited(program: LogoProgram): void {
     this.program.set(program);
     this.dirty.set(true);
-    if (this.testing()) {
-      this.tick(0);
-    }
-  }
-
-  private startClock(): void {
-    const scheduler = this.scheduler;
-    if (scheduler === null || this.frame !== null) {
-      return;
-    }
-    const step = (timeMs: number): void => {
-      const elapsedS = this.lastFrameMs === null ? 0 : (timeMs - this.lastFrameMs) / 1000;
-      this.lastFrameMs = timeMs;
-      this.tick(Math.min(elapsedS, MAX_FRAME_S));
-      this.frame = scheduler.request(step);
-    };
-    this.frame = scheduler.request(step);
-  }
-
-  private stopTest(): void {
-    if (this.frame !== null) {
-      this.scheduler?.cancel(this.frame);
-    }
-    this.frame = null;
-    this.lastFrameMs = null;
-    this.testing.set(false);
-    this.values.set(new Map());
-    this.testOutputs.set([]);
+    this.bench.use(program);
   }
 }
 

@@ -6,9 +6,18 @@ import {
   moveBlock,
   removeBlock,
   setParam,
+  setRef,
+  setText,
   type ProgramError,
 } from './edit';
-import { EMPTY_PROGRAM, blockById, blockName, programDelays, type LogoProgram } from './program';
+import {
+  EMPTY_PROGRAM,
+  blockById,
+  blockName,
+  programDelays,
+  type BlockKind,
+  type LogoProgram,
+} from './program';
 import { PROGRAM_FORMAT_VERSION, parseProgram, serializeProgram } from './program-io';
 import type { Result } from '../types';
 
@@ -93,6 +102,68 @@ describe('editing a program', () => {
   });
 });
 
+/** One block of each kind, B001, B002… */
+function blocksOf(...kinds: BlockKind[]): LogoProgram {
+  return kinds.reduce(
+    (program, kind) => addBlock(program, kind, { x: 0, y: 0 }).program,
+    EMPTY_PROGRAM,
+  );
+}
+
+describe('editing analog blocks, references and texts', () => {
+  const error = (result: Result<LogoProgram, ProgramError>) => (result.ok ? null : result.error);
+
+  it('names each block as LOGO!Soft does', () => {
+    const program = blocksOf('cursor', 'shift-bit', 'analog-flag', 'net-analog-output', 'open');
+    expect(program.blocks.map(blockName)).toEqual(['C1▲', 'S1.1', 'AM1', 'NAQ1', 'X1']);
+  });
+
+  it('joins analog values to analog pins only, and bits to digital ones', () => {
+    const program = blocksOf('input', 'analog-input', 'amplifier', 'and', 'open');
+    expect(error(connect(program, { from: 'B002', to: 'B003', pin: 0 }))).toBeNull();
+    expect(error(connect(program, { from: 'B001', to: 'B003', pin: 0 }))).toBe('needs-analog');
+    expect(error(connect(program, { from: 'B002', to: 'B004', pin: 0 }))).toBe('needs-digital');
+    expect(error(connect(program, { from: 'B005', to: 'B004', pin: 0 }))).toBe('no-output');
+  });
+
+  it('lets a parameter take the value of another block, until it gets a number or that block goes', () => {
+    const program = blocksOf('math', 'counter', 'input', 'math-error', 'data-log');
+    const ref = (id: string, key: string, source: string | null) =>
+      setRef(program, { id, key, source });
+    const taken = value(ref('B001', 'v1', 'B002'));
+    expect(blockById(taken, 'B001')?.refs).toEqual({ v1: 'B002' });
+    expect(blockById(value(removeBlock(taken, 'B002')), 'B001')?.refs).toBeUndefined();
+    const number = value(setParam(taken, { id: 'B001', key: 'v1', value: 5 }));
+    expect(blockById(number, 'B001')?.refs).toBeUndefined();
+    expect(
+      blockById(value(setRef(taken, { id: 'B001', key: 'v1', source: null })), 'B001')?.refs,
+    ).toBeUndefined();
+    expect(error(ref('B001', 'v1', 'B003'))).toBe('bad-reference');
+    expect(error(ref('B001', 'v1', 'B001'))).toBe('bad-reference');
+    expect(error(ref('B001', 'point', 'B002'))).toBe('bad-reference');
+    expect(error(ref('B004', 'source', 'B002'))).toBe('bad-reference');
+    expect(error(ref('B004', 'source', 'B001'))).toBeNull();
+    expect(error(ref('B005', 'log1', 'B003'))).toBeNull();
+    expect(error(ref('B009', 'v1', 'B001'))).toBe('unknown-block');
+  });
+
+  it('sets the text of a message, and refuses values a parameter cannot take', () => {
+    const program = blocksOf('message', 'yearly', 'filter', 'weekly');
+    expect(blockById(value(setText(program, 'B001', 'Puerta abierta')), 'B001')?.text).toBe(
+      'Puerta abierta',
+    );
+    expect(error(setText(program, 'B002', 'x'))).toBe('unknown-param');
+    const set = (id: string, key: string, value: number) =>
+      error(setParam(program, { id, key, value }));
+    expect(set('B002', 'onDate', 20_261_340)).toBe('out-of-range');
+    expect(set('B002', 'onDate', 20_260_315)).toBeNull();
+    expect(set('B003', 'samples', 10)).toBe('out-of-range');
+    expect(set('B003', 'samples', 16)).toBeNull();
+    expect(set('B004', 'on1', -1)).toBeNull();
+    expect(set('B004', 'on1', 1440)).toBe('out-of-range');
+  });
+});
+
 describe('saving a program', () => {
   it('writes it with a version and reads it back', () => {
     const text = serializeProgram(sample());
@@ -127,5 +198,46 @@ describe('saving a program', () => {
       parseProgram(broken((blocks) => (blocks[0] = { ...blocks[0], at: { x: 1 } }))),
     ).toBeNull();
     expect(parseProgram(broken((blocks) => ((blocks as unknown[])[0] = 'B001')))).toBeNull();
+  });
+
+  it('keeps the references, the texts and the clock', () => {
+    let program = blocksOf('message', 'math', 'counter');
+    program = value(setText(program, 'B001', 'Hola {B003}'));
+    program = value(setRef(program, { id: 'B002', key: 'v2', source: 'B003' }));
+    const saved = { ...program, clockS: 820_000_000 };
+    expect(parseProgram(JSON.parse(serializeProgram(saved)))).toEqual(saved);
+  });
+
+  it('refuses references to nowhere, texts that are not text, and analog values in digital pins', () => {
+    const good = blocksOf('math', 'analog-input', 'and');
+    const withBlock = (index: number, change: Record<string, unknown>): unknown => ({
+      blocks: good.blocks.map((block, at) => (at === index ? { ...block, ...change } : block)),
+    });
+    expect(parseProgram(withBlock(0, { refs: { v1: 'B002' } }))).not.toBeNull();
+    expect(parseProgram(withBlock(0, { refs: { v1: 'B404' } }))).toBeNull();
+    expect(parseProgram(withBlock(0, { refs: 'B002' }))).toBeNull();
+    expect(parseProgram(withBlock(0, { text: 3 }))).toBeNull();
+    expect(parseProgram(withBlock(2, { inputs: ['B002', null, null, null] }))).toBeNull();
+    expect(parseProgram({ ...good, clockS: 'now' })).toBeNull();
+  });
+
+  it('reads version 1, whose wiping relay had an R the LOGO does not have', () => {
+    const at = { x: 0, y: 0 };
+    const old = {
+      version: 1,
+      blocks: [
+        { id: 'B001', kind: 'input', inputs: [], params: { number: 1 }, at },
+        { id: 'B002', kind: 'wiping', inputs: ['B001', 'B001'], params: { delayS: 4 }, at },
+      ],
+    };
+    const read = parseProgram(old);
+    expect(read?.blocks[1]).toEqual({
+      id: 'B002',
+      kind: 'wiping',
+      inputs: ['B001'],
+      params: { delayS: 4 },
+      at,
+    });
+    expect(PROGRAM_FORMAT_VERSION).toBe(2);
   });
 });

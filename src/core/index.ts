@@ -196,27 +196,40 @@ export {
 } from './breakdowns';
 export { measure, type MeterMode, type MeterReading, type Probes } from './multimeter';
 export {
-  BLOCK_SPECS,
+  CURSOR_ARROWS,
   EMPTY_PROGRAM,
   IO_COUNT,
-  MAX_COUNT,
-  MAX_TIME_S,
   blockById,
   blockName,
   type Block,
   type BlockKind,
-  type BlockSpec,
   type LogoProgram,
 } from './logo/program';
+export { BLOCK_SPECS, isAnalogPin, type BlockSpec } from './logo/specs';
+export { PARAM_RULES, type ParamKind, type ParamRule } from './logo/params';
+export { DEFAULT_CLOCK_S, clockAt, dateOf } from './logo/calendar';
 export {
   addBlock,
+  canName,
   connect,
   disconnect,
   moveBlock,
   removeBlock,
   setParam,
+  setRef,
+  setText,
   type ProgramError,
 } from './logo/edit';
 export { PROGRAM_FORMAT_VERSION, parseProgram, serializeProgram } from './logo/program-io';
-export { EMPTY_MEMORY, scan, type LogoMemory, type ScanResult } from './logo/scan';
+export {
+  EMPTY_MEMORY,
+  NO_INPUTS,
+  messagesOf,
+  scan,
+  withPoint,
+  type LogRow,
+  type LogoInputs,
+  type LogoMemory,
+  type ScanResult,
+} from './logo/scan';
 export { isProgrammable, loadProgram, programOf } from './logo/transfer';

@@ -1,14 +1,7 @@
 import { fail, ok, type Point, type Result } from '../types';
-import {
-  BLOCK_SPECS,
-  IO_COUNT,
-  MAX_COUNT,
-  MAX_TIME_S,
-  blockById,
-  type Block,
-  type BlockKind,
-  type LogoProgram,
-} from './program';
+import { PARAM_RULES, fitsRule } from './params';
+import { NUMBERED, blockById, type Block, type BlockKind, type LogoProgram } from './program';
+import { BLOCK_SPECS, isAnalogPin } from './specs';
 
 /** Why an edit of a program was refused. */
 export type ProgramError =
@@ -17,12 +10,11 @@ export type ProgramError =
   | 'same-block'
   | 'unknown-param'
   | 'out-of-range'
-  | 'number-taken';
-
-const NUMBERED: readonly BlockKind[] = ['input', 'output', 'flag'];
-/** Outputs and flags are written in one place only; inputs can be read anywhere. */
-const UNIQUE: readonly BlockKind[] = ['output', 'flag'];
-const TIMES: readonly string[] = ['delayS', 'onS', 'offS'];
+  | 'number-taken'
+  | 'no-output'
+  | 'needs-analog'
+  | 'needs-digital'
+  | 'bad-reference';
 
 /**
  * Adds a block with its default parameters and its pins free, numbered B001, B002… An input,
@@ -35,11 +27,13 @@ export function addBlock(
 ): { readonly program: LogoProgram; readonly id: string } {
   const spec = BLOCK_SPECS[kind];
   const id = freeId(program);
-  const params = NUMBERED.includes(kind)
-    ? { ...spec.params, number: freeNumber(program, kind) }
-    : spec.params;
-  const block: Block = { id, kind, inputs: spec.pins.map(() => null), params, at };
-  return { program: { blocks: [...program.blocks, block] }, id };
+  const params =
+    NUMBERED[kind] === undefined
+      ? spec.params
+      : { ...spec.params, number: freeNumber(program, kind) };
+  const text = spec.text === undefined ? {} : { text: spec.text };
+  const block: Block = { id, kind, inputs: spec.pins.map(() => null), params, ...text, at };
+  return { program: { ...program, blocks: [...program.blocks, block] }, id };
 }
 
 export function moveBlock(
@@ -50,18 +44,43 @@ export function moveBlock(
   return change(program, id, (block) => ok({ ...block, at }));
 }
 
-/** Joins the output of `from` to an input pin of `to`, in place of whatever fed it. */
+/**
+ * Joins the output of `from` to an input pin of `to`, in place of whatever fed it. An analog
+ * value only goes to an analog pin, and a bit to a digital one.
+ */
 export function connect(
   program: LogoProgram,
   link: { readonly from: string; readonly to: string; readonly pin: number },
 ): Result<LogoProgram, ProgramError> {
-  if (blockById(program, link.from) === undefined) {
+  const [from, to] = [blockById(program, link.from), blockById(program, link.to)];
+  if (from === undefined || to === undefined) {
     return fail('unknown-block');
   }
   if (link.from === link.to) {
     return fail('same-block');
   }
+  if (link.pin in to.inputs) {
+    const problem = signalProblem(from.kind, isAnalogPin(to.kind, link.pin) ? 'analog' : 'digital');
+    if (problem !== null) {
+      return fail(problem);
+    }
+  }
   return setPin(program, link.to, link.pin, link.from);
+}
+
+/** Why the output of a block cannot go to a pin that takes one kind of signal, if it cannot. */
+export function signalProblem(
+  from: BlockKind,
+  wanted: 'analog' | 'digital',
+): 'no-output' | 'needs-analog' | 'needs-digital' | null {
+  const { out } = BLOCK_SPECS[from];
+  if (out === 'none') {
+    return 'no-output';
+  }
+  if (out === wanted) {
+    return null;
+  }
+  return wanted === 'analog' ? 'needs-analog' : 'needs-digital';
 }
 
 /** Frees an input pin. */
@@ -72,7 +91,7 @@ export function disconnect(
   return setPin(program, pin.to, pin.pin, null);
 }
 
-/** Removes a block, and frees every pin it fed. */
+/** Removes a block, and frees every pin it fed and every parameter that took its value. */
 export function removeBlock(program: LogoProgram, id: string): Result<LogoProgram, ProgramError> {
   if (blockById(program, id) === undefined) {
     return fail('unknown-block');
@@ -80,13 +99,16 @@ export function removeBlock(program: LogoProgram, id: string): Result<LogoProgra
   const blocks = program.blocks
     .filter((block) => block.id !== id)
     .map((block) => ({
-      ...block,
+      ...withRefs(
+        block,
+        Object.entries(block.refs ?? {}).filter(([, source]) => source !== id),
+      ),
       inputs: block.inputs.map((source) => (source === id ? null : source)),
     }));
-  return ok({ blocks });
+  return ok({ ...program, blocks });
 }
 
-/** Sets a parameter: a number of I, Q or M, a time in seconds, or a counter value. */
+/** Sets a parameter: the number of I, Q or M, a time in seconds, a threshold… */
 export function setParam(
   program: LogoProgram,
   change: { readonly id: string; readonly key: string; readonly value: number },
@@ -104,26 +126,80 @@ export function setParam(
   if (change.key === 'number' && numberTaken(program, block, change.value)) {
     return fail('number-taken');
   }
-  return edit(program, { ...block, params: { ...block.params, [change.key]: change.value } });
+  const own = Object.entries(block.refs ?? {}).filter(([key]) => key !== change.key);
+  return edit(program, {
+    ...withRefs(block, own),
+    params: { ...block.params, [change.key]: change.value },
+  });
+}
+
+/**
+ * Makes a parameter take the actual value of another block, or watch it, instead of its own
+ * number; `null` goes back to the number.
+ */
+export function setRef(
+  program: LogoProgram,
+  change: { readonly id: string; readonly key: string; readonly source: string | null },
+): Result<LogoProgram, ProgramError> {
+  const block = blockById(program, change.id);
+  if (block === undefined) {
+    return fail('unknown-block');
+  }
+  const { key, source } = change;
+  const others = Object.entries(block.refs ?? {}).filter(([other]) => other !== key);
+  if (source === null) {
+    return edit(program, withRefs(block, others));
+  }
+  const named = blockById(program, source);
+  return named !== undefined && source !== block.id && canName(block.kind, key, named.kind)
+    ? edit(program, withRefs(block, [...others, [key, source]]))
+    : fail('bad-reference');
+}
+
+/** Whether a parameter of a block can name a block of another kind. */
+export function canName(kind: BlockKind, key: string, named: BlockKind): boolean {
+  const { params, watches } = BLOCK_SPECS[kind];
+  if (watches.includes(key)) {
+    return kind === 'math-error' ? named === 'math' : BLOCK_SPECS[named].out !== 'none';
+  }
+  return key in params && PARAM_RULES[key]?.ref === true && BLOCK_SPECS[named].measures;
+}
+
+/** Sets the text of a message. */
+export function setText(
+  program: LogoProgram,
+  id: string,
+  text: string,
+): Result<LogoProgram, ProgramError> {
+  return change(program, id, (block) =>
+    BLOCK_SPECS[block.kind].text === undefined ? fail('unknown-param') : ok({ ...block, text }),
+  );
+}
+
+function withRefs(block: Block, refs: readonly (readonly [string, string])[]): Block {
+  const { id, kind, inputs, params, text, at } = block;
+  return {
+    id,
+    kind,
+    inputs,
+    params,
+    ...(refs.length === 0 ? {} : { refs: Object.fromEntries(refs) }),
+    ...(text === undefined ? {} : { text }),
+    at,
+  };
 }
 
 function inRange(kind: BlockKind, key: string, value: number): boolean {
-  if (!Number.isFinite(value)) {
-    return false;
-  }
   if (key === 'number') {
-    const count = IO_COUNT[kind as 'input' | 'output' | 'flag'];
-    return Number.isInteger(value) && value >= 1 && value <= count;
+    return Number.isInteger(value) && value >= 1 && value <= (NUMBERED[kind]?.count ?? 0);
   }
-  if (TIMES.includes(key)) {
-    return value >= 0 && value <= MAX_TIME_S;
-  }
-  return Number.isInteger(value) && value >= 0 && value <= MAX_COUNT;
+  const rule = PARAM_RULES[key];
+  return rule !== undefined && fitsRule(rule, value);
 }
 
 function numberTaken(program: LogoProgram, block: Block, number: number): boolean {
   return (
-    UNIQUE.includes(block.kind) &&
+    NUMBERED[block.kind]?.unique === true &&
     program.blocks.some(
       (other) =>
         other.id !== block.id && other.kind === block.kind && other.params['number'] === number,
@@ -158,7 +234,10 @@ function change(
 }
 
 function edit(program: LogoProgram, block: Block): Result<LogoProgram, ProgramError> {
-  return ok({ blocks: program.blocks.map((other) => (other.id === block.id ? block : other)) });
+  return ok({
+    ...program,
+    blocks: program.blocks.map((other) => (other.id === block.id ? block : other)),
+  });
 }
 
 function freeId(program: LogoProgram): string {
@@ -175,7 +254,7 @@ function freeNumber(program: LogoProgram, kind: BlockKind): number {
   const used = new Set(
     program.blocks.filter((block) => block.kind === kind).map((block) => block.params['number']),
   );
-  const count = IO_COUNT[kind as 'input' | 'output' | 'flag'];
+  const count = NUMBERED[kind]?.count ?? 0;
   for (let number = 1; number <= count; number++) {
     if (!used.has(number)) {
       return number;

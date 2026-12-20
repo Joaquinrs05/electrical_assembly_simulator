@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addBlock, connect, setParam } from './logo/edit';
 import { EMPTY_PROGRAM, type BlockKind, type LogoProgram } from './logo/program';
+import { parseProgram } from './logo/program-io';
 import { isProgrammable, loadProgram, programOf } from './logo/transfer';
 import { parseAssembly, serializeAssembly } from './serialization';
-import { advance, simulate } from './simulator';
+import { advance, simulate, type SimState } from './simulator';
 import { FEED, circuit, device, isLit, powered, press, release } from './test-circuits';
 import type { Assembly, Result } from './types';
 
@@ -122,6 +123,77 @@ describe('the LOGO on the panel', () => {
     );
     const events = simulate(panel, powered(panel)).events;
     expect(events.some((event) => event.kind === 'burnt' || event.kind === 'tripped')).toBe(true);
+  });
+});
+
+describe('the keys, the screen and the analog inputs of the LOGO', () => {
+  const at = { x: 0, y: 0 };
+  const read = (...blocks: unknown[]): LogoProgram => {
+    const program = parseProgram({ blocks });
+    if (program === null) {
+      throw new Error('not a program');
+    }
+    return program;
+  };
+
+  it('reads its cursor keys while they are held', () => {
+    const panel = at230(
+      read(
+        { id: 'B001', kind: 'cursor', inputs: [], params: { number: 1 }, at },
+        { id: 'B002', kind: 'output', inputs: ['B001'], params: { number: 1 }, at },
+      ),
+    );
+    const on = powered(panel);
+    expect(isLit(simulate(panel, on), 'H1', 'X1-X2')).toBe(false);
+    const held = press(panel, on, 'U1', 'C1');
+    expect(isLit(simulate(panel, held), 'H1', 'X1-X2')).toBe(true);
+    expect(isLit(simulate(panel, release(panel, held, 'U1', 'C1')), 'H1', 'X1-X2')).toBe(false);
+  });
+
+  it('shows its messages, and OK acknowledges them', () => {
+    const panel = at230(
+      read(
+        { id: 'B001', kind: 'input', inputs: [], params: { number: 1 }, at },
+        {
+          id: 'B002',
+          kind: 'message',
+          inputs: ['B001'],
+          params: { messagePriority: 0, acknowledge: 1 },
+          text: 'Paro',
+          at,
+        },
+      ),
+    );
+    const screen = (state: SimState) => simulate(panel, state).state.devices['U1']?.logo?.messages;
+    const on = simulate(panel, powered(panel)).state;
+    expect(screen(on)).toEqual([]);
+    const held = simulate(panel, press(panel, on, 'S1', 'button')).state;
+    const after = simulate(panel, release(panel, held, 'S1', 'button')).state;
+    expect(screen(after)).toEqual(['Paro']);
+    expect(screen(press(panel, after, 'U1', 'OK'))).toEqual([]);
+  });
+
+  it('12/24RCE: 24 V on I1 reads 1000 on AI3, as over 10 V does; the 230RCE has no analog inputs', () => {
+    const program = read(
+      { id: 'B001', kind: 'analog-input', inputs: [], params: { number: 3 }, at },
+      {
+        id: 'B002',
+        kind: 'analog-threshold',
+        inputs: ['B001'],
+        params: { onLevel: 999, offLevel: 999 },
+        at,
+      },
+      { id: 'B003', kind: 'output', inputs: ['B002'], params: { number: 1 }, at },
+    );
+    const low = at24(program);
+    expect(isLit(simulate(low, powered(low)), 'H1', 'X1-X2')).toBe(false);
+    expect(isLit(simulate(low, press(low, powered(low), 'S1', 'button')), 'H1', 'X1-X2')).toBe(
+      true,
+    );
+    const high = at230(program);
+    expect(isLit(simulate(high, press(high, powered(high), 'S1', 'button')), 'H1', 'X1-X2')).toBe(
+      false,
+    );
   });
 });
 

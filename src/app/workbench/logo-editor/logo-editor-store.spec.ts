@@ -86,15 +86,15 @@ describe('LogoEditorStore', () => {
     editor.pickInput('B003', 0);
     editor.toggleTest();
     expect(editor.testing()).toBe(true);
-    editor.toggleInput(0);
-    editor.tick(2.5);
-    expect(editor.testOutputs()[0]).toBe(false);
-    editor.tick(0.6);
-    expect(editor.testOutputs()[0]).toBe(true);
-    expect(editor.values().get('B002')).toBe(true);
+    editor.bench.toggleInput(0);
+    editor.bench.tick(2.5);
+    expect(editor.bench.outputs()[0]).toBe(false);
+    editor.bench.tick(0.6);
+    expect(editor.bench.outputs()[0]).toBe(true);
+    expect(editor.bench.values().get('B002')).toBe(true);
     editor.toggleTest();
     expect(editor.testing()).toBe(false);
-    expect(editor.values().size).toBe(0);
+    expect(editor.bench.values().size).toBe(0);
   });
 
   it('loads the program into the LOGO, and exports and imports it', () => {

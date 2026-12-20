@@ -89,5 +89,7 @@
 </footer>
 
 @if (logoEditor.isOpen()) {
-  <app-logo-editor />
+  @defer (on immediate) {
+    <app-logo-editor />
+  }
 }
