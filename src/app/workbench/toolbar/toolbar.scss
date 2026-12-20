@@ -3,24 +3,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 1rem;
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--rule);
 }
 
-.power {
+.group {
   display: flex;
-  gap: 0.4rem;
-
-  [aria-pressed='true'] {
-    border-color: var(--ink);
-    box-shadow: inset 0 -3px 0 var(--signal-yellow);
-  }
-}
-
-.tools {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
 
@@ -45,6 +35,13 @@
     background: var(--signal-yellow);
     box-shadow: none;
   }
+}
+
+.wiring {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .colors {
@@ -101,14 +98,22 @@
   stroke-width: 0.4;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+// The groups sit in one row with a rule between them; the wire colours and delete go to the right.
+@media (width > 1100px) {
+  .group + .group {
+    padding-left: 1rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .wiring {
+    margin-left: auto;
+  }
 }
 
-.danger {
-  color: var(--signal-red);
+@media (width <= 1340px) {
+  .swatch svg {
+    width: 2.5rem;
+  }
 }
 
 @media (width <= 700px) {
@@ -121,7 +126,12 @@
     display: none;
   }
 
-  .swatch svg {
-    width: 2.5rem;
+  // Delete moves up beside the tools, and the colours take the last row.
+  .wiring {
+    display: contents;
+  }
+
+  .colors {
+    order: 1;
   }
 }

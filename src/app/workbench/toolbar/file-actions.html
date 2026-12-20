@@ -1,0 +1,23 @@
+<button
+  type="button"
+  title="Abre un esquema de CADe_SIMU de tu ordenador; se queda solo en este navegador"
+  (click)="chooseSchematic()"
+>
+  Abrir esquema
+</button>
+<input #schematic type="file" accept=".cad" hidden (change)="openSchematic()" />
+<button
+  type="button"
+  title="Abre un montaje guardado en un archivo; sustituye al del panel"
+  [disabled]="store.locked()"
+  (click)="chooseFile()"
+>
+  Importar
+</button>
+<input #file type="file" accept=".json,application/json" hidden (change)="importFile()" />
+<button type="button" title="Guarda el montaje en un archivo" (click)="exportFile()">
+  Exportar
+</button>
+<button type="button" class="danger" [disabled]="store.locked()" (click)="clear()">
+  Vaciar<span class="long"> panel</span>
+</button>

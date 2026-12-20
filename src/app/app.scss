@@ -7,9 +7,10 @@
 
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 1rem;
-  padding: 0.55rem 1rem;
+  gap: 0.4rem 1rem;
+  padding: 0.45rem 1rem;
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
@@ -18,6 +19,10 @@ h1 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 600;
+}
+
+app-file-actions {
+  margin-left: auto;
 }
 
 .bench {
@@ -34,5 +39,9 @@ main {
 @media (width <= 700px) {
   .bench {
     display: none;
+  }
+
+  app-file-actions {
+    margin-left: 0;
   }
 }

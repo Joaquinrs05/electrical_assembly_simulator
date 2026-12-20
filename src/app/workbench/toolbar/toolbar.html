@@ -1,4 +1,4 @@
-<div class="power">
+<div class="group" role="group" aria-label="Tensión">
   <button
     type="button"
     class="power-switch"
@@ -25,7 +25,7 @@
   </button>
 </div>
 
-<div class="tools" role="group" aria-label="Herramientas">
+<div class="group" role="group" aria-label="Medir y averías">
   <button
     type="button"
     title="Mide tensión y continuidad entre dos bornes"
@@ -56,65 +56,51 @@
   }
 </div>
 
-<div class="colors" role="group" aria-label="Color del cable">
-  <span class="caption" aria-hidden="true">Cable</span>
-  @for (item of colors; track item.color) {
-    <button
-      type="button"
-      class="swatch"
-      [attr.aria-pressed]="store.wireColor() === item.color"
-      [attr.aria-label]="'Cable ' + item.name"
-      [title]="'Cable ' + item.name"
-      (click)="store.wireColor.set(item.color)"
-    >
-      <svg viewBox="0 0 36 10" aria-hidden="true">
-        <rect
-          class="insulation"
-          x="0.5"
-          y="1.5"
-          width="24"
-          height="7"
-          rx="3.5"
-          [attr.fill]="item.stroke"
-        />
-        @if (item.color === 'green-yellow') {
-          <line class="stripe" x1="3" y1="5" x2="22" y2="5" />
-        }
-        <rect
-          class="collar"
-          x="22.5"
-          y="2.2"
-          width="3"
-          height="5.6"
-          rx="0.6"
-          [attr.fill]="item.stroke"
-        />
-        <rect class="ferrule" x="25" y="3.2" width="10.5" height="3.6" rx="0.6" />
-      </svg>
-    </button>
-  }
-</div>
+<div class="wiring">
+  <div class="colors" role="group" aria-label="Color del cable">
+    <span class="caption" aria-hidden="true">Cable</span>
+    @for (item of colors; track item.color) {
+      <button
+        type="button"
+        class="swatch"
+        [attr.aria-pressed]="store.wireColor() === item.color"
+        [attr.aria-label]="'Cable ' + item.name"
+        [title]="'Cable ' + item.name"
+        (click)="store.wireColor.set(item.color)"
+      >
+        <svg viewBox="0 0 36 10" aria-hidden="true">
+          <rect
+            class="insulation"
+            x="0.5"
+            y="1.5"
+            width="24"
+            height="7"
+            rx="3.5"
+            [attr.fill]="item.stroke"
+          />
+          @if (item.color === 'green-yellow') {
+            <line class="stripe" x1="3" y1="5" x2="22" y2="5" />
+          }
+          <rect
+            class="collar"
+            x="22.5"
+            y="2.2"
+            width="3"
+            height="5.6"
+            rx="0.6"
+            [attr.fill]="item.stroke"
+          />
+          <rect class="ferrule" x="25" y="3.2" width="10.5" height="3.6" rx="0.6" />
+        </svg>
+      </button>
+    }
+  </div>
 
-<div class="actions">
   <button
     type="button"
     [disabled]="store.selection() === null || store.locked()"
     (click)="store.deleteSelected()"
   >
     Borrar<span class="long"> selección</span>
-  </button>
-  <button type="button" (click)="exportFile()">Exportar</button>
-  <button type="button" [disabled]="store.locked()" (click)="chooseFile()">Importar</button>
-  <input #file type="file" accept=".json,application/json" hidden (change)="importFile()" />
-  <button
-    type="button"
-    title="Abre un esquema de CADe_SIMU de tu ordenador; se queda solo en este navegador"
-    (click)="chooseSchematic()"
-  >
-    Abrir esquema
-  </button>
-  <input #schematic type="file" accept=".cad" hidden (change)="openSchematic()" />
-  <button type="button" class="danger" [disabled]="store.locked()" (click)="clear()">
-    Vaciar<span class="long"> panel</span>
   </button>
 </div>
