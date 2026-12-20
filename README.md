@@ -8,9 +8,13 @@ The interface is in Spanish, the language of the course.
 
 _The class panel, the first one to be simulated._
 
-![The simulator's workbench with a work order open: a start-stop wired through the ducts, its schematic beside the panel, and the check saying it is as drawn, works and is tidy](docs/workbench.png)
+![The simulator's workbench with a work order open and the power on: a start-stop wired through the ducts with its lamp lit, its schematic beside the panel, and the check saying it is as drawn, works and is tidy](docs/workbench.png)
 
-_The simulator today (phase F3b): a start-stop wired through the ducts, with brown L, blue N, red +24 V, dark blue 0 V and the earth in green-yellow. Its schematic is beside the panel, the guided mode says everything is done, and the check says the panel is as drawn, works and is tidy. The schematic in the picture is one of the test circuits, not a class exercise._
+_The simulator today: a start-stop wired through the ducts, with brown L, blue N, red +24 V, dark blue 0 V and the earth in green-yellow. The power is on, the relay holds itself in and the lamp is lit. The check says the panel is as drawn, works and is tidy. The schematic in the picture is one of the test circuits, not a class exercise._
+
+![The LOGO program editor with a traffic light: a palette of blocks, the program on a grid, and beside it what the selected on-delay timer does, what its letters mean and its time](docs/logo-editor.png)
+
+_The LOGO's program editor with a traffic light. The selected block is explained on the right._
 
 ## How it is used
 
@@ -21,24 +25,25 @@ _The simulator today (phase F3b): a start-stop wired through the ducts, with bro
 5. **Power on.** You switch the circuit breaker on and test: you press the buttons, the pilot lights turn on, the relay clicks and the timer runs. A short circuit trips the breaker.
 6. **Result.** It shows which tests pass and what fails, marked on the schematic and on the panel.
 
+The panel is kept in the browser between visits. The buttons in the header export it to a file, import one, open a schematic and clear the panel.
+
 Modes:
 
 - **Practice:** the schematic and its material; you check whenever you like.
 - **Exam:** you only get the schematic, and it is checked when you hand it in.
 - **Free:** you build whatever you want, with no work order open.
 - **Guided:** shows and marks the next thing to do while you build: a device, a join, then what is untidy.
+- **Fault:** «Meter avería» hides a fault in your own panel: a wire cut inside its insulation, a lamp or coil open, a contact that never closes or one welded closed. You power it, see what fails and find it with the multimeter, which measures volts with the power on and continuity with it off; then you mark the wire or the device. It counts your measurements and your guesses.
 
-A LOGO is programmed in the simulator: select it and press «Programar». The editor works like LOGO!Soft: blocks from a palette, joined from an output to an input, a test mode with the inputs switched by hand, and «Guardar en el LOGO». Programs can be exported and imported as JSON.
+A LOGO is programmed in the simulator: select it and press «Programar». The editor works like LOGO!Soft: blocks from a palette, joined from an output to an input, a test mode with the inputs switched by hand, and «Guardar en el LOGO». Selecting a block explains it: what it does, what its letters stand for and what each pin is for. Programs can be exported and imported as JSON.
 
 The palette has the 63 blocks of LOGO!Soft Comfort V8.3, and each follows the rules of Siemens' LOGO! system manual (7/2022). Analog values only join analog pins, a parameter can take the actual value of another block, and a message can show one, as `{B003}`. The test mode also has the analog inputs, the cursor and function keys, the screen, the LOGO's clock and buttons to skip time ahead. On the panel:
 
-- Selecting a block explains it: what it does, what its letters stand for and what each pin is for.
 - The keys on the LOGO's front are the cursor keys and OK, and its screen shows the message of highest priority.
 - The 12/24RCE reads AI1-AI4 on I7, I8, I1 and I2; the panel only has 24 V, which reads as 1000, like anything over 10 V. The 230RCE has no analog inputs.
 - The function keys F1-F4 only work in the test mode, since they are on a LOGO! TDE that the panel does not have, and AQ1-AQ8 have no terminals, since they need an expansion module.
 - The network blocks and the float converters read and write the LOGO's own variable memory: there is no network.
 - Nothing is retentive: the LOGO starts afresh, its clock too, each time it gets power.
-- **Fault:** «Meter avería» hides a fault in your own panel: a wire cut inside its insulation, a lamp or coil open, a contact that never closes or one welded closed. You power it, see what fails and find it with the multimeter, which measures volts with the power on and continuity with it off; then you mark the wire or the device. It counts your measurements and your guesses.
 
 ## The class panel
 
@@ -82,26 +87,30 @@ A search on 4 December 2026 found no free tool that does this:
 ### Objects
 
 ```ts
-// CATALOG: what each kind of device is like (one file per kind)
+// CATALOG: what each kind of device is like (the main fields)
 interface DeviceDef {
-  kind: DeviceKind;          // 'terminal-block' | 'push-button' | 'relay' | 'timer-relay' | 'logo' | …
-  modules: number;           // width on the rail
-  terminals: TerminalDef[];  // { id: 'A1', side: 'top', x: 4 }
-  links(s: DeviceState): [string, string][];   // what it joins inside NOW: ['13', '14'] while pressed
-  loads?: Load[];            // coil A1-A2 at 24 V, light X1-X2, LOGO input I1
-  source?: Source;           // the power supply gives +24/0 V on +V/−V when it gets L and N
-  update?(s: DeviceState, dt: number): void;   // coil → contacts, time, program
+  type: DeviceType;          // 'terminal-block' | 'np9-green' | 'relay-3co' | 'timer' | 'nd9' | …
+  width: number; height: number;                // millimetres
+  mounting: RailMounting | PlateMounting;
+  terminals: TerminalDef[];  // { id: 'A1', x: 4, y: 5, side: 'top' }
+  numbering: { source: string; verified: boolean };   // where the terminal numbers come from
+  actuators?: ActuatorDef[]; // what is operated by hand: a button, a lever
+  links?(state: DeviceState, settings: DeviceSettings): Link[];   // what it joins inside NOW: ['13', '14'] while pressed
+  loads?: LoadDef[];         // coil A1-A2 at 24 V, light X1-X2 from 24 V to 230 V, LOGO input I1
+  source?: SourceDef;        // the power supply gives +24/0 V on +V/−V when it gets L and N
+  timer?: TimerDef;          // how a timer relay's contacts follow its coil
+  step?(state: DeviceState, settings: DeviceSettings, dtS: number): DeviceState;   // one cycle of a LOGO
 }
 
-// ASSEMBLY: what you build (saved as JSON)
-interface Assembly { devices: Device[]; wires: Wire[] }
-interface Device { label: string; kind: DeviceKind; mount: RailMount | PlateMount; settings?: Settings } // 'K1', 'S1'
-interface Wire { from: TerminalRef; to: TerminalRef; color: WireColor }
-type TerminalRef = `${string}:${string}`;      // 'K1:A1'
+// ASSEMBLY: what you build (saved as JSON with a format version)
+interface Assembly { devices: Device[]; wires: Wire[]; jumpers: Jumper[]; layout?: PlateLayout }
+interface Device { id: string; type: DeviceType; label: string; mount: Mount; settings?: DeviceSettings }
+interface Wire { id: string; from: TerminalRef; to: TerminalRef; color: WireColor; route?: Point[] }
+interface TerminalRef { device: string; terminal: string }
 
 // SIMULATION: what happens with the power on
-interface DeviceState { pressed?: boolean; energized?: boolean; elapsed?: number; tripped?: boolean; burnt?: boolean }
-interface Net { terminals: TerminalRef[]; potential: 'L' | 'N' | '+24' | '0V' | null }
+interface DeviceState { actuated: string[]; tripped: boolean; burnt: string[]; energized: string[]; sinceS: number; logo?: LogoRun }
+type Potential = 'L' | 'N' | 'PE' | '+24' | '0V';
 
 // WORK ORDER: a CADe_SIMU schematic the user opens, and the circuit it asks for
 interface WorkOrder { name: string; schematic: Schematic; circuit: Circuit }
@@ -120,7 +129,7 @@ It is a switch-level model: it says what is connected to what and what is live, 
 
 1. **Nets:** union-find over the wires and each device's `links()`, which gives the groups of joined terminals (the connected components of the graph).
 2. **Potentials:** each source marks its net. If two different potentials meet in one net, there is a short circuit: the breaker trips, or the power supply protects itself if it happens on the 24 V side.
-3. **Loads:** each load looks at the potentials of its two terminals. At its rated voltage it lights up or energizes; above it, it burns out.
+3. **Loads:** each load looks at the potentials of its two terminals. At a voltage it is made for it lights up or energizes; above it, it burns out, like a 24 V coil at 230 V.
 4. **Update:** coils move their contacts, timers add up time, and the LOGO runs its scan cycle (it reads the inputs, runs the program and writes the outputs). If any contact has changed, the cycle goes back to step 1. If it doesn't settle within 20 rounds, it warns that the relay is chattering.
 
 ### Checker
@@ -138,7 +147,7 @@ It is a switch-level model: it says what is connected to what and what is live, 
 
 The exercises are the course's CADe_SIMU circuits. They are not in this repository: you open your own `.cad` from your computer, and it stays in your browser. The specs use small schematics written for them in the same format.
 
-The reader merges the symbols that share a label into one device (coil −K1 and contact −K1) and joins the wires by their coordinates, so the material and the nets come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Every L and N symbol is the same line and neutral, a breaker drawn twice (over the control and the power circuits) is one device, and when the `.cad` draws no breaker the mains feeds the rest through one, as on the class panel. A lamp that contacts can bring the mains asks for a 230 V pilot. An off-delay timer coil is wired as on the class timer: the signal the schematic draws on its A1 goes to S, and A1 takes the + of its supply for good (or L, at 230 V). The timer's NO and NC timed contacts come out of one common, 15: when the schematic draws them with different commons and one is further down the same branch, the other contact takes its common from there too, as the teacher's correction of an exam does. The material says so beside the timer. A LOGO is its CPU (P1, P2 and I1-I8) and four relay outputs; CADe_SIMU lets it run with P1 free, so P1 takes the other pole of the supply P2 is on, and the LOGO the schematic asks for is the 230RCE on the mains or the 12/24RCE on the power supply.
+The reader merges the symbols that share a label into one device (coil −K1 and contact −K1) and joins the wires by their coordinates, so the material and the nets come out on their own. The schematic is redrawn in SVG from the same file, so the errors can be marked on it. Every L and N symbol is the same line and neutral, a breaker drawn twice (over the control and the power circuits) is one device, and when the `.cad` draws no breaker the mains feeds the rest through one, as on the class panel. Any pilot light can play a lamp, whatever its voltage. An off-delay timer coil is wired as on the class timer: the signal the schematic draws on its A1 goes to S, and A1 takes the + of its supply for good (or L, at 230 V). The timer's NO and NC timed contacts come out of one common, 15: when the schematic draws them with different commons and one is further down the same branch, the other contact takes its common from there too, as the teacher's correction of an exam does. The material says so beside the timer. A LOGO is its CPU (P1, P2 and I1-I8) and four relay outputs; CADe_SIMU lets it run with P1 free, so P1 takes the other pole of the supply P2 is on, and the LOGO the schematic asks for is the 230RCE on the mains or the 12/24RCE on the power supply.
 
 > [!NOTE]
 > **The `.cad` format (CADe_SIMU V4.2)**
@@ -172,6 +181,7 @@ src/core/             pure TypeScript + tests
 ├─ simulator.ts       the cycle
 ├─ cade-simu/         CADe_SIMU reader: records, symbols, schematic, circuit
 ├─ checker/           matching by label, placement, connections, behaviour test
+├─ serialization.ts   the saved assembly, its format version and its migrations
 ├─ routing.ts         wires through the ducts, and moving their bends by hand
 ├─ workmanship.ts     the review of order and presentation
 ├─ progress.ts        the best result of each exercise
@@ -179,8 +189,9 @@ src/core/             pure TypeScript + tests
 ├─ multimeter.ts      what the multimeter reads between two terminals
 ├─ logo/              LOGO programs: the blocks and their rules, the scan cycle, editing and saving
 └─ work-order.ts      the open work order and how it is saved
-src/app/              Angular: panel, device, wire, parts bin, work order (schematic,
-                      material, result), and the stores (signals)
+src/app/              Angular: panel, plate, device, wire, parts bin, toolbar, multimeter,
+                      LOGO editor, work order (schematic, material, result), and the
+                      stores (signals)
 ```
 
 ### First tests
@@ -209,8 +220,9 @@ Each phase leaves something that can already be used.
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Done |
 | F4 · LOGO | The LOGO on the panel, programmed in a visual block editor like LOGO!Soft (LOGO!Soft's `.lsc` files are encrypted, so they cannot be read), its CADe_SIMU symbol, and checking practices 3.1 and 3.2 | Done |
 | F5 · Extras | Multimeter and fault mode, selector switches and limit switch. Reading selectors and limit switches from a `.cad` waits for a schematic that has them; the thermal relay, the motor and offline use were left out | Done |
-| LOGO blocks | The 63 blocks of LOGO!Soft Comfort V8.3: analog values, clocks, messages, shift registers, variable memory and data log; program format 2 and assembly format 9 | Done |
 | Plate layout | Rails and ducts added, moved and stretched freely, ducts of 25, 40 and 60 mm, a plate of any size; saved assemblies move to format 8, and the old lower rail and second duct become the plate they made | Done |
+| LOGO blocks | The 63 blocks of LOGO!Soft Comfort V8.3: analog values, clocks, messages, shift registers, variable memory and data log; program format 2 and assembly format 9 | Done |
+| Lights and help | Every light works at 24 V and at 230 V, with one double pilot and one amber pilot (assembly format 10); the file actions in the header; each LOGO block explained when it is selected | Done |
 
 ## Still to verify on the real panel
 
