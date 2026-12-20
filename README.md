@@ -28,7 +28,15 @@ Modes:
 - **Free:** you build whatever you want, with no work order open.
 - **Guided:** shows and marks the next thing to do while you build: a device, a join, then what is untidy.
 
-A LOGO is programmed in the simulator: select it and press «Programar». The editor works like LOGO!Soft: blocks from a palette (AND, OR, NOT, timers, RS, the pulse relay and the counter), joined from an output to an input, a test mode with the inputs switched by hand, and «Guardar en el LOGO». Programs can be exported and imported as JSON.
+A LOGO is programmed in the simulator: select it and press «Programar». The editor works like LOGO!Soft: blocks from a palette, joined from an output to an input, a test mode with the inputs switched by hand, and «Guardar en el LOGO». Programs can be exported and imported as JSON.
+
+The palette has the 63 blocks of LOGO!Soft Comfort V8.3, and each follows the rules of Siemens' LOGO! system manual (7/2022). Analog values only join analog pins, a parameter can take the actual value of another block, and a message can show one, as `{B003}`. The test mode also has the analog inputs, the cursor and function keys, the screen, the LOGO's clock and buttons to skip time ahead. On the panel:
+
+- The keys on the LOGO's front are the cursor keys and OK, and its screen shows the message of highest priority.
+- The 12/24RCE reads AI1-AI4 on I7, I8, I1 and I2; the panel only has 24 V, which reads as 1000, like anything over 10 V. The 230RCE has no analog inputs.
+- The function keys F1-F4 only work in the test mode, since they are on a LOGO! TDE that the panel does not have, and AQ1-AQ8 have no terminals, since they need an expansion module.
+- The network blocks and the float converters read and write the LOGO's own variable memory: there is no network.
+- Nothing is retentive: the LOGO starts afresh, its clock too, each time it gets power.
 - **Fault:** «Meter avería» hides a fault in your own panel: a wire cut inside its insulation, a lamp or coil open, a contact that never closes or one welded closed. You power it, see what fails and find it with the multimeter, which measures volts with the power on and continuity with it off; then you mark the wire or the device. It counts your measurements and your guesses.
 
 ## The class panel
@@ -168,7 +176,7 @@ src/core/             pure TypeScript + tests
 ├─ progress.ts        the best result of each exercise
 ├─ breakdowns.ts      hidden faults for the fault mode
 ├─ multimeter.ts      what the multimeter reads between two terminals
-├─ logo/              LOGO programs: blocks, the scan cycle, editing and saving
+├─ logo/              LOGO programs: the blocks and their rules, the scan cycle, editing and saving
 └─ work-order.ts      the open work order and how it is saved
 src/app/              Angular: panel, device, wire, parts bin, work order (schematic,
                       material, result), and the stores (signals)
@@ -200,6 +208,7 @@ Each phase leaves something that can already be used.
 | F3b · Wiring well | Workmanship review (colours, wires per terminal, terminal blocks and jumpers, ducts), wires along the ducts, guided mode, progress | Done |
 | F4 · LOGO | The LOGO on the panel, programmed in a visual block editor like LOGO!Soft (LOGO!Soft's `.lsc` files are encrypted, so they cannot be read), its CADe_SIMU symbol, and checking practices 3.1 and 3.2 | Done |
 | F5 · Extras | Multimeter and fault mode, selector switches and limit switch. Reading selectors and limit switches from a `.cad` waits for a schematic that has them; the thermal relay, the motor and offline use were left out | Done |
+| LOGO blocks | The 63 blocks of LOGO!Soft Comfort V8.3: analog values, clocks, messages, shift registers, variable memory and data log; program format 2 and assembly format 9 | Done |
 | Plate layout | Rails and ducts added, moved and stretched freely, ducts of 25, 40 and 60 mm, a plate of any size; saved assemblies move to format 8, and the old lower rail and second duct become the plate they made | Done |
 
 ## Still to verify on the real panel

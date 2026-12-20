@@ -27,11 +27,22 @@
   </header>
 
   <aside class="palette" aria-label="Bloques">
-    @for (group of palette; track group.group) {
-      <h3>{{ group.group }}</h3>
-      @for (kind of group.kinds; track kind) {
-        <button type="button" (click)="store.add(kind)">{{ names[kind] }}</button>
-      }
+    <input
+      type="search"
+      placeholder="Buscar un bloque"
+      aria-label="Buscar un bloque"
+      [value]="search()"
+      (input)="find($event)"
+    />
+    @for (group of palette(); track group.group) {
+      <details [open]="group.open">
+        <summary>{{ group.group }}</summary>
+        @for (kind of group.kinds; track kind) {
+          <button type="button" (click)="store.add(kind)">{{ names[kind] }}</button>
+        }
+      </details>
+    } @empty {
+      <p class="help">Ningún bloque se llama así.</p>
     }
   </aside>
 
@@ -61,6 +72,7 @@
             <path
               class="link"
               [class.on]="link.on"
+              [class.analog]="link.analog"
               [class.selected]="link.selected"
               [attr.d]="link.d"
             />
@@ -86,7 +98,7 @@
                 (pointerdown)="grab(item.block.id, $event)"
                 (keydown.enter)="store.select(item.block.id)"
               />
-              <text class="symbol" [attr.x]="item.width / 2" [attr.y]="item.height / 2 + 1.4">
+              <text class="symbol" [attr.x]="item.symbolX" [attr.y]="item.height / 2 + 1.4">
                 {{ item.symbol }}
               </text>
               @if (item.negated) {
@@ -98,8 +110,15 @@
                 />
               }
               @for (pin of item.pins; track pin.index) {
-                <line class="pin-line" x1="-2.5" x2="0" [attr.y1]="pin.y" [attr.y2]="pin.y" />
-                @if (!item.io && pin.label.length > 1) {
+                <line
+                  class="pin-line"
+                  [class.analog]="pin.analog"
+                  x1="-2.5"
+                  x2="0"
+                  [attr.y1]="pin.y"
+                  [attr.y2]="pin.y"
+                />
+                @if (pin.named) {
                   <text class="pin-label" x="0.8" [attr.y]="pin.y + 0.9">{{ pin.label }}</text>
                 }
                 <circle
@@ -114,27 +133,33 @@
                   (keydown.enter)="pickInput(item.block.id, pin.index, $event)"
                 />
               }
-              <line
-                class="pin-line"
-                [attr.x1]="item.width"
-                [attr.x2]="item.width + 2.5"
-                [attr.y1]="item.height / 2"
-                [attr.y2]="item.height / 2"
-              />
-              <circle
-                class="pin output"
-                [class.pending]="item.pending"
-                [attr.cx]="item.width + 2.5"
-                [attr.cy]="item.height / 2"
-                r="1.3"
-                role="button"
-                tabindex="0"
-                [attr.aria-label]="'Salida de ' + item.name"
-                (pointerdown)="pickOutput(item.block.id, $event)"
-                (keydown.enter)="pickOutput(item.block.id, $event)"
-              />
+              @if (item.out !== 'none') {
+                <line
+                  class="pin-line"
+                  [class.analog]="item.out === 'analog'"
+                  [attr.x1]="item.width"
+                  [attr.x2]="item.width + 2.5"
+                  [attr.y1]="item.height / 2"
+                  [attr.y2]="item.height / 2"
+                />
+                <circle
+                  class="pin output"
+                  [class.pending]="item.pending"
+                  [attr.cx]="item.width + 2.5"
+                  [attr.cy]="item.height / 2"
+                  r="1.3"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-label]="'Salida de ' + item.name"
+                  (pointerdown)="pickOutput(item.block.id, $event)"
+                  (keydown.enter)="pickOutput(item.block.id, $event)"
+                />
+              }
               @if (item.params !== '') {
                 <text class="params" x="0" [attr.y]="item.height + 3">{{ item.params }}</text>
+              }
+              @if (item.reading !== null) {
+                <text class="reading" [attr.x]="item.width" y="-1">{{ item.reading }}</text>
               }
             </g>
           }
@@ -167,17 +192,7 @@
   <aside class="side">
     @if (store.selectedBlock(); as block) {
       <h3>{{ names[block.kind] }} · {{ selectedName() }}</h3>
-      @for (param of selectedParams(); track param.key) {
-        <label>
-          {{ paramLabels[param.key] ?? param.key }}
-          <input
-            type="text"
-            inputmode="decimal"
-            [value]="param.value"
-            (change)="setParam(param.key, $event)"
-          />
-        </label>
-      }
+      <app-logo-params />
       <button type="button" class="danger" (click)="store.deleteSelected()">Borrar bloque</button>
     } @else if (store.selection()?.kind === 'link') {
       <p>Unión seleccionada.</p>
@@ -191,24 +206,7 @@
     }
 
     @if (store.testing()) {
-      <h3>Entradas</h3>
-      <div class="io" role="group" aria-label="Entradas">
-        @for (index of inputNumbers; track index) {
-          <button
-            type="button"
-            [attr.aria-pressed]="store.testInputs()[index]"
-            (click)="store.toggleInput(index)"
-          >
-            I{{ index + 1 }}
-          </button>
-        }
-      </div>
-      <h3>Salidas</h3>
-      <div class="io outputs" aria-label="Salidas">
-        @for (on of store.testOutputs(); track $index) {
-          <span class="lamp" [class.on]="on">Q{{ $index + 1 }}</span>
-        }
-      </div>
+      <app-logo-test />
     }
   </aside>
 

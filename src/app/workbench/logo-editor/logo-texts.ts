@@ -1,71 +1,223 @@
 import type { BlockKind, ProgramError } from '../../../core';
 
-/** The blocks as the palette lists them, in groups, with LOGO!Soft's Spanish names. */
-export const PALETTE: readonly { readonly group: string; readonly kinds: readonly BlockKind[] }[] =
-  [
-    { group: 'Entradas y salidas', kinds: ['input', 'output', 'flag', 'hi', 'lo'] },
-    { group: 'Funciones generales', kinds: ['and', 'or', 'nand', 'nor', 'xor', 'not'] },
-    {
-      group: 'Funciones especiales',
-      kinds: ['on-delay', 'off-delay', 'on-off-delay', 'wiping', 'latch', 'pulse-relay', 'counter'],
-    },
-  ];
+interface PaletteGroup {
+  readonly group: string;
+  readonly kinds: readonly BlockKind[];
+  /** Folded until the user opens it: what the course hardly uses. */
+  readonly folded?: boolean;
+}
 
+/** The blocks as the palette lists them, in LOGO!Soft's groups and order. */
+export const PALETTE: readonly PaletteGroup[] = [
+  {
+    group: 'Entradas y salidas',
+    kinds: ['input', 'cursor', 'function-key', 'shift-bit', 'lo', 'hi', 'output', 'open', 'flag'],
+  },
+  {
+    group: 'Conectores analógicos',
+    kinds: ['analog-input', 'analog-output', 'analog-flag'],
+    folded: true,
+  },
+  {
+    group: 'Conectores de red',
+    kinds: ['net-input', 'net-analog-input', 'net-output', 'net-analog-output'],
+    folded: true,
+  },
+  {
+    group: 'Funciones básicas',
+    kinds: ['and', 'and-edge', 'nand', 'nand-edge', 'or', 'nor', 'xor', 'not'],
+  },
+  {
+    group: 'Temporizadores',
+    kinds: [
+      'on-delay',
+      'off-delay',
+      'on-off-delay',
+      'retentive-on-delay',
+      'wiping',
+      'edge-wiping',
+      'pulse-generator',
+      'random',
+      'stair-light',
+      'dual-switch',
+      'weekly',
+      'yearly',
+      'astro',
+      'stopwatch',
+    ],
+  },
+  { group: 'Contadores', kinds: ['counter', 'hours', 'threshold'] },
+  {
+    group: 'Analógicos',
+    kinds: [
+      'math',
+      'comparator',
+      'analog-threshold',
+      'amplifier',
+      'watchdog',
+      'analog-difference',
+      'mux',
+      'ramp',
+      'pi',
+      'pwm',
+      'filter',
+      'min-max',
+      'average',
+    ],
+    folded: true,
+  },
+  {
+    group: 'Otros',
+    kinds: [
+      'latch',
+      'pulse-relay',
+      'message',
+      'softkey',
+      'shift-register',
+      'math-error',
+      'float-to-int',
+      'int-to-float',
+    ],
+  },
+  { group: 'Registro de datos', kinds: ['data-log'], folded: true },
+];
+
+/** LOGO!Soft's Spanish name of each block. */
 export const BLOCK_NAME: Readonly<Record<BlockKind, string>> = {
   input: 'Entrada (I)',
-  output: 'Salida (Q)',
-  flag: 'Marca (M)',
-  hi: 'Estado 1 (hi)',
+  cursor: 'Tecla de cursor (C)',
+  'function-key': 'Tecla de función del LOGO! TD (F)',
+  'shift-bit': 'Bit de registro de desplazamiento (S)',
   lo: 'Estado 0 (lo)',
+  hi: 'Estado 1 (hi)',
+  output: 'Salida (Q)',
+  open: 'Conector abierto (X)',
+  flag: 'Marca (M)',
+  'analog-input': 'Entrada analógica (AI)',
+  'analog-output': 'Salida analógica (AQ)',
+  'analog-flag': 'Marca analógica (AM)',
+  'net-input': 'Entrada de red (NI)',
+  'net-analog-input': 'Entrada analógica de red (NAI)',
+  'net-output': 'Salida de red (NQ)',
+  'net-analog-output': 'Salida analógica de red (NAQ)',
   and: 'AND',
-  or: 'OR',
+  'and-edge': 'AND (flanco)',
   nand: 'NAND',
+  'nand-edge': 'NAND (flanco)',
+  or: 'OR',
   nor: 'NOR',
   xor: 'XOR',
   not: 'NOT',
   'on-delay': 'Retardo a la conexión',
   'off-delay': 'Retardo a la desconexión',
   'on-off-delay': 'Retardo a la conexión/desconexión',
+  'retentive-on-delay': 'Retardo a la conexión con memoria',
   wiping: 'Relé de barrido (salida de impulsos)',
-  latch: 'Relé autoenclavador (RS)',
-  'pulse-relay': 'Telerruptor',
+  'edge-wiping': 'Relé de barrido disparado por flancos',
+  'pulse-generator': 'Generador de impulsos asíncrono',
+  random: 'Generador aleatorio',
+  'stair-light': 'Interruptor de alumbrado para escalera',
+  'dual-switch': 'Interruptor bifuncional',
+  weekly: 'Temporizador semanal',
+  yearly: 'Temporizador anual',
+  astro: 'Reloj astronómico',
+  stopwatch: 'Cronómetro',
   counter: 'Contador adelante/atrás',
+  hours: 'Contador de horas de funcionamiento',
+  threshold: 'Selector de umbral',
+  math: 'Instrucción aritmética',
+  comparator: 'Comparador analógico',
+  'analog-threshold': 'Conmutador analógico de valor umbral',
+  amplifier: 'Amplificador analógico',
+  watchdog: 'Vigilancia del valor analógico',
+  'analog-difference': 'Conmutador analógico de valor umbral diferencial',
+  mux: 'MUX analógico',
+  ramp: 'Rampa analógica',
+  pi: 'Regulador PI',
+  pwm: 'PWM',
+  filter: 'Filtro analógico',
+  'min-max': 'Máx/Mín',
+  average: 'Valor medio',
+  latch: 'Relé autoenclavador (RS)',
+  'pulse-relay': 'Relé de impulsos (telerruptor)',
+  message: 'Texto de aviso',
+  softkey: 'Interruptor de software',
+  'shift-register': 'Registro de desplazamiento',
+  'math-error': 'Detección de error de la instrucción aritmética',
+  'float-to-int': 'Convert. flotante/entero',
+  'int-to-float': 'Convert. entero/flotante',
+  'data-log': 'Registro de datos (L)',
 };
 
-/** What is written inside each block, as LOGO!Soft draws it. */
+/** What is written inside each block, as close to LOGO!Soft's drawing as text gets. */
 export const BLOCK_SYMBOL: Readonly<Record<BlockKind, string>> = {
   input: 'I',
-  output: 'Q',
-  flag: 'M',
-  hi: 'hi',
+  cursor: 'C',
+  'function-key': 'F',
+  'shift-bit': 'S',
   lo: 'lo',
+  hi: 'hi',
+  output: 'Q',
+  open: 'X',
+  flag: 'M',
+  'analog-input': 'AI',
+  'analog-output': 'AQ',
+  'analog-flag': 'AM',
+  'net-input': 'I ⇠',
+  'net-analog-input': 'AI ⇠',
+  'net-output': 'Q ⇢',
+  'net-analog-output': 'AQ ⇢',
   and: '&',
-  or: '≥1',
+  'and-edge': '&↑',
   nand: '&',
+  'nand-edge': '&↓',
+  or: '≥1',
   nor: '≥1',
   xor: '=1',
   not: '1',
   'on-delay': 'T ⇥',
   'off-delay': '⇤ T',
   'on-off-delay': '⇥ T ⇤',
+  'retentive-on-delay': 'T ⇥ M',
   wiping: '⊓ T',
-  latch: 'RS',
-  'pulse-relay': 'Tele',
+  'edge-wiping': '↑⊓⊓',
+  'pulse-generator': '⊓⊔⊓⊔',
+  random: '? ⊓',
+  'stair-light': '⊓ T !',
+  'dual-switch': '⊓ / T',
+  weekly: '🕑 7d',
+  yearly: 'MM DD',
+  astro: '☼ AC',
+  stopwatch: 'SW',
   counter: '+/−',
+  hours: '⊓ h',
+  threshold: '∧ ⊓',
+  math: '+= A→',
+  comparator: 'ΔA ⊓',
+  'analog-threshold': '/A ⊓',
+  amplifier: 'A→ ▷',
+  watchdog: '±Δ A',
+  'analog-difference': '/A Δ',
+  mux: 'A→ 1-4',
+  ramp: '/‾ A→',
+  pi: 'PI A→',
+  pwm: '~→ ⊓⊔',
+  filter: '∿ Ax',
+  'min-max': '↕ Ax',
+  average: 'x̄ Ax',
+  latch: 'RS',
+  'pulse-relay': 'Tele RS',
+  message: '“…”',
+  softkey: '_/ _',
+  'shift-register': '>>',
+  'math-error': '+= E→',
+  'float-to-int': 'F/I',
+  'int-to-float': 'I/F',
+  'data-log': 'L',
 };
 
 /** Blocks drawn with the small circle that negates their output. */
-export const NEGATED: readonly BlockKind[] = ['nand', 'nor', 'not'];
-
-export const PARAM_LABEL: Readonly<Record<string, string>> = {
-  number: 'Número',
-  delayS: 'Tiempo T (s)',
-  onS: 'Retardo a la conexión TH (s)',
-  offS: 'Retardo a la desconexión TL (s)',
-  on: 'Umbral de conexión (On)',
-  off: 'Umbral de desconexión (Off)',
-  start: 'Valor inicial',
-};
+export const NEGATED: readonly BlockKind[] = ['nand', 'nand-edge', 'nor', 'not'];
 
 export const PROGRAM_ERROR_TEXT: Readonly<Record<ProgramError, string>> = {
   'unknown-block': 'Ese bloque ya no está en el programa.',
@@ -74,21 +226,10 @@ export const PROGRAM_ERROR_TEXT: Readonly<Record<ProgramError, string>> = {
   'unknown-param': 'Ese bloque no tiene ese parámetro.',
   'out-of-range': 'Ese valor está fuera de rango.',
   'number-taken': 'Ese número ya lo usa otro bloque del mismo tipo.',
+  'no-output': 'Ese bloque no tiene salida que unir.',
+  'needs-analog':
+    'Esa entrada es analógica: solo admite un valor analógico (AI, AM, un amplificador…).',
+  'needs-digital':
+    'Esa entrada es digital: un valor analógico tiene que pasar antes por un comparador.',
+  'bad-reference': 'Ese bloque no da un valor que se pueda usar ahí.',
 };
-
-/** A parameter's value as written under a block: «3 s», «On 20 / Off 20». */
-export function paramsText(kind: BlockKind, params: Readonly<Record<string, number>>): string {
-  const seconds = (value: number | undefined) => `${String(value ?? 0).replace('.', ',')} s`;
-  switch (kind) {
-    case 'on-delay':
-    case 'off-delay':
-    case 'wiping':
-      return seconds(params['delayS']);
-    case 'on-off-delay':
-      return `${seconds(params['onS'])} / ${seconds(params['offS'])}`;
-    case 'counter':
-      return `On ${String(params['on'] ?? 0)} / Off ${String(params['off'] ?? 0)}`;
-    default:
-      return '';
-  }
-}

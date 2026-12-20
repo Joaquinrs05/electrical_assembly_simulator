@@ -233,6 +233,7 @@ function visibleKey(simulation: Simulation, switchedTimers: readonly string[]): 
     device.energized,
     device.logo?.inputs,
     device.logo?.outputs,
+    device.logo?.messages,
   ]);
   const { lit, energized, active, protecting, supplyCut, potentials } = simulation;
   const { supply, breakdowns } = simulation.state;

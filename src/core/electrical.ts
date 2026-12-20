@@ -101,6 +101,8 @@ export interface LogoRun {
   readonly memory: LogoMemory;
   readonly inputs: readonly boolean[];
   readonly outputs: readonly boolean[];
+  /** What its screen says, the most important first. */
+  readonly messages: readonly string[];
 }
 
 /** A device nobody has touched yet, whose coils have been off for ever. */

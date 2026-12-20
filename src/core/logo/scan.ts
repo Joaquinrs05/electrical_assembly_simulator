@@ -1,241 +1,202 @@
-import { BLOCK_SPECS, IO_COUNT, type Block, type BlockKind, type LogoProgram } from './program';
+import { ANALOG_RULES } from './analog-rules';
+import { GATE_RULES, IO_RULES } from './basic-rules';
+import { DEFAULT_CLOCK_S } from './calendar';
+import { CLOCK_RULES } from './clock-rules';
+import { COUNTER_RULES } from './counter-rules';
+import { evaluationOrder } from './order';
+import { OTHER_RULES } from './other-rules';
+import { IO_COUNT, blockById, type Block, type BlockKind, type LogoProgram } from './program';
+import { FRESH, type BlockMemory, type LogoInputs, type Rule, type Step } from './rule';
+import { BLOCK_SPECS } from './specs';
+import { TIMER_RULES } from './timer-rules';
+import { MemoryBank, type VariableMemory } from './variable-memory';
 
-/** What a block remembers between cycles: its output, the time it has counted, its count, its inputs. */
-export interface BlockMemory {
-  readonly out: boolean;
-  readonly timeS: number;
-  readonly count: number;
-  /** Its inputs in the last cycle, to see rising edges. */
-  readonly last: readonly boolean[];
+export type { BlockMemory, LogoInputs } from './rule';
+
+/** One line of the data log: when, and the value of each block it writes down. */
+export interface LogRow {
+  readonly clockS: number;
+  readonly values: readonly number[];
 }
 
-/** What the LOGO remembers between cycles, by block. */
+/** What the LOGO remembers between cycles. */
 export interface LogoMemory {
   readonly blocks: Readonly<Record<string, BlockMemory>>;
+  /** What its clock shows; not set until it runs. */
+  readonly clockS?: number;
+  readonly vm: VariableMemory;
+  readonly log: readonly LogRow[];
 }
 
-export const EMPTY_MEMORY: LogoMemory = { blocks: {} };
+export const EMPTY_MEMORY: LogoMemory = { blocks: {}, vm: {}, log: [] };
 
-/** One cycle: the outputs Q1-Q4, the memory for the next cycle and the value of every block. */
+/** Nothing connected and nothing pressed. */
+export const NO_INPUTS: LogoInputs = {
+  digital: [],
+  analog: [],
+  cursor: [],
+  functionKeys: [],
+  ok: false,
+};
+
+/** One cycle: what the LOGO gives, its memory for the next cycle and what every block gives. */
 export interface ScanResult {
+  /** Q1-Q4. */
   readonly outputs: readonly boolean[];
+  /** AQ1-AQ8, from 0 to 1000. */
+  readonly analogOutputs: readonly number[];
   readonly memory: LogoMemory;
+  /** The bit each block gives. */
   readonly values: ReadonlyMap<string, boolean>;
+  /** The analog or actual value of each block that has one. */
+  readonly numbers: ReadonlyMap<string, number>;
 }
 
-const FRESH: BlockMemory = { out: false, timeS: 0, count: 0, last: [] };
-const EPSILON_S = 1e-9;
+const RULES: Readonly<Record<BlockKind, Rule>> = {
+  ...IO_RULES,
+  ...GATE_RULES,
+  ...TIMER_RULES,
+  ...CLOCK_RULES,
+  ...COUNTER_RULES,
+  ...ANALOG_RULES,
+  ...OTHER_RULES,
+};
+/** The lines the data log keeps; the LOGO writes them to a card, this only shows the last ones. */
+const MAX_LOG = 200;
 
 /**
- * One cycle of the LOGO: it reads I1-I8, works out every block in order and writes Q1-Q4. A block
- * whose input comes from a block further on (a feedback loop) reads that block's value of the last
- * cycle, as the LOGO does. Timers count `dtS`, the time since the last cycle. Repeating a cycle
- * with no time and the same inputs changes nothing.
+ * One cycle of the LOGO: it reads its inputs, works out every block in order and writes its
+ * outputs. A block that depends on one further on (a feedback loop) reads what that one gave in
+ * the last cycle, as the LOGO does. Timers and the clock count `dtS`, the time since the last
+ * cycle. Repeating a cycle with no time and the same inputs changes nothing.
  */
 export function scan(
   program: LogoProgram,
-  inputs: readonly boolean[],
+  inputs: LogoInputs,
   memory: LogoMemory,
   dtS: number,
 ): ScanResult {
-  const values = new Map<string, boolean>();
-  const next: Record<string, BlockMemory> = {};
-  const valueOf = (id: string | null): boolean | null =>
-    id === null ? null : (values.get(id) ?? memory.blocks[id]?.out ?? false);
+  const done = new Map<string, BlockMemory>();
+  const bank = new MemoryBank(memory.vm);
+  const before = memory.clockS ?? program.clockS ?? DEFAULT_CLOCK_S;
+  const clock = { before, now: before + dtS };
+  const stateOf = (id: string): BlockMemory => done.get(id) ?? memory.blocks[id] ?? FRESH;
+  const cycle = { dtS, inputs, clock, bank };
   for (const block of evaluationOrder(program)) {
-    const own = memory.blocks[block.id] ?? FRESH;
-    const pins = block.inputs.map(valueOf);
-    const state = evaluate(block, { pins, own, inputs, dtS });
-    values.set(block.id, state.out);
-    next[block.id] = state;
+    const step: Step = { ...cycle, ...seenBy(program, block, stateOf), block };
+    done.set(block.id, RULES[block.kind](step));
   }
-  const outputs = Array.from({ length: IO_COUNT.output }, (_, index) =>
+  const states = { program, done };
+  return {
+    outputs: outputsOf(states),
+    analogOutputs: analogOutputsOf(states),
+    memory: {
+      blocks: Object.fromEntries(done),
+      clockS: clock.now,
+      vm: bank.saved(),
+      log: logAfter(states, memory, clock.now),
+    },
+    values: new Map([...done].map(([id, state]) => [id, state.out])),
+    numbers: new Map(
+      program.blocks.flatMap((block) =>
+        BLOCK_SPECS[block.kind].measures ? [[block.id, stateOf(block.id).value] as const] : [],
+      ),
+    ),
+  };
+}
+
+/** What a block sees of the others: its pins, the blocks it names and the shift registers. */
+function seenBy(
+  program: LogoProgram,
+  block: Block,
+  stateOf: (id: string) => BlockMemory,
+): Pick<Step, 'pins' | 'levels' | 'own' | 'watched' | 'register'> {
+  return {
+    pins: block.inputs.map((id) => (id === null ? null : stateOf(id).out)),
+    levels: block.inputs.map((id) => (id === null ? 0 : stateOf(id).value)),
+    own: stateOf(block.id),
+    watched: (key) => {
+      const id = block.refs?.[key];
+      return id === undefined ? null : stateOf(id);
+    },
+    register: (number) => {
+      const found = program.blocks.find(
+        (other) => other.kind === 'shift-register' && other.params['number'] === number,
+      );
+      return found === undefined ? 0 : stateOf(found.id).count;
+    },
+  };
+}
+
+interface States {
+  readonly program: LogoProgram;
+  readonly done: ReadonlyMap<string, BlockMemory>;
+}
+
+function outputsOf({ program, done }: States): boolean[] {
+  return Array.from({ length: IO_COUNT.output }, (_, index) =>
     program.blocks.some(
       (block) =>
-        block.kind === 'output' && block.params['number'] === index + 1 && values.get(block.id),
+        block.kind === 'output' &&
+        block.params['number'] === index + 1 &&
+        done.get(block.id)?.out === true,
     ),
   );
-  return { outputs, memory: { blocks: next }, values };
+}
+
+function analogOutputsOf({ program, done }: States): number[] {
+  return Array.from({ length: IO_COUNT.analogOutput }, (_, index) => {
+    const block = program.blocks.find(
+      (other) => other.kind === 'analog-output' && other.params['number'] === index + 1,
+    );
+    return block === undefined ? 0 : (done.get(block.id)?.value ?? 0);
+  });
+}
+
+/** What a block shows as a number: its value if it has one, or its bit. */
+function reading(block: Block | undefined, state: BlockMemory | undefined): number {
+  if (block === undefined || state === undefined) {
+    return 0;
+  }
+  return BLOCK_SPECS[block.kind].measures ? state.value : Number(state.out);
+}
+
+/** The log with a new line for each data log whose En has just come. */
+function logAfter(states: States, memory: LogoMemory, clockS: number): readonly LogRow[] {
+  const rows = states.program.blocks
+    .filter((block) => block.kind === 'data-log')
+    .filter((block) => states.done.get(block.id)?.out && !memory.blocks[block.id]?.out)
+    .map((block) => ({
+      clockS,
+      values: BLOCK_SPECS['data-log'].watches.flatMap((key) => {
+        const id = block.refs?.[key];
+        return id === undefined
+          ? []
+          : [reading(blockById(states.program, id), states.done.get(id))];
+      }),
+    }));
+  return rows.length === 0 ? memory.log : [...memory.log, ...rows].slice(-MAX_LOG);
 }
 
 /**
- * The blocks in an order where each one comes after the blocks that feed it, except along a
- * feedback loop, which is cut where the search finds it.
+ * The messages the LOGO shows now, the one of highest priority first. A block's id in braces,
+ * like {B003}, stands for its value.
  */
-export function evaluationOrder(program: LogoProgram): Block[] {
-  const byId = new Map(program.blocks.map((block) => [block.id, block]));
-  const order: Block[] = [];
-  const state = new Map<string, 'visiting' | 'done'>();
-  const visit = (block: Block): void => {
-    if (state.has(block.id)) {
-      return;
-    }
-    state.set(block.id, 'visiting');
-    for (const source of block.inputs) {
-      const feeding = source === null ? undefined : byId.get(source);
-      if (feeding !== undefined) {
-        visit(feeding);
-      }
-    }
-    state.set(block.id, 'done');
-    order.push(block);
-  };
-  program.blocks.forEach(visit);
-  return order;
+export function messagesOf(program: LogoProgram, memory: LogoMemory): string[] {
+  const shown = (text: string): string =>
+    text.replace(/\{(\w+)\}/g, (_, id: string) => {
+      const block = blockById(program, id);
+      return block === undefined
+        ? '?'
+        : withPoint(reading(block, memory.blocks[id]), block.params['point'] ?? 0);
+    });
+  return program.blocks
+    .filter((block) => block.kind === 'message' && memory.blocks[block.id]?.out === true)
+    .sort((a, b) => (b.params['messagePriority'] ?? 0) - (a.params['messagePriority'] ?? 0))
+    .map((block) => shown(block.text ?? ''));
 }
 
-/** What a block sees in one cycle. */
-interface Step {
-  /** Each input pin: its value, or `null` if it is free. */
-  readonly pins: readonly (boolean | null)[];
-  readonly own: BlockMemory;
-  readonly inputs: readonly boolean[];
-  readonly dtS: number;
-}
-
-type Rule = (block: Block, step: Step) => BlockMemory;
-
-/** What a block remembers of this cycle's inputs; free pins count as 0. */
-function remembered(step: Step): BlockMemory {
-  return { ...FRESH, last: step.pins.map((pin) => pin ?? false) };
-}
-
-function rose(step: Step, index: number): boolean {
-  return (step.pins[index] ?? false) && !(step.own.last[index] ?? false);
-}
-
-function pin(step: Step, index: number): boolean {
-  return step.pins[index] ?? false;
-}
-
-/** Each pin, set or not; free pins of AND and NAND are left out, as the LOGO does. */
-function connected(step: Step): boolean[] {
-  return step.pins.flatMap((value) => (value === null ? [] : [value]));
-}
-
-const GATES: Readonly<Record<'and' | 'or' | 'nand' | 'nor' | 'xor' | 'not', Rule>> = {
-  and: (_, step) => ({ ...remembered(step), out: connected(step).every(Boolean) }),
-  nand: (_, step) => ({ ...remembered(step), out: !connected(step).every(Boolean) }),
-  or: (_, step) => ({ ...remembered(step), out: connected(step).some(Boolean) }),
-  nor: (_, step) => ({ ...remembered(step), out: !connected(step).some(Boolean) }),
-  xor: (_, step) => ({ ...remembered(step), out: pin(step, 0) !== pin(step, 1) }),
-  not: (_, step) => ({ ...remembered(step), out: !pin(step, 0) }),
-};
-
-const IO: Readonly<Record<'input' | 'output' | 'flag' | 'hi' | 'lo', Rule>> = {
-  input: (block, step) => ({
-    ...remembered(step),
-    out: step.inputs[(block.params['number'] ?? 0) - 1] ?? false,
-  }),
-  output: (_, step) => ({ ...remembered(step), out: pin(step, 0) }),
-  flag: (_, step) => ({ ...remembered(step), out: pin(step, 0) }),
-  hi: (_, step) => ({ ...remembered(step), out: true }),
-  lo: (_, step) => ({ ...remembered(step), out: false }),
-};
-
-function evaluate(block: Block, step: Step): BlockMemory {
-  const rule = RULES[block.kind];
-  return rule(block, step);
-}
-
-/** The time a timer has counted, plus this cycle's, while it counts. */
-function timed(
-  step: Step,
-  when: { readonly counting: boolean; readonly restart: boolean },
-): number {
-  if (when.restart) {
-    return 0;
-  }
-  return when.counting ? step.own.timeS + step.dtS : step.own.timeS;
-}
-
-function reached(timeS: number, limitS: number | undefined): boolean {
-  return timeS + EPSILON_S >= (limitS ?? 0);
-}
-
-const TIMERS: Readonly<Record<'on-delay' | 'off-delay' | 'on-off-delay' | 'wiping', Rule>> = {
-  'on-delay': (block, step) => {
-    const trigger = pin(step, 0);
-    const timeS = trigger ? timed(step, { counting: true, restart: rose(step, 0) }) : 0;
-    const out = trigger && reached(timeS, block.params['delayS']);
-    return { ...remembered(step), out, timeS };
-  },
-  'off-delay': (block, step) => {
-    const [trigger, reset] = [pin(step, 0), pin(step, 1)];
-    const timeS = trigger ? 0 : timed(step, { counting: step.own.out, restart: !step.own.out });
-    const out = !reset && (trigger || (step.own.out && !reached(timeS, block.params['delayS'])));
-    return { ...remembered(step), out, timeS: out ? timeS : 0 };
-  },
-  'on-off-delay': (block, step) => {
-    const trigger = pin(step, 0);
-    const changing = trigger !== step.own.out;
-    const timeS = changing
-      ? timed(step, { counting: true, restart: rose(step, 0) || fell(step, 0) })
-      : 0;
-    const limit = trigger ? block.params['onS'] : block.params['offS'];
-    const out = changing && reached(timeS, limit) ? trigger : step.own.out;
-    return { ...remembered(step), out, timeS: out === trigger ? 0 : timeS };
-  },
-  wiping: (block, step) => {
-    const [trigger, reset] = [pin(step, 0), pin(step, 1)];
-    const running = trigger && (rose(step, 0) || step.own.out);
-    const timeS = running ? timed(step, { counting: true, restart: rose(step, 0) }) : 0;
-    const out = running && !reset && !reached(timeS, block.params['delayS']);
-    return { ...remembered(step), out, timeS };
-  },
-};
-
-function fell(step: Step, index: number): boolean {
-  return !(step.pins[index] ?? false) && (step.own.last[index] ?? false);
-}
-
-const LATCHES: Readonly<Record<'latch' | 'pulse-relay' | 'counter', Rule>> = {
-  latch: (_, step) => {
-    const [set, reset] = [pin(step, 0), pin(step, 1)];
-    return { ...remembered(step), out: !reset && (set || step.own.out) };
-  },
-  'pulse-relay': (_, step) => {
-    const [set, reset] = [pin(step, 1), pin(step, 2)];
-    const toggled = rose(step, 0) ? !step.own.out : step.own.out;
-    return { ...remembered(step), out: !reset && (set || toggled) };
-  },
-  counter: (block, step) => {
-    const { on = 0, off = 0, start = 0 } = block.params;
-    const count = countAfter(step, start);
-    const out = pin(step, 0) ? false : counterOutput(count, { on, off, was: step.own.out });
-    return { ...remembered(step), out, count };
-  },
-};
-
-/** The count after this cycle: back to the start on R, one up or down on each rising edge of Cnt. */
-function countAfter(step: Step, start: number): number {
-  if (pin(step, 0)) {
-    return start;
-  }
-  const current = step.own.last.length === 0 ? start : step.own.count;
-  if (!rose(step, 1)) {
-    return current;
-  }
-  return Math.max(0, current + (pin(step, 2) ? -1 : 1));
-}
-
-/** On at On or more and off under Off; with On under Off, on only between them. */
-function counterOutput(
-  count: number,
-  limits: { readonly on: number; readonly off: number; readonly was: boolean },
-): boolean {
-  if (limits.on >= limits.off) {
-    if (count >= limits.on) {
-      return true;
-    }
-    return count < limits.off ? false : limits.was;
-  }
-  return count >= limits.on && count < limits.off;
-}
-
-const RULES: Readonly<Record<BlockKind, Rule>> = { ...IO, ...GATES, ...TIMERS, ...LATCHES };
-
-/** The number of input pins a kind of block has. */
-export function pinCount(kind: BlockKind): number {
-  return BLOCK_SPECS[kind].pins.length;
+/** A whole number written with its decimals, as the LOGO shows it: 345 with 2 is 3,45. */
+export function withPoint(value: number, decimals: number): string {
+  return (value / 10 ** decimals).toFixed(decimals).replace('.', ',');
 }

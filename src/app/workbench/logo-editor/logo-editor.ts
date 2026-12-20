@@ -1,11 +1,14 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { BLOCK_SPECS, blockName, type Block, type BlockKind, type Point } from '../../../core';
+import { blockName, type Block, type Point } from '../../../core';
 import { toPlate } from '../panel/view';
-import { blockSize, canvasBox, inputPin, linkPath, outputPin } from './block-geometry';
+import { canvasBox } from './block-geometry';
+import { blockViews, linkViews } from './block-views';
 import { CanvasView } from './canvas-view';
-import { BLOCK_NAME, BLOCK_SYMBOL, NEGATED, PALETTE, PARAM_LABEL, paramsText } from './logo-texts';
 import { LogoEditorStore } from './logo-editor-store';
+import { LogoParamsComponent } from './logo-params';
+import { LogoTestComponent } from './logo-test';
+import { BLOCK_NAME, PALETTE } from './logo-texts';
 
 interface Drag {
   readonly id: string;
@@ -14,7 +17,13 @@ interface Drag {
   readonly at: Point;
 }
 
-const IO_KINDS: readonly BlockKind[] = ['input', 'output', 'flag', 'hi', 'lo'];
+/** A name without capitals or accents, to search for it. */
+function plain(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
 
 /**
  * The LOGO program editor, drawn like LOGO!Soft: a palette of blocks, a canvas where blocks are
@@ -23,6 +32,7 @@ const IO_KINDS: readonly BlockKind[] = ['input', 'output', 'flag', 'hi', 'lo'];
  */
 @Component({
   selector: 'app-logo-editor',
+  imports: [LogoParamsComponent, LogoTestComponent],
   templateUrl: './logo-editor.html',
   styleUrl: './logo-editor.scss',
   host: {
@@ -39,10 +49,18 @@ export class LogoEditorComponent {
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
   private readonly drag = signal<Drag | null>(null);
 
-  protected readonly palette = PALETTE;
   protected readonly names = BLOCK_NAME;
-  protected readonly paramLabels = PARAM_LABEL;
-  protected readonly inputNumbers = [0, 1, 2, 3, 4, 5, 6, 7];
+  protected readonly search = signal('');
+
+  /** The groups of blocks; while searching, only what matches, unfolded. */
+  protected readonly palette = computed(() => {
+    const wanted = plain(this.search().trim());
+    return PALETTE.map(({ group, kinds, folded }) => ({
+      group,
+      kinds: kinds.filter((kind) => plain(BLOCK_NAME[kind]).includes(wanted)),
+      open: wanted !== '' || folded !== true,
+    })).filter((group) => group.kinds.length > 0);
+  });
 
   /** The blocks as drawn: a dragged block at the pointer. */
   private readonly shown = computed<readonly Block[]>(() => {
@@ -64,63 +82,32 @@ export class LogoEditorComponent {
     return { width: box.width * zoom, height: box.height * zoom, zoom };
   });
 
-  protected readonly blocks = computed(() => {
-    const selection = this.store.selection();
-    const values = this.store.values();
-    return this.shown().map((block) => ({
-      block,
-      ...blockSize(block.kind),
-      name: blockName(block),
-      symbol: BLOCK_SYMBOL[block.kind],
-      negated: NEGATED.includes(block.kind),
-      io: IO_KINDS.includes(block.kind),
-      pins: BLOCK_SPECS[block.kind].pins.map((label, index) => ({
-        index,
-        label,
-        y: inputPin(block, index).y - block.at.y,
-      })),
-      params: paramsText(block.kind, block.params),
-      on: values.get(block.id) === true,
-      selected: selection?.kind === 'block' && selection.id === block.id,
-      pending: this.store.pending() === block.id,
-    }));
-  });
+  protected readonly blocks = computed(() =>
+    blockViews(this.shown(), {
+      selection: this.store.selection(),
+      pending: this.store.pending(),
+      values: this.store.bench.values(),
+      numbers: this.store.bench.numbers(),
+    }),
+  );
 
-  protected readonly links = computed(() => {
-    const byId = new Map(this.shown().map((block) => [block.id, block]));
-    const selection = this.store.selection();
-    const values = this.store.values();
-    return this.shown().flatMap((block) =>
-      block.inputs.flatMap((source, pin) => {
-        const from = source === null ? undefined : byId.get(source);
-        if (from === undefined || source === null) {
-          return [];
-        }
-        const selected =
-          selection?.kind === 'link' && selection.to === block.id && selection.pin === pin;
-        return [
-          {
-            key: `${block.id}:${String(pin)}`,
-            d: linkPath(outputPin(from), inputPin(block, pin)),
-            on: values.get(source) === true,
-            selected,
-          },
-        ];
-      }),
-    );
-  });
+  protected readonly links = computed(() =>
+    linkViews(this.shown(), {
+      selection: this.store.selection(),
+      values: this.store.bench.values(),
+    }),
+  );
 
   protected readonly selectedName = computed(() => {
     const block = this.store.selectedBlock();
     return block === null ? '' : blockName(block);
   });
 
-  protected readonly selectedParams = computed(() => {
-    const block = this.store.selectedBlock();
-    return block === null
-      ? []
-      : Object.entries(block.params).map(([key, value]) => ({ key, value }));
-  });
+  protected find(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.search.set(event.target.value);
+    }
+  }
 
   protected grab(id: string, event: PointerEvent): void {
     event.stopPropagation();
@@ -184,18 +171,9 @@ export class LogoEditorComponent {
     this.store.selection.set(null);
   }
 
-  protected setParam(key: string, event: Event): void {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    if (!this.store.setParam(key, Number(input.value.replace(',', '.')))) {
-      input.value = String(this.store.selectedBlock()?.params[key] ?? '');
-    }
-  }
-
   protected onKey(event: KeyboardEvent): void {
-    if (event.target instanceof HTMLInputElement) {
+    const target = event.target;
+    if (target instanceof Element && target.matches('input, select, textarea')) {
       return;
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {

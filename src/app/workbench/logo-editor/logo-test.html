@@ -1,0 +1,105 @@
+<h3>Entradas</h3>
+<div class="io" role="group" aria-label="Entradas">
+  @for (on of bench.inputs().digital; track $index) {
+    <button type="button" [attr.aria-pressed]="on" (click)="bench.toggleInput($index)">
+      I{{ $index + 1 }}
+    </button>
+  }
+</div>
+
+@for (input of analogInputs(); track input.number) {
+  <label class="analog">
+    AI{{ input.number }} = {{ input.value }} ({{ input.volts }})
+    <input
+      type="range"
+      min="0"
+      max="1000"
+      step="5"
+      [value]="input.value"
+      (input)="slide(input.number, $event)"
+    />
+  </label>
+}
+
+@if (uses().cursor) {
+  <div class="io" role="group" aria-label="Teclas de cursor">
+    @for (arrow of arrows; track $index) {
+      <button
+        type="button"
+        [attr.aria-pressed]="bench.inputs().cursor[$index]"
+        [attr.aria-label]="'Tecla ' + arrow"
+        (pointerdown)="bench.key('cursor', $index, { down: true })"
+        (pointerup)="bench.key('cursor', $index, { down: false })"
+        (pointerleave)="bench.key('cursor', $index, { down: false })"
+      >
+        {{ arrow }}
+      </button>
+    }
+  </div>
+}
+
+@if (uses().functionKeys) {
+  <div class="io" role="group" aria-label="Teclas de función">
+    @for (on of bench.inputs().functionKeys; track $index) {
+      <button
+        type="button"
+        [attr.aria-pressed]="on"
+        (pointerdown)="bench.key('functionKeys', $index, { down: true })"
+        (pointerup)="bench.key('functionKeys', $index, { down: false })"
+        (pointerleave)="bench.key('functionKeys', $index, { down: false })"
+      >
+        F{{ $index + 1 }}
+      </button>
+    }
+  </div>
+}
+
+<h3>Salidas</h3>
+<div class="io outputs" aria-label="Salidas">
+  @for (on of bench.outputs(); track $index) {
+    <span class="lamp" [class.on]="on">Q{{ $index + 1 }}</span>
+  }
+</div>
+@for (output of analogOutputs(); track output.number) {
+  <p class="reading">AQ{{ output.number }} = {{ output.value }}</p>
+}
+
+@if (uses().messages) {
+  <h3>Pantalla</h3>
+  <div class="screen" aria-live="polite">{{ bench.messages()[0] ?? '' }}</div>
+  <button type="button" (click)="bench.acknowledge()">OK</button>
+}
+
+<h3>Tiempo</h3>
+@if (uses().clock) {
+  <p class="reading">{{ clock() }}</p>
+}
+<div class="io" role="group" aria-label="Adelantar el tiempo">
+  @for (skip of skips; track skip.seconds) {
+    <button type="button" (click)="bench.tick(skip.seconds)">{{ skip.name }}</button>
+  }
+</div>
+
+@if (uses().log) {
+  <h3>Registro de datos</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Hora</th>
+        @for (name of logged(); track $index) {
+          <th>{{ name }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of log(); track $index) {
+        <tr>
+          <td>{{ row.at }}</td>
+          @for (value of row.values; track $index) {
+            <td>{{ value }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

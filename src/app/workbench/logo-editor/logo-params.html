@@ -1,0 +1,101 @@
+@if (store.selectedBlock(); as block) {
+  @if (block.text !== undefined) {
+    <label>
+      Texto
+      <textarea rows="3" [value]="block.text" (change)="setText($event)"></textarea>
+    </label>
+    <p class="hint">
+      Escribe el nombre de un bloque entre llaves, como {{ '{B003}' }}, para mostrar su valor.
+    </p>
+  }
+
+  @for (field of fields(); track field.id) {
+    @switch (field.kind) {
+      @case ('switch') {
+        <label class="check">
+          <input type="checkbox" [checked]="field.value === 1" (change)="write(field, $event)" />
+          {{ field.label }}
+        </label>
+      }
+      @case ('days') {
+        <div class="days" role="group" [attr.aria-label]="'Días de la ' + field.label">
+          <span>{{ field.label }}</span>
+          @for (name of weekdays; track $index) {
+            <button
+              type="button"
+              [attr.aria-pressed]="hasDay(field.value, $index)"
+              (click)="toggleDay(field.key, field.value, $index)"
+            >
+              {{ name }}
+            </button>
+          }
+        </div>
+      }
+      @case ('choice') {
+        <label>
+          {{ field.label }}
+          <select (change)="write(field, $event)">
+            @for (option of field.options; track option.value) {
+              <option [value]="option.value" [selected]="option.value === field.value">
+                {{ option.name }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      @case ('watch') {
+        <label>
+          {{ field.label }}
+          <select (change)="takeFrom(field.key, $event)">
+            <option value="" [selected]="field.source === ''">Ninguno</option>
+            @for (source of field.sources; track source.id) {
+              <option [value]="source.id" [selected]="source.id === field.source">
+                {{ source.name }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      @default {
+        @if (field.source === '') {
+          <label>
+            {{ field.label }}
+            <input
+              [type]="field.kind === 'clock' ? 'time' : field.kind === 'date' ? 'date' : 'text'"
+              [attr.inputmode]="field.kind === 'integer' ? 'numeric' : 'decimal'"
+              [value]="field.text"
+              (change)="write(field, $event)"
+            />
+            @if (longTime(field); as long) {
+              <span class="hint">= {{ long }}</span>
+            }
+          </label>
+        } @else {
+          <span class="taken">{{ field.label }}</span>
+        }
+        @if (field.sources.length > 0) {
+          <select
+            class="source"
+            [attr.aria-label]="'De dónde sale ' + field.label"
+            (change)="takeFrom(field.key, $event)"
+          >
+            <option value="" [selected]="field.source === ''">Valor propio</option>
+            @for (source of field.sources; track source.id) {
+              <option [value]="source.id" [selected]="source.id === field.source">
+                Valor de {{ source.name }}
+              </option>
+            }
+          </select>
+        }
+      }
+    }
+  }
+
+  @if (clock(); as clock) {
+    <label>
+      Reloj del LOGO al dar tensión
+      <input type="datetime-local" [value]="clock" (change)="setClock($event)" />
+    </label>
+    <button type="button" class="now" (click)="now()">Poner la hora de ahora</button>
+  }
+}
