@@ -49,6 +49,19 @@ export const MIN_VIEW_WIDTH = 80;
 /** Widest view, in millimetres: the largest plate with room around it. */
 export const MAX_VIEW_WIDTH = (PLATE_LIMITS.max.width + 2 * MARGIN) * 1.5;
 
+/** What a notch of a mouse wheel moves, in pixels, and how many pixels a line is. */
+const NOTCH_PX = 100;
+const LINE_PX = 33;
+/** Pinching a touchpad comes as a wheel with Ctrl and very small moves. */
+const PINCH_GAIN = 4;
+
+/** How many zoom steps out a wheel event asks for: 1 for a notch of a mouse, a fraction for a touchpad. */
+export function wheelSteps(event: Pick<WheelEvent, 'deltaY' | 'deltaMode' | 'ctrlKey'>): number {
+  const pixels = event.deltaMode === 1 ? event.deltaY * LINE_PX : event.deltaY;
+  const gain = event.ctrlKey ? PINCH_GAIN : 1;
+  return Math.max(-1, Math.min(1, (pixels * gain) / NOTCH_PX));
+}
+
 /** The view scaled by `factor` (above 1 zooms out) around `centre`, which stays where it is on screen. */
 export function zoomed(view: Box, factor: number, centre: Point): Box {
   const width = Math.min(Math.max(view.width * factor, MIN_VIEW_WIDTH), MAX_VIEW_WIDTH);

@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import type { Box, PlateLayout, Point } from '../../../core';
 import { Fingers, pinched, type Pinch } from './fingers';
 import { clientOf, viewCentre, type Pan } from './gestures';
-import { fullView, panned, screenMatrix, startView, toPlate, zoomed } from './view';
+import { fullView, panned, screenMatrix, startView, toPlate, wheelSteps, zoomed } from './view';
 
 const ZOOM_STEP = 1.25;
 
@@ -57,7 +57,7 @@ export class PlateView {
     const point = this.toPlate(clientOf(event));
     if (point !== null) {
       event.preventDefault();
-      this.zoom(event.deltaY > 0 ? ZOOM_STEP : 1 / ZOOM_STEP, point);
+      this.zoom(ZOOM_STEP ** wheelSteps(event), point);
     }
   }
 
