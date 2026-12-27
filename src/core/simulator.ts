@@ -13,6 +13,7 @@ export {
   INITIAL_SIM,
   deviceState,
   plugIn,
+  pruneState,
   resetSimulation,
   unplug,
   type SimState,

@@ -7,6 +7,7 @@ import {
   deviceState,
   modeOf,
   plugIn,
+  pruneState,
   simulate,
   terminalKey,
   timerSwitched,
@@ -68,6 +69,13 @@ export class SimulationStore {
     Object.values(this.published().devices).some((device) => device.burnt.length > 0),
   );
 
+  constructor() {
+    this.assemblyStore.onChange((next, how) => {
+      this.current = how === 'replaced' ? INITIAL_SIM : pruneState(this.current, next);
+      this.refresh();
+    });
+  }
+
   /** Plugs the panel in, or pulls the plug out. */
   togglePower(): void {
     if (this.powered()) {
@@ -99,25 +107,17 @@ export class SimulationStore {
 
   /** Turns the delay dial of a timer relay; it can be done with the power on. */
   adjustDelay(device: string, delayS: number): void {
-    if (this.assemblyStore.setTimerDelay(device, delayS)) {
-      this.publish(simulate(this.assemblyStore.assembly(), this.current));
-    }
+    this.assemblyStore.setTimerDelay(device, delayS);
   }
 
   /** Turns the function dial of a timer relay; it can be done with the power on. */
   adjustMode(device: string, mode: TimerMode): void {
-    if (this.assemblyStore.setTimerMode(device, mode)) {
-      this.publish(simulate(this.assemblyStore.assembly(), this.current));
-    }
+    this.assemblyStore.setTimerMode(device, mode);
   }
 
   /** Loads a program into a LOGO; it can be done with the power on. Returns whether it was loaded. */
   loadProgram(device: string, program: LogoProgram): boolean {
-    const loaded = this.assemblyStore.loadProgram(device, program);
-    if (loaded) {
-      this.publish(simulate(this.assemblyStore.assembly(), this.current));
-    }
-    return loaded;
+    return this.assemblyStore.loadProgram(device, program);
   }
 
   /** Turns a timer's function dial to the other function. */
@@ -163,6 +163,12 @@ export class SimulationStore {
     const net = netOf.get(terminalKey(ref));
     const found = net === undefined ? [] : (potentials[net] ?? []);
     return found.length === 1 ? (found[0] ?? null) : null;
+  }
+
+  /** Solves the circuit again and shows it whatever changed: the nets are not in `visibleKey`. */
+  private refresh(): void {
+    this.publishedKey = '';
+    this.publish(simulate(this.assemblyStore.assembly(), this.current));
   }
 
   private publish(simulation: Simulation): void {

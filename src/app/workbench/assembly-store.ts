@@ -27,6 +27,7 @@ import {
   type WireColor,
   type LogoProgram,
 } from '../../core';
+import { ChangeListeners, type AssemblyChange, type ChangeListener } from './assembly-changes';
 import { BrowserStorage } from './browser-storage';
 import { NoticeBoard } from './notice-board';
 import { removeSelected, type Pending, type Selection } from './selection';
@@ -56,6 +57,7 @@ export class AssemblyStore {
   private readonly placingDragFrom = signal<Point | null>(null);
   private readonly lockReason = signal<string | null>(null);
   private readonly putAside = signal<string | null>(null);
+  private readonly listeners = new ChangeListeners();
 
   readonly assembly = this.state.asReadonly();
   readonly selection = this.selected.asReadonly();
@@ -85,6 +87,11 @@ export class AssemblyStore {
   forgetUnreadable(): void {
     this.storage.write(UNREADABLE_KEY, '');
     this.putAside.set(null);
+  }
+
+  /** Calls back right after each change to the assembly, before anything is drawn. */
+  onChange(listener: ChangeListener): void {
+    this.listeners.add(listener);
   }
 
   /** Stops every change to the assembly, explaining why when the user tries one. */
@@ -249,7 +256,7 @@ export class AssemblyStore {
     if (!this.editable()) {
       return;
     }
-    this.commit(NEW_PANEL);
+    this.commit(NEW_PANEL, 'replaced');
     this.selected.set(null);
     this.cancel();
   }
@@ -315,7 +322,7 @@ export class AssemblyStore {
       return;
     }
     this.cancel();
-    this.commit(withFeed(result.value));
+    this.commit(withFeed(result.value), 'replaced');
     this.selected.set(null);
     this.board.info('Montaje importado.');
   }
@@ -354,9 +361,10 @@ export class AssemblyStore {
     return true;
   }
 
-  private commit(next: Assembly): void {
+  private commit(next: Assembly, how: AssemblyChange = 'edited'): void {
     this.state.set(next);
     this.storage.write(STORAGE_KEY, serializeAssembly(next));
+    this.listeners.tell(next, how);
   }
 
   private restore(): void {

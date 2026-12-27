@@ -1,5 +1,6 @@
 import type { Breakdown } from './breakdowns';
 import { DEFAULT_DEVICE_STATE, type DeviceState } from './electrical';
+import type { Assembly } from './types';
 
 /** Everything the user has done to the devices: plugged in or not, buttons, levers, what burnt out. */
 export interface SimState {
@@ -21,6 +22,13 @@ export function deviceState(state: SimState, id: string): DeviceState {
 /** The state with one device's state replaced. */
 export function withDevice(state: SimState, id: string, device: DeviceState): SimState {
   return { ...state, devices: { ...state.devices, [id]: device } };
+}
+
+/** The state without the devices that are no longer on the panel, so a new one starts untouched. */
+export function pruneState(state: SimState, assembly: Assembly): SimState {
+  const present = new Set(assembly.devices.map((device) => device.id));
+  const kept = Object.entries(state.devices).filter(([id]) => present.has(id));
+  return { ...state, devices: Object.fromEntries(kept) };
 }
 
 /** Puts the panel's plug into the socket. */
