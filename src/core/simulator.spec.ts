@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_DEVICE_STATE } from './electrical';
-import { deviceState, simulate, unplug } from './simulator';
+import { deviceState, pruneState, simulate, unplug } from './simulator';
 import {
   FEED,
   SUPPLY_WIRING,
@@ -207,5 +207,14 @@ describe('actuate', () => {
     expect(deviceState(on, 'Q1').actuated).toEqual(['lever']);
     expect(deviceState(press(PILOT_CIRCUIT, on, 'Q1', 'lever'), 'Q1').actuated).toEqual([]);
     expect(release(PILOT_CIRCUIT, on, 'Q1', 'lever')).toBe(on);
+  });
+});
+
+describe('pruneState', () => {
+  it('forgets the devices that are no longer on the panel, and nothing else', () => {
+    const state = powered(circuit([]));
+    const raised = state.devices['Q1'] ?? DEFAULT_DEVICE_STATE;
+    const stale = { ...state, devices: { ...state.devices, gone: raised } };
+    expect(pruneState(stale, circuit([]))).toEqual(state);
   });
 });

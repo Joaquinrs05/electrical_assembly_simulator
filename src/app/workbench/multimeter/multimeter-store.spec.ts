@@ -46,4 +46,30 @@ describe('MultimeterStore', () => {
     simulation.togglePower();
     expect(meter.reading()).toEqual({ kind: 'live' });
   });
+
+  it('follows a wire run after the probes were placed, with the power off', () => {
+    const { assembly, meter } = setup();
+    buildPilotCircuit(assembly);
+    meter.toggle();
+    meter.setMode('continuity');
+    meter.probe(at('d1:1'));
+    meter.probe(at('d3:13'));
+    expect(meter.reading()).toEqual({ kind: 'continuity', result: 'open' });
+    assembly.pickTerminal(at('d1:1'));
+    assembly.pickTerminal(at('d3:13'));
+    expect(meter.reading()).toEqual({ kind: 'continuity', result: 'closed' });
+  });
+
+  it('takes the probe off a device that leaves the panel', () => {
+    const { assembly, meter } = setup();
+    buildPilotCircuit(assembly);
+    meter.toggle();
+    meter.probe(at('d3:13'));
+    meter.probe(at('d4:X1'));
+    assembly.select({ kind: 'device', id: 'd3' });
+    assembly.deleteSelected();
+    expect(meter.red()).toBeNull();
+    expect(meter.black()).toEqual(at('d4:X1'));
+    expect(meter.reading()).toBeNull();
+  });
 });

@@ -38,6 +38,13 @@ export class MultimeterStore {
     return measure(assembly, this.simulation.simulation(), { red, black }, this.mode());
   });
 
+  constructor() {
+    this.assemblies.onChange(() => {
+      const { red, black } = this.probes();
+      this.probes.set({ red: this.stillThere(red), black: this.stillThere(black) });
+    });
+  }
+
   /** Takes the multimeter out, or puts it away with its probes. */
   toggle(): void {
     this.probes.set(NO_PROBES);
@@ -66,5 +73,11 @@ export class MultimeterStore {
 
   setMode(mode: MeterMode): void {
     this.mode.set(mode);
+  }
+
+  /** The terminal a probe touches, if its device is still on the panel. */
+  private stillThere(ref: TerminalRef | null): TerminalRef | null {
+    const { devices } = this.assemblies.assembly();
+    return devices.some((device) => device.id === ref?.device) ? ref : null;
   }
 }

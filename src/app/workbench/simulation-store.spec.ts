@@ -49,6 +49,34 @@ function buildPilotCircuit(assembly: AssemblyStore): void {
 }
 
 describe('SimulationStore', () => {
+  it.each([
+    [
+      'deleted',
+      (assembly: AssemblyStore) => {
+        assembly.select({ kind: 'device', id: 'd1' });
+        assembly.deleteSelected();
+      },
+    ],
+    [
+      'cleared away',
+      (assembly: AssemblyStore) => {
+        assembly.clearAll();
+      },
+    ],
+  ])('gives a new breaker untouched after the raised one was %s', (_how, remove) => {
+    const { assembly, simulation } = setup();
+    assembly.startPlacing('mcb-2p');
+    assembly.placeAt(at(80));
+    simulation.operate('d1', 'lever', 'press');
+    expect(simulation.stateOf('d1').actuated).toEqual(['lever']);
+    remove(assembly);
+    assembly.startPlacing('mcb-2p');
+    assembly.placeAt(at(80));
+    expect(simulation.stateOf('d1').actuated).toEqual([]);
+    simulation.togglePower();
+    expect(simulation.stateOf('d1').actuated).toEqual([]);
+  });
+
   it('locks the assembly while the panel has power', () => {
     const { assembly, simulation } = setup();
     simulation.togglePower();

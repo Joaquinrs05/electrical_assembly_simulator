@@ -35,10 +35,10 @@ How sure each task is:
 | ☑ | **A5** Importing replaces the work without asking; files that fail to read say nothing | Read | S |
 | ☑ | **A6** Leaving with an unsaved LOGO program loses it | Read | S |
 | ☑ | **A7** An unexpected error says nothing to the user | Read | S |
-| ☐ | **B1** The simulation is not solved again when the panel changes; new devices inherit state | Tested | M |
-| ☐ | **B2** The hidden fault comes back in the new wire | Tested | S |
-| ☐ | **B3** The multimeter's probes stay on devices that are gone | Tested | S |
-| ☐ | **B4** Hidden faults that cannot be noticed | Tested | S |
+| ☑ | **B1** The simulation is not solved again when the panel changes; new devices inherit state | Tested | M |
+| ☑ | **B2** The hidden fault comes back in the new wire | Tested | S |
+| ☑ | **B3** The multimeter's probes stay on devices that are gone | Tested | S |
+| ☑ | **B4** Hidden faults that cannot be noticed | Tested | S |
 | ☐ | **C1** Shorts under two breakers cut the classroom supply | Tested | M |
 | ☐ | **C2** Checking freezes the page with long delays | Tested | S |
 | ☐ | **C3** The behaviour test leaves inputs out of the pairs | Tested | S |

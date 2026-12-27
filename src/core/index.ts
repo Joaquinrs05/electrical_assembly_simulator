@@ -94,6 +94,7 @@ export {
   advance,
   deviceState,
   plugIn,
+  pruneState,
   resetSimulation,
   simulate,
   unplug,

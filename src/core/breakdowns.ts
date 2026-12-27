@@ -1,6 +1,7 @@
 import { deviceDef } from './catalog';
 import { DEFAULT_DEVICE_STATE, type DeviceState, type Link } from './electrical';
-import type { Assembly, Device } from './types';
+import { buildNets, sameNet } from './nets';
+import type { Assembly, Device, Wire } from './types';
 
 /**
  * A hidden fault put into a panel to be found with the multimeter: a wire cut inside its
@@ -65,6 +66,7 @@ export function breakdownCandidates(assembly: Assembly): Breakdown[] {
   const wired = wiredTerminals(assembly);
   const wires = assembly.wires
     .filter((wire) => wire.from.terminal !== 'PE' && wire.to.terminal !== 'PE')
+    .filter((wire) => !hasOtherPath(assembly, wire))
     .map((wire): Breakdown => ({ kind: 'open-wire', wire: wire.id }));
   const inDevices = assembly.devices.flatMap((device) => {
     const isWired = (terminal: string): boolean => wired.has(`${device.id}:${terminal}`);
@@ -141,6 +143,13 @@ function deviceBreakdowns(device: Device): Breakdown[] {
     ]),
     ...opening.map((link): Breakdown => ({ kind: 'contact-open', device: device.id, link })),
   ];
+}
+
+/** Whether the two ends of a wire stay joined without it, by other wires, jumpers or devices. */
+function hasOtherPath(assembly: Assembly, wire: Wire): boolean {
+  const wires = assembly.wires.filter((other) => other !== wire);
+  const graph = buildNets({ ...assembly, wires }, (device) => deviceDef(device.type).bridges ?? []);
+  return sameNet(graph, wire.from, wire.to);
 }
 
 /** A device with every actuator operated and every coil energized for long enough. */
