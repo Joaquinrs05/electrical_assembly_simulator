@@ -232,6 +232,7 @@ Each phase leaves something that can already be used.
 | Lights and help | Every light works at 24 V and at 230 V, with one double pilot and one amber pilot (assembly format 10); the file actions in the header; each LOGO block explained when it is selected | Done |
 | Phone | Levers, zoom and the parts bin work with a finger; the workbench and the LOGO editor fit a phone, upright and on its side; visits counted with Vercel Web Analytics | Done |
 | Keeping the work | Deleting a device keeps the plate, and panels that had lost it are rescued; blocked or full storage, unreadable saves and files, imports and unsaved LOGO programs no longer lose work, and an unexpected error says so | Done |
+| Measuring what is there | The circuit is solved again on every change, so the multimeter reads the panel as it is; new devices start untouched; removing a faulty wire or device ends the hunt, the probes come off what is gone, and only faults that show are hidden | Done |
 
 ## Still to verify on the real panel
 
