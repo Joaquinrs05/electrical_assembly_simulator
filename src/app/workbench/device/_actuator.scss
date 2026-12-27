@@ -1,0 +1,10 @@
+// What moves when it is pressed or turned.
+.actuator {
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible {
+    stroke: var(--signal-yellow);
+    stroke-width: 1.2;
+  }
+}
