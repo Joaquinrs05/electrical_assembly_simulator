@@ -15,6 +15,9 @@ export class PanelPicks {
   private readonly meter = inject(MultimeterStore);
   private readonly breakdowns = inject(BreakdownStore);
 
+  /** Whether the next click says where the fault is, so nothing is dragged. */
+  readonly guessing = this.breakdowns.guessing.asReadonly();
+
   terminal(ref: TerminalRef): void {
     if (this.breakdowns.guessing()) {
       this.breakdowns.guess({ kind: 'device', id: ref.device });
@@ -33,12 +36,11 @@ export class PanelPicks {
     }
   }
 
-  /** A press on a device's body: the guess, if the user is marking the fault. Returns whether it was. */
-  device(id: string): boolean {
-    if (!this.breakdowns.guessing()) {
-      return false;
+  device(id: string): void {
+    if (this.breakdowns.guessing()) {
+      this.breakdowns.guess({ kind: 'device', id });
+    } else {
+      this.store.select({ kind: 'device', id });
     }
-    this.breakdowns.guess({ kind: 'device', id });
-    return true;
   }
 }

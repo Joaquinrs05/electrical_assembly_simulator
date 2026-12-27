@@ -81,6 +81,11 @@ export class LayoutEditor {
     );
   }
 
+  /** Leaves everything as it was before the drag. */
+  cancel(): void {
+    this.drag.set(null);
+  }
+
   /** Leaves what was dragged at the last place it fitted, or says why it could not move. */
   end(): void {
     const drag = this.drag();
