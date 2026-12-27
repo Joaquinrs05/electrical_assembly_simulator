@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { blockName, type Block, type BlockKind, type Point } from '../../../core';
+import { downloadJson, readChosen } from '../files';
 import { toPlate } from '../panel/view';
 import { canvasBox } from './block-geometry';
 import { helpOf } from './block-help';
@@ -223,13 +224,7 @@ export class LogoEditorComponent {
   }
 
   protected exportFile(): void {
-    const blob = new Blob([this.store.exportJson()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = `programa-${this.store.label()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadJson(this.document, `programa-${this.store.label()}.json`, this.store.exportJson());
   }
 
   protected chooseFile(): void {
@@ -237,15 +232,26 @@ export class LogoEditorComponent {
   }
 
   protected importFile(): void {
-    const input = this.fileInput().nativeElement;
-    const file = input.files?.item(0);
-    if (file === null || file === undefined) {
-      return;
-    }
-    void file.text().then((text) => {
-      this.store.importJson(text);
-      input.value = '';
-    });
+    void readChosen(this.fileInput().nativeElement).then(
+      (file) => {
+        if (file !== null && this.mayReplace()) {
+          this.store.importJson(new TextDecoder().decode(file.bytes));
+        }
+      },
+      () => {
+        this.store.message.set('No se ha podido leer el archivo.');
+      },
+    );
+  }
+
+  /** Whether an imported program may take the place of the one being edited. */
+  private mayReplace(): boolean {
+    return (
+      this.store.program().blocks.length === 0 ||
+      this.document.defaultView?.confirm(
+        '¿Importar el programa? Sustituye al que estás editando.',
+      ) === true
+    );
   }
 
   /** A second finger starts a pinch, and leaves the block the first was dragging where it was. */

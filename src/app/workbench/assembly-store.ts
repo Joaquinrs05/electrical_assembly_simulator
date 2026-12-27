@@ -314,6 +314,7 @@ export class AssemblyStore {
       this.board.error(PARSE_ERROR_TEXT[result.error]);
       return;
     }
+    this.cancel();
     this.commit(withFeed(result.value));
     this.selected.set(null);
     this.board.info('Montaje importado.');

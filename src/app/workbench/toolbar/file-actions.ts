@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { AssemblyStore } from '../assembly-store';
+import { downloadJson, readChosen } from '../files';
+import { NoticeBoard } from '../notice-board';
 import { WorkOrderStore } from '../work-order/work-order-store';
 
 /** What is done with whole files, in the page's header: open a schematic, import, export and clear. */
@@ -15,28 +17,19 @@ export class FileActionsComponent {
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
   private readonly schematicInput = viewChild.required<ElementRef<HTMLInputElement>>('schematic');
   private readonly workOrders = inject(WorkOrderStore);
+  private readonly board = inject(NoticeBoard);
 
   protected exportFile(): void {
-    this.download('montaje.json', this.store.exportJson());
+    downloadJson(this.document, 'montaje.json', this.store.exportJson());
   }
 
   /** Hands over the saved panel that could not be read, and stops offering it. */
   protected rescueUnreadable(): void {
     const text = this.store.unreadable();
     if (text !== null) {
-      this.download('montaje-sin-leer.json', text);
+      downloadJson(this.document, 'montaje-sin-leer.json', text);
       this.store.forgetUnreadable();
     }
-  }
-
-  private download(name: string, json: string): void {
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.click();
-    URL.revokeObjectURL(url);
   }
 
   protected chooseFile(): void {
@@ -44,14 +37,13 @@ export class FileActionsComponent {
   }
 
   protected importFile(): void {
-    const input = this.fileInput().nativeElement;
-    const file = input.files?.item(0);
-    if (file === null || file === undefined) {
-      return;
-    }
-    void file.text().then((text) => {
-      this.store.importJson(text);
-      input.value = '';
+    this.open(this.fileInput().nativeElement, ({ bytes }) => {
+      if (
+        this.store.empty() ||
+        this.confirmed('¿Importar el montaje? Sustituye al que hay en el panel.')
+      ) {
+        this.store.importJson(new TextDecoder().decode(bytes));
+      }
     });
   }
 
@@ -61,23 +53,35 @@ export class FileActionsComponent {
 
   /** Opens a .cad: CADe_SIMU writes its files in Windows-1252, not UTF-8. */
   protected openSchematic(): void {
-    const input = this.schematicInput().nativeElement;
-    const file = input.files?.item(0);
-    if (file === null || file === undefined) {
-      return;
-    }
-    void file.arrayBuffer().then((bytes) => {
-      this.workOrders.openText(file.name, new TextDecoder('windows-1252').decode(bytes));
-      input.value = '';
+    this.open(this.schematicInput().nativeElement, ({ name, bytes }) => {
+      this.workOrders.openText(name, new TextDecoder('windows-1252').decode(bytes));
     });
   }
 
   protected clear(): void {
-    const confirmed = this.document.defaultView?.confirm(
-      '¿Vaciar el panel? Se quitan todas las piezas, cables y puentes.',
-    );
-    if (confirmed === true) {
+    if (this.confirmed('¿Vaciar el panel? Se quitan todas las piezas, cables y puentes.')) {
       this.store.clearAll();
     }
+  }
+
+  /** Reads the file chosen in an input and hands it over, or says that it cannot be read. */
+  private open(
+    input: HTMLInputElement,
+    use: (file: { name: string; bytes: ArrayBuffer }) => void,
+  ): void {
+    void readChosen(input).then(
+      (file) => {
+        if (file !== null) {
+          use(file);
+        }
+      },
+      () => {
+        this.board.error('No se ha podido leer el archivo.');
+      },
+    );
+  }
+
+  private confirmed(question: string): boolean {
+    return this.document.defaultView?.confirm(question) === true;
   }
 }

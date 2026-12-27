@@ -182,6 +182,15 @@ describe('AssemblyStore', () => {
     expect(store.notice()).toEqual({ text: PARSE_ERROR_TEXT['invalid-shape'], tone: 'error' });
   });
 
+  it('forgets a wire half done when another panel is imported', () => {
+    const { store } = setup();
+    withBreakerAndButton(store);
+    const file = store.exportJson();
+    store.pickTerminal({ device: 'd1', terminal: '2' });
+    store.importJson(file);
+    expect(store.pending()).toBeNull();
+  });
+
   it('refuses every change while it is locked, and says why', () => {
     const { store } = setup();
     withBreakerAndButton(store);

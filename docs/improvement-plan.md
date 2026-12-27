@@ -32,7 +32,7 @@ How sure each task is:
 | ☑ | **A2** Rescue the panels A1 already broke | Tested | S |
 | ☑ | **A3** Blocked or full browser storage breaks the page | Tested | M |
 | ☑ | **A4** A save that cannot be read is overwritten | Tested, its button is a design | S |
-| ☐ | **A5** Importing replaces the work without asking; files that fail to read say nothing | Read | S |
+| ☑ | **A5** Importing replaces the work without asking; files that fail to read say nothing | Read | S |
 | ☐ | **A6** Leaving with an unsaved LOGO program loses it | Read | S |
 | ☐ | **A7** An unexpected error says nothing to the user | Read | S |
 | ☐ | **B1** The simulation is not solved again when the panel changes; new devices inherit state | Tested | M |
