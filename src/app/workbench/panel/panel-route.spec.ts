@@ -82,18 +82,33 @@ describe('PanelComponent: bending a wire by hand', () => {
     return bend;
   }
 
-  it('gives each bend a wider invisible circle under it, for a finger to land on', async () => {
+  // A wide stroke around a small circle leaves a hole in Chrome; a dot of its own does not.
+  it('puts under each bend a dot as wide as its stroke, for a finger to land on', async () => {
     const view = await render();
-    const shape = (circle: Element) => ['cx', 'cy', 'r'].map((name) => circle.getAttribute(name));
-    expect(view.bends().map(shape)).toEqual(view.drawn().map(shape));
-    expect(view.bends().map((circle) => circle.nextElementSibling)).toEqual(view.drawn());
+    const at = (circle: Element) =>
+      `M${circle.getAttribute('cx') ?? ''} ${circle.getAttribute('cy') ?? ''}h0.01`;
+    expect(view.bends().map((dot) => dot.getAttribute('d'))).toEqual(view.drawn().map(at));
+    expect(view.bends().map((dot) => dot.nextElementSibling)).toEqual(view.drawn());
+  });
+
+  it('is dragged by the bend that shows as well as by what is around it', async () => {
+    const view = await render();
+    const bend = view.drawn().at(-1);
+    if (bend === undefined) {
+      throw new Error('No bend');
+    }
+    pointer(bend, 'pointerdown', 0, 0);
+    pointer(bend, 'pointermove', 320, 230);
+    pointer(bend, 'pointerup', 320, 230);
+    await view.refresh();
+    expect(view.writes()).toBe(1);
   });
 
   it('shows the wire as it is dragged and saves it once, on letting go', async () => {
     const view = await render();
     const bend = await dragThrice(view);
     expect(view.writes()).toBe(0);
-    expect(view.bends().map((item) => item.getAttribute('cx'))).toContain('320');
+    expect(view.drawn().map((item) => item.getAttribute('cx'))).toContain('320');
     pointer(bend, 'pointerup', 320, 230);
     await view.refresh();
     expect(view.writes()).toBe(1);
@@ -107,7 +122,7 @@ describe('PanelComponent: bending a wire by hand', () => {
     await view.refresh();
     expect(view.writes()).toBe(0);
     expect(view.store.assembly().wires[0]?.route).toEqual(view.bent);
-    expect(view.bends().map((item) => item.getAttribute('cx'))).not.toContain('320');
+    expect(view.drawn().map((item) => item.getAttribute('cx'))).not.toContain('320');
   });
 
   it('saves it too when the bend under the finger goes, dragged onto its neighbour', async () => {

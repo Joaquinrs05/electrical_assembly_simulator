@@ -37,18 +37,17 @@ interface Drag {
       />
     }
     @for (bend of bends(); track $index) {
-      <svg:circle
-        class="bend-reach"
-        [attr.cx]="bend.x"
-        [attr.cy]="bend.y"
-        r="2.2"
+      <svg:g
+        class="bend-handle"
         (pointerdown)="start('bend', $index + 1, $event)"
         (pointermove)="move($event)"
         (pointerup)="end($event)"
         (pointercancel)="cancel($event)"
         (dblclick)="remove($index + 1, $event)"
-      />
-      <svg:circle class="bend" [attr.cx]="bend.x" [attr.cy]="bend.y" r="2.2" />
+      >
+        <svg:path class="bend-reach" [attr.d]="'M' + bend.x + ' ' + bend.y + 'h0.01'" />
+        <svg:circle class="bend" [attr.cx]="bend.x" [attr.cy]="bend.y" r="2.2" />
+      </svg:g>
     }
   `,
   styleUrl: './route-handles.scss',
