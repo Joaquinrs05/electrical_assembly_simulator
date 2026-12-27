@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SENSOR_LAMP, START_STOP } from '../cade-simu/test-cad';
 import { circuit, device } from '../test-circuits';
-import { check, circuitOf, startStopPanel } from './test-check';
+import { tickFor } from './behaviour';
+import { START_STOP_DEVICES, check, circuitOf, startStopPanel } from './test-check';
 
 describe('checkAssembly: behaviour', () => {
   it('shows the steps after which a panel without self-holding behaves differently', () => {
@@ -45,5 +46,19 @@ describe('checkAssembly: behaviour', () => {
       ['H1:X2', 'V1:-V1'],
     ]);
     expect(check(SENSOR_LAMP, bypassed).verdict).toBe('does-not-work');
+  });
+
+  it('gives the same verdict however long a spare timer is set', () => {
+    const verdict = (delayS: number) => {
+      const devices = [...START_STOP_DEVICES, device('KT9', 'timer', { delayS })];
+      return check(START_STOP, startStopPanel({ devices })).verdict;
+    };
+    expect(verdict(600)).toBe(verdict(3));
+  });
+
+  it('takes longer steps in the longer waits, so checking stays quick', () => {
+    expect(tickFor(3)).toBe(0.25);
+    expect(tickFor(15)).toBe(0.25);
+    expect(tickFor(600)).toBe(10);
   });
 });
