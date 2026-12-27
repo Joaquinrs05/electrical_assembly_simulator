@@ -12,6 +12,7 @@ import {
 } from '../../../core';
 import type { SupplyState } from '../simulation-store';
 import { LogoFaceComponent } from './logo-face';
+import { PushButtonComponent } from './push-button';
 import { TimerFaceComponent } from './timer-face';
 
 /** Colour of each device's housing, taken from the real hardware. */
@@ -73,7 +74,7 @@ export interface Operation {
  */
 @Component({
   selector: 'g[app-device]',
-  imports: [LogoFaceComponent, TimerFaceComponent],
+  imports: [LogoFaceComponent, PushButtonComponent, TimerFaceComponent],
   templateUrl: './device.html',
   styleUrl: './device.scss',
   host: {

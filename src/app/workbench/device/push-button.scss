@@ -1,0 +1,23 @@
+// Lengths are in millimetres: the SVG's user unit.
+
+@use 'actuator';
+
+.button.green {
+  fill: #2f9e44;
+}
+
+.button.red {
+  fill: #c8352c;
+}
+
+// An unseen border that a finger can hit, since the key is smaller than a fingertip.
+@media (pointer: coarse) {
+  .button {
+    stroke: transparent;
+    stroke-width: 6;
+  }
+}
+
+.button.pressed {
+  filter: brightness(0.72);
+}

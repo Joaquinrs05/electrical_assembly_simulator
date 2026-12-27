@@ -230,41 +230,27 @@
         />
       }
       @case ('np9-green') {
-        <rect
-          class="button green actuator momentary"
-          [class.pressed]="isOn('button')"
-          x="3"
-          y="20"
-          width="12"
-          height="12"
-          rx="1.6"
-          role="button"
-          [attr.tabindex]="tabIndex()"
-          [attr.aria-label]="'Pulsador ' + label()"
-          (pointerdown)="press('button', $event)"
-          (pointerup)="release('button', $event)"
-          (pointercancel)="release('button', $event)"
-          (keydown.space)="press('button', $event)"
-          (keyup.space)="release('button', $event)"
+        <g
+          app-push-button
+          color="green"
+          [face]="{ x: 3, y: 20, size: 12, corner: 1.6 }"
+          [name]="'Pulsador ' + label()"
+          [held]="isOn('button')"
+          [tabStop]="tabIndex()"
+          (down)="press('button', $event)"
+          (up)="release('button', $event)"
         />
       }
       @case ('np9-red') {
-        <rect
-          class="button red actuator momentary"
-          [class.pressed]="isOn('button')"
-          x="3"
-          y="20"
-          width="12"
-          height="12"
-          rx="1.6"
-          role="button"
-          [attr.tabindex]="tabIndex()"
-          [attr.aria-label]="'Pulsador ' + label()"
-          (pointerdown)="press('button', $event)"
-          (pointerup)="release('button', $event)"
-          (pointercancel)="release('button', $event)"
-          (keydown.space)="press('button', $event)"
-          (keyup.space)="release('button', $event)"
+        <g
+          app-push-button
+          color="red"
+          [face]="{ x: 3, y: 20, size: 12, corner: 1.6 }"
+          [name]="'Pulsador ' + label()"
+          [held]="isOn('button')"
+          [tabStop]="tabIndex()"
+          (down)="press('button', $event)"
+          (up)="release('button', $event)"
         />
       }
       @case ('selector-2p') {
@@ -414,38 +400,28 @@
         @for (button of stationButtons; track button.role) {
           @switch (button.role) {
             @case ('stop') {
-              <circle
-                class="button red actuator momentary"
-                [class.pressed]="isOn('stop')"
-                cx="30"
-                [attr.cy]="button.y"
-                r="11"
-                role="button"
-                [attr.tabindex]="tabIndex()"
-                [attr.aria-label]="'Paro de ' + label()"
-                (pointerdown)="press('stop', $event)"
-                (pointerup)="release('stop', $event)"
-                (pointercancel)="release('stop', $event)"
-                (keydown.space)="press('stop', $event)"
-                (keyup.space)="release('stop', $event)"
+              <g
+                app-push-button
+                color="red"
+                [face]="{ x: 19, y: button.y - 11, size: 22, corner: 11 }"
+                [name]="'Paro de ' + label()"
+                [held]="isOn('stop')"
+                [tabStop]="tabIndex()"
+                (down)="press('stop', $event)"
+                (up)="release('stop', $event)"
               />
               <circle class="symbol" cx="30" [attr.cy]="button.y" r="4.5" />
             }
             @case ('start') {
-              <circle
-                class="button green actuator momentary"
-                [class.pressed]="isOn('start')"
-                cx="30"
-                [attr.cy]="button.y"
-                r="11"
-                role="button"
-                [attr.tabindex]="tabIndex()"
-                [attr.aria-label]="'Marcha de ' + label()"
-                (pointerdown)="press('start', $event)"
-                (pointerup)="release('start', $event)"
-                (pointercancel)="release('start', $event)"
-                (keydown.space)="press('start', $event)"
-                (keyup.space)="release('start', $event)"
+              <g
+                app-push-button
+                color="green"
+                [face]="{ x: 19, y: button.y - 11, size: 22, corner: 11 }"
+                [name]="'Marcha de ' + label()"
+                [held]="isOn('start')"
+                [tabStop]="tabIndex()"
+                (down)="press('start', $event)"
+                (up)="release('start', $event)"
               />
               <rect class="symbol-bar" x="29" [attr.y]="button.y - 5" width="2" height="10" />
             }

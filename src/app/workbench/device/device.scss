@@ -79,14 +79,6 @@
   fill: #f2d40f;
 }
 
-.button.green {
-  fill: #2f9e44;
-}
-
-.button.red {
-  fill: #c8352c;
-}
-
 .lens.green {
   fill: #bfe3c4;
 }
@@ -209,8 +201,7 @@
 
 // An unseen border that a finger can hit, where the part is smaller than a fingertip.
 @media (pointer: coarse) {
-  .lever,
-  .button {
+  .lever {
     stroke: transparent;
     stroke-width: 6;
   }
@@ -227,10 +218,6 @@
 
 .trip-flag {
   fill: var(--signal-red);
-}
-
-.button.pressed {
-  filter: brightness(0.72);
 }
 
 .mushroom.latched {
