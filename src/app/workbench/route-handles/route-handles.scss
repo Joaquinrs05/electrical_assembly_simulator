@@ -18,5 +18,23 @@
   fill: var(--signal-yellow);
   stroke: #6b5200;
   stroke-width: 0.5;
+  pointer-events: none;
+}
+
+// Where a bend is taken hold of. Its width is in screen pixels, whatever the zoom.
+.bend-reach {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 8px;
+  vector-effect: non-scaling-stroke;
   cursor: move;
+}
+
+// A finger needs about 24 px.
+@media (pointer: coarse) {
+  .stretch,
+  .bend-reach {
+    stroke-width: 24px;
+    vector-effect: non-scaling-stroke;
+  }
 }

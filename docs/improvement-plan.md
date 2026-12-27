@@ -48,7 +48,7 @@ How sure each task is:
 | ☑ | **D1** Delete in the timer's drop-down deletes the timer | Tested | S |
 | ☑ | **D2** A cancelled gesture is taken as finished | Read | S |
 | ☑ | **D3** Moving a wire by hand saves on every pointer move | Reproduced | M |
-| ☐ | **D4** Wire bends are too small for a finger | Reproduced | S |
+| ☑ | **D4** Wire bends are too small for a finger | Reproduced | S |
 | ☐ | **D5** Zooming with a touchpad jumps to the limit | Reproduced | S |
 | ☐ | **D6** The panel does not adapt when the phone is turned | Reproduced | M |
 | ☐ | **D7** The LOGO editor does not take the focus, and Escape does not close it | Reproduced | M |

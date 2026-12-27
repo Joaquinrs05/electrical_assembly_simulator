@@ -52,7 +52,8 @@ async function render() {
   return {
     store,
     bent,
-    bends: () => all('.bend'),
+    bends: () => all('.bend-reach'),
+    drawn: () => all('.bend'),
     writes: () => writes,
     refresh: () => fixture.whenStable(),
   };
@@ -80,6 +81,13 @@ describe('PanelComponent: bending a wire by hand', () => {
     }
     return bend;
   }
+
+  it('gives each bend a wider invisible circle under it, for a finger to land on', async () => {
+    const view = await render();
+    const shape = (circle: Element) => ['cx', 'cy', 'r'].map((name) => circle.getAttribute(name));
+    expect(view.bends().map(shape)).toEqual(view.drawn().map(shape));
+    expect(view.bends().map((circle) => circle.nextElementSibling)).toEqual(view.drawn());
+  });
 
   it('shows the wire as it is dragged and saves it once, on letting go', async () => {
     const view = await render();
