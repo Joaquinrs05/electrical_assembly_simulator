@@ -26,6 +26,14 @@ function operate(kind: 'press' | 'release', input: TestInput): TestStep {
   return { kind, element: input.element, device: input.device, actuator: input.actuator };
 }
 
+/** At most `count` items, taken evenly from the whole list. */
+function spread<T>(items: readonly T[], count: number): T[] {
+  const step = items.length / count;
+  return step <= 1
+    ? [...items]
+    : items.filter((_, i) => Math.floor(i / step) !== Math.floor((i - 1) / step));
+}
+
 /** Press and let go of a push button; press a sensor once, which switches it. */
 function use(input: TestInput): TestStep[] {
   return input.momentary
@@ -47,10 +55,8 @@ export function testSteps(inputs: readonly TestInput[], delays: readonly number[
     ...waitLong,
     ...(input.momentary ? [] : [...use(input), ...waitLong]),
   ]);
-  const pairs = inputs
-    .flatMap((a) => inputs.filter((b) => b !== a).map((b) => [a, b] as const))
-    .slice(0, MAX_PAIRS)
-    .flatMap(([a, b]) => [...use(a), ...use(b), ...waitLong]);
+  const ordered = inputs.flatMap((a) => inputs.filter((b) => b !== a).map((b) => [a, b] as const));
+  const pairs = spread(ordered, MAX_PAIRS).flatMap(([a, b]) => [...use(a), ...use(b), ...waitLong]);
   const waits: TestStep[] =
     long > 0
       ? [
