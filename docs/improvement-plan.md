@@ -28,7 +28,7 @@ How sure each task is:
 
 | | Task | Certainty | Size |
 |---|---|---|---|
-| ☐ | **A1** Deleting a device loses the plate, and the whole panel on reload | Tested | S |
+| ☑ | **A1** Deleting a device loses the plate, and the whole panel on reload | Tested | S |
 | ☐ | **A2** Rescue the panels A1 already broke | Tested | S |
 | ☐ | **A3** Blocked or full browser storage breaks the page | Tested | M |
 | ☐ | **A4** A save that cannot be read is overwritten | Tested, its button is a design | S |

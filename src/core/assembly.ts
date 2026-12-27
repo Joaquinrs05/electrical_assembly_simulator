@@ -139,6 +139,7 @@ export function removeDevice(assembly: Assembly, id: string): Result<Assembly, A
     return fail('fixed-device');
   }
   return ok({
+    ...assembly,
     devices: assembly.devices.filter((device) => device.id !== id),
     wires: assembly.wires.filter((wire) => wire.from.device !== id && wire.to.device !== id),
     jumpers: assembly.jumpers.filter((jumper) => jumper.from !== id && jumper.to !== id),
