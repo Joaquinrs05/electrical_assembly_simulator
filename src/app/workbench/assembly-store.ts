@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   EMPTY_ASSEMBLY,
   addDevice,
@@ -27,21 +27,16 @@ import {
   type WireColor,
   type LogoProgram,
 } from '../../core';
+import { BrowserStorage } from './browser-storage';
 import { NoticeBoard } from './notice-board';
 import { removeSelected, type Pending, type Selection } from './selection';
 
 export type { Pending, Selection } from './selection';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
 
-/** Where the assembly is kept between visits: `localStorage` in the browser, a fake in tests. */
-export type AssemblyStorage = Pick<Storage, 'getItem' | 'setItem'>;
-
-export const ASSEMBLY_STORAGE = new InjectionToken<AssemblyStorage | null>('ASSEMBLY_STORAGE', {
-  providedIn: 'root',
-  factory: () => (typeof localStorage === 'undefined' ? null : localStorage),
-});
-
 export const STORAGE_KEY = 'simulador-montaje/assembly';
+/** Where a saved assembly that could not be read is put aside, so the next change does not lose it. */
+export const UNREADABLE_KEY = 'simulador-montaje/assembly-unreadable';
 
 /** A new panel: nothing on it but the mains feed. */
 const NEW_PANEL = withFeed(EMPTY_ASSEMBLY);
@@ -52,7 +47,7 @@ const NEW_PANEL = withFeed(EMPTY_ASSEMBLY);
  */
 @Injectable({ providedIn: 'root' })
 export class AssemblyStore {
-  private readonly storage = inject(ASSEMBLY_STORAGE);
+  private readonly storage = inject(BrowserStorage);
   private readonly board = inject(NoticeBoard);
   private readonly state = signal<Assembly>(NEW_PANEL);
   private readonly selected = signal<Selection | null>(null);
@@ -60,6 +55,7 @@ export class AssemblyStore {
   private readonly placingType = signal<DeviceType | null>(null);
   private readonly placingDragFrom = signal<Point | null>(null);
   private readonly lockReason = signal<string | null>(null);
+  private readonly putAside = signal<string | null>(null);
 
   readonly assembly = this.state.asReadonly();
   readonly selection = this.selected.asReadonly();
@@ -68,6 +64,8 @@ export class AssemblyStore {
   /** Screen point where a drag from the parts bin started, or `null` when the device was tapped. */
   readonly placingFrom = this.placingDragFrom.asReadonly();
   readonly notice = this.board.notice;
+  /** The text of a saved assembly that could not be read, until the user has taken it. */
+  readonly unreadable = this.putAside.asReadonly();
   readonly locked = computed(() => this.lockReason() !== null);
   readonly wireColor = signal<WireColor>('black');
   readonly overloaded = computed(() => overloadedTerminals(this.state()));
@@ -80,6 +78,13 @@ export class AssemblyStore {
 
   constructor() {
     this.restore();
+    const aside = this.storage.read(UNREADABLE_KEY);
+    this.putAside.set(aside === '' ? null : aside);
+  }
+
+  forgetUnreadable(): void {
+    this.storage.write(UNREADABLE_KEY, '');
+    this.putAside.set(null);
   }
 
   /** Stops every change to the assembly, explaining why when the user tries one. */
@@ -309,6 +314,7 @@ export class AssemblyStore {
       this.board.error(PARSE_ERROR_TEXT[result.error]);
       return;
     }
+    this.cancel();
     this.commit(withFeed(result.value));
     this.selected.set(null);
     this.board.info('Montaje importado.');
@@ -350,18 +356,19 @@ export class AssemblyStore {
 
   private commit(next: Assembly): void {
     this.state.set(next);
-    this.storage?.setItem(STORAGE_KEY, serializeAssembly(next));
+    this.storage.write(STORAGE_KEY, serializeAssembly(next));
   }
 
   private restore(): void {
-    const saved = this.storage?.getItem(STORAGE_KEY);
-    if (saved === null || saved === undefined) {
+    const saved = this.storage.read(STORAGE_KEY);
+    if (saved === null) {
       return;
     }
     const result = parseAssembly(saved);
     if (result.ok) {
       this.state.set(withFeed(result.value));
     } else {
+      this.storage.write(UNREADABLE_KEY, saved);
       this.board.error(
         `No se pudo recuperar el montaje guardado. ${PARSE_ERROR_TEXT[result.error]}`,
       );

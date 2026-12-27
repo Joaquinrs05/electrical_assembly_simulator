@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, parseProgram, type Point } from '../../core';
-import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
+import { AssemblyStore } from './assembly-store';
+import { ASSEMBLY_STORAGE } from './browser-storage';
 import { FRAME_SCHEDULER, type FrameScheduler } from './frame-scheduler';
 import { SimulationStore } from './simulation-store';
 

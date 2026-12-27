@@ -11,6 +11,7 @@ import {
   modeOf,
 } from '../../core';
 import { AssemblyStore } from './assembly-store';
+import { BrowserStorage } from './browser-storage';
 import { LogoEditorComponent } from './logo-editor/logo-editor';
 import { LogoEditorStore } from './logo-editor/logo-editor-store';
 import { SimulationStore } from './simulation-store';
@@ -40,6 +41,7 @@ import { WorkOrderStore } from './work-order/work-order-store';
 })
 export class WorkbenchPage {
   protected readonly store = inject(AssemblyStore);
+  protected readonly storage = inject(BrowserStorage);
   protected readonly simulation = inject(SimulationStore);
   protected readonly workOrders = inject(WorkOrderStore);
   protected readonly logoEditor = inject(LogoEditorStore);

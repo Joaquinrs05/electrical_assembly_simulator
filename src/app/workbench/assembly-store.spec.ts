@@ -1,11 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, serializeAssembly, withFeed, type Assembly, type Point } from '../../core';
-import {
-  ASSEMBLY_STORAGE,
-  AssemblyStore,
-  STORAGE_KEY,
-  type AssemblyStorage,
-} from './assembly-store';
+import { AssemblyStore, STORAGE_KEY, UNREADABLE_KEY } from './assembly-store';
+import { ASSEMBLY_STORAGE, type AssemblyStorage, BrowserStorage } from './browser-storage';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
 
 class MemoryStorage implements AssemblyStorage {
@@ -162,6 +158,17 @@ describe('AssemblyStore', () => {
     expect(store.notice()?.tone).toBe('error');
   });
 
+  it('puts a save it cannot read aside, where the next change does not lose it', () => {
+    const { store, storage } = setup('{"version":999}');
+    store.startPlacing('mcb-2p');
+    store.placeAt(onUpperRail(100));
+    expect(storage.getItem(UNREADABLE_KEY)).toBe('{"version":999}');
+    expect(store.unreadable()).toBe('{"version":999}');
+    store.forgetUnreadable();
+    expect(storage.getItem(UNREADABLE_KEY)).toBe('');
+    expect(store.unreadable()).toBeNull();
+  });
+
   it('imports a valid file and refuses an invalid one', () => {
     const { store } = setup();
     withBreakerAndButton(store);
@@ -173,6 +180,15 @@ describe('AssemblyStore', () => {
     store.importJson('[]');
     expect(store.assembly().devices).toHaveLength(3);
     expect(store.notice()).toEqual({ text: PARSE_ERROR_TEXT['invalid-shape'], tone: 'error' });
+  });
+
+  it('forgets a wire half done when another panel is imported', () => {
+    const { store } = setup();
+    withBreakerAndButton(store);
+    const file = store.exportJson();
+    store.pickTerminal({ device: 'd1', terminal: '2' });
+    store.importJson(file);
+    expect(store.pending()).toBeNull();
   });
 
   it('refuses every change while it is locked, and says why', () => {
@@ -193,6 +209,18 @@ describe('AssemblyStore', () => {
     store.unlock();
     store.deleteSelected();
     expect(store.assembly().devices).toHaveLength(2);
+  });
+
+  it('goes on working when the browser cannot save, and says so', () => {
+    const { store, storage } = setup();
+    storage.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+    store.startPlacing('mcb-2p');
+    store.placeAt(onUpperRail(100));
+    expect(store.assembly().devices).toHaveLength(2);
+    expect(store.placing()).toBeNull();
+    expect(TestBed.inject(BrowserStorage).failed()).toBe(true);
   });
 
   it('keeps the mains feed when the panel is cleared', () => {

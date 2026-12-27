@@ -24,17 +24,19 @@ const isFields = (value: unknown): value is Fields =>
  * The plate a saved assembly is built on: `undefined` for the class panel as it comes, or `null`
  * if what is saved is not a plate. Version 8 saves it; versions 5 to 7 list the extras fitted on
  * the class panel; before, every rail was on it, and a panel keeps the lower rail if devices are
- * on it.
+ * on it. A panel of version 8 or later with devices on a rail it does not list lost its plate to a
+ * fault fixed since, so it is given the lower rail the same way.
  */
 export function readPlate(
   root: Fields,
   devices: readonly unknown[],
 ): PlateLayout | undefined | null {
   const version = root['version'];
-  if (typeof version === 'number' && version >= LAYOUT_SAVED) {
-    return root['layout'] === undefined ? undefined : readLayout(root['layout']);
+  const since = (first: number): boolean => typeof version === 'number' && version >= first;
+  if (since(LAYOUT_SAVED) && root['layout'] !== undefined) {
+    return readLayout(root['layout']);
   }
-  if (typeof version === 'number' && version >= EXTRAS_LISTED) {
+  if (since(EXTRAS_LISTED) && !since(LAYOUT_SAVED)) {
     const listed = root['extras'] ?? [];
     return Array.isArray(listed) && listed.every(isOldExtra) ? withExtras(listed) : null;
   }

@@ -28,6 +28,16 @@
   >
     Exportar
   </button>
+  @if (store.unreadable() !== null) {
+    <button
+      type="button"
+      popovertarget="file-menu"
+      popovertargetaction="hide"
+      (click)="rescueUnreadable()"
+    >
+      Descargar el montaje que no se pudo leer
+    </button>
+  }
   <button
     type="button"
     class="danger"
