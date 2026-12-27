@@ -1,5 +1,5 @@
 import { CLASS_PANEL } from '../../../core';
-import { fullView, startView, wheelSteps } from './view';
+import { fullView, resized, startView, wheelSteps } from './view';
 
 const PHONE = { width: 390, height: 560 };
 const PHONE_ON_ITS_SIDE = { width: 700, height: 220 };
@@ -45,5 +45,19 @@ describe('wheelSteps', () => {
   it('is never more than one step', () => {
     expect(steps(500)).toBe(1);
     expect(steps(-500)).toBe(-1);
+  });
+});
+
+describe('resized', () => {
+  const upright = { width: 390, height: 580 };
+  const turned = { width: 844, height: 260 };
+  const box = { x: 100, y: 50, width: 390, height: 580 };
+
+  it('keeps the scale and the centre when the phone is turned', () => {
+    expect(resized(box, upright, turned)).toEqual({ x: -127, y: 210, width: 844, height: 260 });
+  });
+
+  it('gives the first box again on turning back', () => {
+    expect(resized(resized(box, upright, turned), turned, upright)).toEqual(box);
   });
 });

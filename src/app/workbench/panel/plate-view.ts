@@ -2,7 +2,17 @@ import { computed, signal } from '@angular/core';
 import type { Box, PlateLayout, Point } from '../../../core';
 import { Fingers, pinched, type Pinch } from './fingers';
 import { clientOf, viewCentre, type Pan } from './gestures';
-import { fullView, panned, screenMatrix, startView, toPlate, wheelSteps, zoomed } from './view';
+import {
+  fullView,
+  panned,
+  resized,
+  screenMatrix,
+  startView,
+  toPlate,
+  wheelSteps,
+  zoomed,
+  type Size,
+} from './view';
 
 const ZOOM_STEP = 1.25;
 
@@ -14,6 +24,8 @@ export class PlateView {
   private readonly box = signal<Box>({ x: 0, y: 0, width: 1, height: 1 });
   private readonly fingers = new Fingers();
   private pinch: Pinch | null = null;
+  /** The size on screen the view was last fitted to, in pixels. */
+  private area: Size | null = null;
 
   /** The part of the plate on screen, in millimetres. */
   readonly current = this.box.asReadonly();
@@ -37,8 +49,23 @@ export class PlateView {
   start(plate: PlateLayout): void {
     const { width, height } = this.svg().getBoundingClientRect();
     if (width > 0 && height > 0) {
-      this.box.set(startView(plate, { width, height }));
+      this.area = { width, height };
+      this.box.set(startView(plate, this.area));
     }
+  }
+
+  /** Keeps the scale and the centre when the area on screen changes size. */
+  resize({ width, height }: Size, plate: PlateLayout): void {
+    // No size is the panel hidden behind the schematic on a phone.
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+    if (this.area === null) {
+      this.start(plate);
+      return;
+    }
+    this.box.set(resized(this.box(), this.area, { width, height }));
+    this.area = { width, height };
   }
 
   showAll(plate: { readonly width: number; readonly height: number }): void {

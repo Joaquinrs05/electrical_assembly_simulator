@@ -49,6 +49,23 @@ export const MIN_VIEW_WIDTH = 80;
 /** Widest view, in millimetres: the largest plate with room around it. */
 export const MAX_VIEW_WIDTH = (PLATE_LIMITS.max.width + 2 * MARGIN) * 1.5;
 
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** The view after its area on screen changes size: the same scale and the same centre. */
+export function resized(box: Box, from: Size, to: Size): Box {
+  const mmPerPx = Math.max(box.width / from.width, box.height / from.height);
+  const [width, height] = [to.width * mmPerPx, to.height * mmPerPx];
+  return {
+    x: box.x + (box.width - width) / 2,
+    y: box.y + (box.height - height) / 2,
+    width,
+    height,
+  };
+}
+
 /** What a notch of a mouse wheel moves, in pixels, and how many pixels a line is. */
 const NOTCH_PX = 100;
 const LINE_PX = 33;

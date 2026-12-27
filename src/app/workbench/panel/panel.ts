@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   afterNextRender,
   computed,
@@ -29,6 +30,7 @@ import { DeviceComponent } from '../device/device';
 import { PlateComponent } from '../plate/plate';
 import { RouteHandlesComponent } from '../route-handles/route-handles';
 import { WireComponent } from '../wire/wire';
+import { followSize } from './follow-size';
 import { LayoutEditor } from './layout-editor';
 import { PanelPicks } from './panel-picks';
 import { PlateView } from './plate-view';
@@ -80,6 +82,7 @@ export class PanelComponent {
   protected readonly legend = Object.values(LIVE_STYLE);
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   protected readonly view = new PlateView(() => this.svg().nativeElement, this.store.layout());
+  private readonly destroyRef = inject(DestroyRef);
   private readonly pointer = signal<Point | null>(null);
   private readonly gesture = signal<Gesture | null>(null);
   private readonly routeDraft = signal<{ id: string; bends: readonly Point[] } | null>(null);
@@ -175,6 +178,10 @@ export class PanelComponent {
         capture: true,
       });
       this.view.start(this.store.layout());
+      // As when the phone is turned.
+      followSize(this.svg().nativeElement, this.destroyRef, () => {
+        this.view.resize(this.svg().nativeElement.getBoundingClientRect(), this.store.layout());
+      });
     });
   }
 

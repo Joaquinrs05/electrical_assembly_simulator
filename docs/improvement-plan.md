@@ -50,7 +50,7 @@ How sure each task is:
 | ☑ | **D3** Moving a wire by hand saves on every pointer move | Reproduced | M |
 | ☑ | **D4** Wire bends are too small for a finger | Reproduced | S |
 | ☑ | **D5** Zooming with a touchpad jumps to the limit | Reproduced | S |
-| ☐ | **D6** The panel does not adapt when the phone is turned | Reproduced | M |
+| ☑ | **D6** The panel does not adapt when the phone is turned | Reproduced | M |
 | ☐ | **D7** The LOGO editor does not take the focus, and Escape does not close it | Reproduced | M |
 | ☐ | **D8** Keyboard: some buttons only take Enter, others only Space | Read | S |
 | ☐ | **E1** Remove the router and the forms package: 88 kB less | Tested | S |
