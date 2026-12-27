@@ -62,6 +62,15 @@ describe('breakdownCandidates', () => {
     expect(breakdownCandidates(withEarth)).not.toContainEqual({ kind: 'open-wire', wire: 'w5' });
   });
 
+  it('leaves out the wires with another path beside them, as cutting one shows nothing', () => {
+    const doubled = circuit([], ['Q1:2', 'V1:L'], ['Q1:2', 'V1:L']);
+    const cut = breakdownCandidates(doubled).flatMap((item) =>
+      item.kind === 'open-wire' ? [item.wire] : [],
+    );
+    expect(doubled.wires).toHaveLength(6);
+    expect(cut).toEqual(['w1', 'w2', 'w4']);
+  });
+
   it('offers the loads and the switched contacts that are wired, and nothing unwired', () => {
     expect(candidates).toContainEqual({ kind: 'open-load', device: 'H1', load: 'X1-X2' });
     expect(candidates).toContainEqual({ kind: 'contact-open', device: 'S1', link: ['13', '14'] });
