@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { setDelay, setTimerMode } from './assembly';
+import { deviceDef, timerSwitched } from './catalog';
+import { DEFAULT_DEVICE_STATE } from './electrical';
 import { device } from './test-circuits';
 import type { Assembly, Result } from './types';
 
@@ -43,5 +45,22 @@ describe('setTimerMode', () => {
   it('refuses devices that are not timers', () => {
     expect(setTimerMode(PANEL, 'S1', 'off-delay')).toEqual({ ok: false, error: 'not-a-timer' });
     expect(setTimerMode(PANEL, 'K9', 'off-delay')).toEqual({ ok: false, error: 'unknown-device' });
+  });
+});
+
+describe('timerSwitched after many small steps', () => {
+  /** Sixty steps of 0.05 s add up to a hair less than 3 s. */
+  const sinceS = Array.from({ length: 60 }, () => 0.05).reduce((sum, step) => sum + step, 0);
+  const timer = deviceDef('timer').timer;
+
+  it('counts the delay as gone by', () => {
+    if (timer === undefined) {
+      throw new Error('Expected a timer');
+    }
+    const powered = { ...DEFAULT_DEVICE_STATE, energized: [timer.supply], sinceS };
+    expect(sinceS).toBeLessThan(3);
+    expect(timerSwitched(timer, powered, { delayS: 3 })).toBe(true);
+    const fading = { ...powered, previous: [timer.trigger] };
+    expect(timerSwitched(timer, fading, { delayS: 3, mode: 'off-delay' })).toBe(false);
   });
 });

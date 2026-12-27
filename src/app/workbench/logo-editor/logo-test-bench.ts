@@ -14,6 +14,8 @@ import { FRAME_SCHEDULER } from '../frame-scheduler';
 
 /** A frame longer than this counts as this long, so timers do not jump. */
 const MAX_FRAME_S = 0.25;
+/** The longest step of simulated time: a LOGO pulse shorter than this would be missed. */
+const MAX_STEP_S = 0.05;
 
 const off = (count: number): boolean[] => Array.from({ length: count }, () => false);
 
@@ -117,6 +119,14 @@ export class LogoTestBench {
     this.result.set(result);
   }
 
+  /** Lets time go by in short cycles, so no pulse is missed. */
+  private run(seconds: number): void {
+    const steps = Math.max(1, Math.ceil(seconds / MAX_STEP_S));
+    for (let step = 0; step < steps; step++) {
+      this.tick(seconds / steps);
+    }
+  }
+
   private set(change: Partial<LogoInputs>): void {
     this.inputs.set({ ...this.inputs(), ...change });
     this.tick(0);
@@ -130,7 +140,7 @@ export class LogoTestBench {
     const step = (timeMs: number): void => {
       const elapsedS = this.lastFrameMs === null ? 0 : (timeMs - this.lastFrameMs) / 1000;
       this.lastFrameMs = timeMs;
-      this.tick(Math.min(elapsedS, MAX_FRAME_S));
+      this.run(Math.min(elapsedS, MAX_FRAME_S));
       this.frame = scheduler.request(step);
     };
     this.frame = scheduler.request(step);
