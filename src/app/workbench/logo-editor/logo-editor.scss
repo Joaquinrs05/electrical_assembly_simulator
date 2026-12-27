@@ -108,24 +108,6 @@ header {
   fill: #c7cbc8;
 }
 
-.zoom {
-  position: absolute;
-  right: 1.2rem;
-  bottom: 1.2rem;
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--rule);
-  border-radius: 0.4rem;
-  background: var(--paper);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
-
-  button {
-    min-width: 2.2rem;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
 .link {
   fill: none;
   stroke: #1f2a30;
@@ -255,38 +237,6 @@ header {
   }
 }
 
-.block-help {
-  font-size: 0.85rem;
-
-  p {
-    margin: 0 0 0.5rem;
-  }
-
-  .sign {
-    padding-left: 0.5rem;
-    border-left: 3px solid #b8923a;
-  }
-
-  dl {
-    margin: 0;
-  }
-
-  dl div {
-    display: grid;
-    grid-template-columns: 2.2rem 1fr;
-    gap: 0.4rem;
-    margin-bottom: 0.3rem;
-  }
-
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0;
-  }
-}
-
 .message {
   grid-area: message;
   min-height: 2rem;
@@ -364,11 +314,6 @@ header {
     max-height: 34dvh;
     border-top: 1px solid var(--rule);
     border-left: 0;
-  }
-
-  .zoom {
-    right: 0.6rem;
-    bottom: 0.6rem;
   }
 
   .message {

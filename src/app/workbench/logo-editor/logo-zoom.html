@@ -1,0 +1,9 @@
+<div class="zoom" role="group" aria-label="Zoom">
+  <button type="button" aria-label="Alejar" title="Alejar (Ctrl + rueda)" (click)="step.emit(-1)">
+    −
+  </button>
+  <button type="button" title="Tamaño normal" (click)="normal.emit()">{{ percent() }} %</button>
+  <button type="button" aria-label="Acercar" title="Acercar (Ctrl + rueda)" (click)="step.emit(1)">
+    +
+  </button>
+</div>

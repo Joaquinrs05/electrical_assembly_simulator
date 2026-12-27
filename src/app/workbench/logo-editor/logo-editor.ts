@@ -12,13 +12,14 @@ import { blockName, type Block, type BlockKind, type Point } from '../../../core
 import { downloadJson, readChosen } from '../files';
 import { toPlate } from '../panel/view';
 import { canvasBox } from './block-geometry';
-import { helpOf } from './block-help';
 import { blockViews, linkViews } from './block-views';
 import { CanvasView } from './canvas-view';
+import { LogoBlockHelpComponent } from './logo-block-help';
 import { LogoEditorStore } from './logo-editor-store';
 import { LogoPaletteComponent } from './logo-palette';
 import { LogoParamsComponent } from './logo-params';
 import { LogoTestComponent } from './logo-test';
+import { LogoZoomComponent } from './logo-zoom';
 import { BLOCK_NAME } from './logo-texts';
 
 interface Drag {
@@ -57,7 +58,13 @@ function isFilledSearch(target: EventTarget | null): boolean {
  */
 @Component({
   selector: 'app-logo-editor',
-  imports: [LogoPaletteComponent, LogoParamsComponent, LogoTestComponent],
+  imports: [
+    LogoBlockHelpComponent,
+    LogoPaletteComponent,
+    LogoParamsComponent,
+    LogoTestComponent,
+    LogoZoomComponent,
+  ],
   templateUrl: './logo-editor.html',
   styleUrl: './logo-editor.scss',
   host: {
@@ -78,7 +85,6 @@ export class LogoEditorComponent {
   private readonly drag = signal<Drag | null>(null);
 
   protected readonly names = BLOCK_NAME;
-  protected readonly helpOf = helpOf;
   /** On a phone the palette covers the canvas while a block is chosen. */
   protected readonly paletteOpen = signal(false);
 
