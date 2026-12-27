@@ -61,6 +61,7 @@
       (pointerdown)="hold($event)"
       (click)="selectJumper(item.id, $event)"
       (keydown.enter)="selectJumper(item.id, $event)"
+      (keydown.space)="$event.preventDefault(); selectJumper(item.id, $event)"
     />
   }
 
@@ -117,7 +118,12 @@
   }
 
   @if (editedWire(); as edited) {
-    <g app-route-handles [route]="edited.route" (bendsChange)="route(edited.wire.id, $event)" />
+    <g
+      app-route-handles
+      [route]="edited.route"
+      (bendsPreview)="previewRoute(edited.wire.id, $event)"
+      (bendsChange)="route(edited.wire.id, $event)"
+    />
   }
 
   <g app-plate layer="handles" [panel]="plate()" />

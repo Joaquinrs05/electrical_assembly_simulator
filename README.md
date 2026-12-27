@@ -234,6 +234,7 @@ Each phase leaves something that can already be used.
 | Keeping the work | Deleting a device keeps the plate, and panels that had lost it are rescued; blocked or full storage, unreadable saves and files, imports and unsaved LOGO programs no longer lose work, and an unexpected error says so | Done |
 | Measuring what is there | The circuit is solved again on every change, so the multimeter reads the panel as it is; new devices start untouched; removing a faulty wire or device ends the hunt, the probes come off what is gone, and only faults that show are hidden | Done |
 | Simulation and checker | Shorts under two breakers trip both instead of cutting the supply; long delays no longer freeze the check, which now pairs every input; short LOGO pulses are seen at ×10; impossible values in a saved LOGO program take their defaults, and jumpers only join terminal blocks | Done |
+| Handling | Delete in a drop-down no longer takes the device off; a cancelled gesture puts things back; a wire bent by hand is saved once, and its bends can be taken with a finger; a touchpad zooms as much as it moves; the panel refits when a phone is turned; the LOGO editor is a dialog that keeps the focus and closes with Escape; buttons answer to Space as well as Enter | Done |
 
 ## Still to verify on the real panel
 

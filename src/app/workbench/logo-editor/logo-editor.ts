@@ -27,6 +27,28 @@ interface Drag {
   readonly at: Point;
 }
 
+/** Opens the dialog above everything else: the browser keeps the focus inside it. */
+function openModal(dialog: HTMLDialogElement): void {
+  // jsdom does not have showModal.
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  } else {
+    dialog.setAttribute('open', '');
+  }
+}
+
+/** Closing it, not just removing it, gives the focus back to what had it. */
+function closeModal(dialog: HTMLDialogElement): void {
+  if (typeof dialog.close === 'function') {
+    dialog.close();
+  }
+}
+
+/** A search box with something written, which Escape empties. */
+function isFilledSearch(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement && target.type === 'search' && target.value !== '';
+}
+
 /** A name without capitals or accents, to search for it. */
 function plain(text: string): string {
   return text
@@ -49,13 +71,14 @@ function plain(text: string): string {
     '(window:keydown)': 'onKey($event)',
     '(window:pointermove)': 'onPointerMove($event)',
     '(window:pointerup)': 'onPointerUp($event)',
-    '(window:pointercancel)': 'onPointerUp($event)',
+    '(window:pointercancel)': 'onPointerCancel($event)',
     '(window:beforeunload)': 'onLeave($event)',
   },
 })
 export class LogoEditorComponent {
   protected readonly store = inject(LogoEditorStore);
   private readonly document = inject(DOCUMENT);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly sheet = viewChild.required<ElementRef<SVGGElement>>('sheet');
   private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
@@ -121,6 +144,7 @@ export class LogoEditorComponent {
   constructor() {
     // Captured, because blocks and pins keep their presses to themselves.
     afterNextRender(() => {
+      openModal(this.dialog().nativeElement);
       this.area().nativeElement.addEventListener('pointerdown', this.onFingerDown.bind(this), {
         capture: true,
       });
@@ -180,6 +204,13 @@ export class LogoEditorComponent {
     }
   }
 
+  /** The system took the finger away: the block being dragged goes back. */
+  protected onPointerCancel(event: PointerEvent): void {
+    this.canvas.liftFinger(event);
+    this.canvas.endPan();
+    this.drag.set(null);
+  }
+
   protected pickOutput(id: string, event: Event): void {
     event.stopPropagation();
     this.store.pickOutput(id);
@@ -202,14 +233,32 @@ export class LogoEditorComponent {
   }
 
   protected onKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.onEscape(event);
+      return;
+    }
     const target = event.target;
     if (target instanceof Element && target.matches('input, select, textarea')) {
       return;
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {
       this.store.deleteSelected();
-    } else if (event.key === 'Escape') {
-      this.clearSelection();
+    }
+  }
+
+  /** The back gesture of a phone, which asks the dialog to close. */
+  protected onBack(event: Event): void {
+    // A file picker that is cancelled sends the same event up from its input.
+    if (event.target === event.currentTarget) {
+      event.preventDefault();
+      this.letGo();
+    }
+  }
+
+  /** The browser may close the dialog all the same, as on a second back gesture. */
+  protected onClosed(): void {
+    if (this.store.isOpen()) {
+      openModal(this.dialog().nativeElement);
     }
   }
 
@@ -227,6 +276,7 @@ export class LogoEditorComponent {
         'Hay cambios sin guardar en el LOGO. ¿Cerrar igualmente?',
       ) === true;
     if (leave) {
+      closeModal(this.dialog().nativeElement);
       this.store.close();
     }
   }
@@ -260,6 +310,23 @@ export class LogoEditorComponent {
         '¿Importar el programa? Sustituye al que estás editando.',
       ) === true
     );
+  }
+
+  private onEscape(event: KeyboardEvent): void {
+    if (!isFilledSearch(event.target)) {
+      // Left to itself, Chrome closes the dialog on a second press, whatever `cancel` says.
+      event.preventDefault();
+      this.letGo();
+    }
+  }
+
+  /** Lets go of what is held before leaving. */
+  private letGo(): void {
+    if (this.store.selection() === null && this.store.pending() === null) {
+      this.close();
+    } else {
+      this.clearSelection();
+    }
   }
 
   /** A second finger starts a pinch, and leaves the block the first was dragging where it was. */

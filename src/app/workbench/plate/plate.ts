@@ -21,7 +21,7 @@ const GRIP = 10;
   host: {
     '(window:pointermove)': 'onPointerMove($event)',
     '(window:pointerup)': 'onPointerUp()',
-    '(window:pointercancel)': 'onPointerUp()',
+    '(window:pointercancel)': 'onPointerCancel()',
   },
 })
 export class PlateComponent {
@@ -112,6 +112,12 @@ export class PlateComponent {
       this.dragging = false;
       this.editor.end();
     }
+  }
+
+  /** The system took the finger away: what was being dragged goes back. */
+  protected onPointerCancel(): void {
+    this.dragging = false;
+    this.editor.cancel();
   }
 
   private toPanel(event: PointerEvent): Point | null {

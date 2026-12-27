@@ -1,6 +1,7 @@
 import { Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import type { Point } from '../../../core';
 import { Fingers } from '../panel/fingers';
+import { wheelSteps } from '../panel/view';
 import { ZOOM, limitZoom, zoomBy } from './block-geometry';
 
 interface Pan {
@@ -120,7 +121,7 @@ export class CanvasView {
       return;
     }
     event.preventDefault();
-    this.zoomBy(event.deltaY < 0 ? 1 : -1, { x: event.clientX, y: event.clientY });
+    this.zoomBy(-wheelSteps(event), { x: event.clientX, y: event.clientY });
   }
 
   /** Starts dragging the canvas around from a point on its empty background. */

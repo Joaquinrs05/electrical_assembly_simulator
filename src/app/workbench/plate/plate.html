@@ -19,6 +19,7 @@
         (pointerdown)="press('rail', $index, $event)"
         (click)="tap('rail', $index, $event)"
         (keydown.enter)="store.select({ kind: 'rail', id: '' + $index })"
+        (keydown.space)="$event.preventDefault(); store.select({ kind: 'rail', id: '' + $index })"
       >
         <title>Carril DIN: tócalo para elegirlo; luego arrástralo o tira de sus extremos</title>
         <rect
@@ -55,6 +56,7 @@
         (pointerdown)="press('duct', $index, $event)"
         (click)="tap('duct', $index, $event)"
         (keydown.enter)="store.select({ kind: 'duct', id: '' + $index })"
+        (keydown.space)="$event.preventDefault(); store.select({ kind: 'duct', id: '' + $index })"
       >
         <title>Canaleta: tócala para elegirla; luego arrástrala o tira de sus extremos</title>
         <rect

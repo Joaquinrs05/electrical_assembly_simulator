@@ -13,6 +13,7 @@ import { LIVE_STYLE, WIRE_STYLE } from '../texts';
       (pointerdown)="hold($event)"
       (click)="choose($event)"
       (keydown.enter)="choose($event)"
+      (keydown.space)="$event.preventDefault(); choose($event)"
     >
       <path class="reach" [attr.d]="path()" />
       @if (liveStroke(); as stroke) {

@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   afterNextRender,
   computed,
@@ -29,6 +30,7 @@ import { DeviceComponent } from '../device/device';
 import { PlateComponent } from '../plate/plate';
 import { RouteHandlesComponent } from '../route-handles/route-handles';
 import { WireComponent } from '../wire/wire';
+import { followSize } from './follow-size';
 import { LayoutEditor } from './layout-editor';
 import { PanelPicks } from './panel-picks';
 import { PlateView } from './plate-view';
@@ -80,8 +82,10 @@ export class PanelComponent {
   protected readonly legend = Object.values(LIVE_STYLE);
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   protected readonly view = new PlateView(() => this.svg().nativeElement, this.store.layout());
+  private readonly destroyRef = inject(DestroyRef);
   private readonly pointer = signal<Point | null>(null);
   private readonly gesture = signal<Gesture | null>(null);
+  private readonly routeDraft = signal<{ id: string; bends: readonly Point[] } | null>(null);
 
   /** Where a dragged device would land now; it is drawn there, and its wires follow it. */
   private readonly dragPreview = computed(() => {
@@ -93,9 +97,21 @@ export class PanelComponent {
     return this.store.previewMove(gesture.id, centreOf(gesture, pointer, this.store.assembly()));
   });
 
-  /** The assembly as drawn: the real one, or as a dragged rail, duct or device leaves it. */
-  protected readonly shown = computed<Assembly>(() => {
+  /** The assembly with the wire being bent by hand where the pointer has it. */
+  private readonly routed = computed<Assembly>(() => {
     const assembly = this.layoutEditor.preview() ?? this.store.assembly();
+    const draft = this.routeDraft();
+    if (draft === null) {
+      return assembly;
+    }
+    const bends = keepOnPlate(draft.bends, panelOf(assembly));
+    const result = setRoute(assembly, draft.id, bends);
+    return result.ok ? result.value : assembly;
+  });
+
+  /** The assembly as drawn: the real one, or as a dragged rail, duct, wire or device leaves it. */
+  protected readonly shown = computed<Assembly>(() => {
+    const assembly = this.routed();
     const preview = this.dragPreview();
     if (preview === null) {
       return assembly;
@@ -162,6 +178,10 @@ export class PanelComponent {
         capture: true,
       });
       this.view.start(this.store.layout());
+      // As when the phone is turned.
+      followSize(this.svg().nativeElement, this.destroyRef, () => {
+        this.view.resize(this.svg().nativeElement.getBoundingClientRect(), this.store.layout());
+      });
     });
   }
 
@@ -233,6 +253,11 @@ export class PanelComponent {
     this.store.change((assembly) => setRoute(assembly, id, keepOnPlate(bends, this.plate())));
   }
 
+  /** Draws a wire through the bends it is being dragged to, without changing the assembly yet. */
+  protected previewRoute(id: string, bends: Point[] | null): void {
+    this.routeDraft.set(bends === null || this.view.pinching ? null : { id, bends });
+  }
+
   protected selectJumper(id: string, event: Event): void {
     event.stopPropagation();
     this.store.select({ kind: 'jumper', id });
@@ -251,6 +276,7 @@ export class PanelComponent {
       event.stopPropagation();
       this.gesture.set(null);
       this.layoutEditor.cancel();
+      this.routeDraft.set(null);
     } else if (target.closest(CONTROL) !== null) {
       this.startPan(event, 'control');
     }

@@ -45,14 +45,14 @@ How sure each task is:
 | ☑ | **C4** At ×10 short pulses are lost | Tested | S |
 | ☑ | **C5** LOGO programs are read without checking their values | Tested | S |
 | ☑ | **C6** A saved jumper can join things that are not terminal blocks | Tested | S |
-| ☐ | **D1** Delete in the timer's drop-down deletes the timer | Tested | S |
-| ☐ | **D2** A cancelled gesture is taken as finished | Read | S |
-| ☐ | **D3** Moving a wire by hand saves on every pointer move | Reproduced | M |
-| ☐ | **D4** Wire bends are too small for a finger | Reproduced | S |
-| ☐ | **D5** Zooming with a touchpad jumps to the limit | Reproduced | S |
-| ☐ | **D6** The panel does not adapt when the phone is turned | Reproduced | M |
-| ☐ | **D7** The LOGO editor does not take the focus, and Escape does not close it | Reproduced | M |
-| ☐ | **D8** Keyboard: some buttons only take Enter, others only Space | Read | S |
+| ☑ | **D1** Delete in the timer's drop-down deletes the timer | Tested | S |
+| ☑ | **D2** A cancelled gesture is taken as finished | Read | S |
+| ☑ | **D3** Moving a wire by hand saves on every pointer move | Reproduced | M |
+| ☑ | **D4** Wire bends are too small for a finger | Reproduced | S |
+| ☑ | **D5** Zooming with a touchpad jumps to the limit | Reproduced | S |
+| ☑ | **D6** The panel does not adapt when the phone is turned | Reproduced | M |
+| ☑ | **D7** The LOGO editor does not take the focus, and Escape does not close it | Reproduced | M |
+| ☑ | **D8** Keyboard: some buttons only take Enter, others only Space | Read | S |
 | ☐ | **E1** Remove the router and the forms package: 88 kB less | Tested | S |
 | ☐ | **E2** Split `device.html` and `logo-editor`, which are over the style budget | Read | L |
 | ☐ | **E3** Repeated code | Read | S |

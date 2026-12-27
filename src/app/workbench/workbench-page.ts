@@ -152,7 +152,9 @@ export class WorkbenchPage {
   }
 
   protected onKey(event: KeyboardEvent): void {
-    if (event.target instanceof HTMLInputElement || this.logoEditor.isOpen()) {
+    const target = event.target;
+    const typing = target instanceof Element && target.matches('input, select, textarea');
+    if (typing || this.logoEditor.isOpen()) {
       return;
     }
     if (event.key === 'Escape') {

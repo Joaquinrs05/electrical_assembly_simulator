@@ -18,5 +18,28 @@
   fill: var(--signal-yellow);
   stroke: #6b5200;
   stroke-width: 0.5;
+}
+
+.bend-handle {
   cursor: move;
+}
+
+// Where a bend is taken hold of, around the one that shows. It is a dot made of the round cap of
+// a line too short to see: Chrome leaves a hole in the wide stroke of a small circle. Its width is
+// in screen pixels, whatever the zoom.
+.bend-reach {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 8px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+// A finger needs about 24 px.
+@media (pointer: coarse) {
+  .stretch,
+  .bend-reach {
+    stroke-width: 24px;
+    vector-effect: non-scaling-stroke;
+  }
 }
