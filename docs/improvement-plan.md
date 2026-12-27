@@ -57,7 +57,7 @@ How sure each task is:
 | ☑ | **E2** Split `device.html` and `logo-editor`, which are over the style budget | Read | L |
 | ☑ | **E3** Repeated code | Read | S |
 | ☑ | **E4** Exports nobody uses | Read | S |
-| ☐ | **E5** Description of the page for search engines and shared links | Read | S |
+| ☑ | **E5** Description of the page for search engines and shared links | Read | S |
 
 ## Do not touch
 
