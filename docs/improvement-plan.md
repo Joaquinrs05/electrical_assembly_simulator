@@ -7,7 +7,7 @@ The decisions are already taken. If something here does not fit what you find in
 ## How to work
 
 1. Read [CLAUDE.md](../CLAUDE.md) first. Its rules win over this plan.
-2. There are five phases, A to E. Do them **in order**: each one is a branch from an up-to-date `main` and one PR. After each phase, stop, report to the owner in Spanish and wait for "sigue". Section F is not yours to start.
+2. There are five phases, A to E. Do them **in order**: each one is a branch from an up-to-date `main` and one PR. Only phase A is different: this plan has no PR of its own, so branch from `plan-de-mejoras` and the plan reaches `main` with that phase. After each phase, stop, report to the owner in Spanish and wait for "sigue". Section F is not yours to start.
 3. Each task is one commit: write the test, **see it fail**, make the change, `npm run verify` green, commit.
 4. There is no `gh` in this machine. Push the branch and give the owner `https://github.com/Joaquinrs05/electrical_assembly_simulator/pull/new/<branch>` with a description ready to paste.
 5. When a task is done, tick it in the table below, in the same commit. When a phase is done, add its row to the roadmap in the README, and fix any sentence of the README that is no longer true.
@@ -83,7 +83,7 @@ This was measured or checked and is fine. "Improving" it only adds risk.
 
 ## Phase A: never lose the work
 
-Branch `fase-a-guardado`.
+Branch `fase-a-guardado`, from `plan-de-mejoras`.
 
 ### A1. Deleting a device loses the plate the user laid out
 
