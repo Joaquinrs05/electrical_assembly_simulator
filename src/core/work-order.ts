@@ -2,6 +2,7 @@ import { buildCircuit, type Circuit } from './cade-simu/circuit';
 import type { CadError } from './cade-simu/records';
 import { readSchematic, type Schematic } from './cade-simu/schematic';
 import { ok, type Result } from './types';
+import { isFields, parseJson } from './json';
 
 /** Practice: check whenever you like. Exam: only the schematic, checked when handed in. */
 export type WorkMode = 'practice' | 'exam';
@@ -41,17 +42,11 @@ export function serializeWorkOrder(order: SavedWorkOrder): string {
 
 /** Reads a work order saved by `serializeWorkOrder`, or `null` if it cannot. */
 export function parseWorkOrder(text: string): SavedWorkOrder | null {
-  let root: unknown;
-  try {
-    root = JSON.parse(text);
-  } catch {
+  const root = parseJson(text);
+  if (!isFields(root)) {
     return null;
   }
-  if (typeof root !== 'object' || root === null) {
-    return null;
-  }
-  const fields = root as Readonly<Record<string, unknown>>;
-  const { version, name, cad, mode } = fields;
+  const { version, name, cad, mode } = root;
   const valid =
     version === WORK_ORDER_FORMAT_VERSION &&
     typeof name === 'string' &&

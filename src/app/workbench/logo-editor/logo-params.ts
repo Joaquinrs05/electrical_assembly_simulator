@@ -8,11 +8,10 @@ import {
   clockAt,
   dateOf,
   type Block,
-  type BlockKind,
   type ParamKind,
 } from '../../../core';
 import { LogoEditorStore } from './logo-editor-store';
-import { BLOCK_NAME } from './logo-texts';
+import { BLOCK_NAME, CLOCKED } from './logo-texts';
 import {
   WEEKDAYS,
   decimal,
@@ -40,7 +39,6 @@ interface Field {
 }
 
 /** Blocks that depend on the date and time. */
-const CLOCKED: readonly BlockKind[] = ['weekly', 'yearly', 'astro', 'data-log'];
 
 /**
  * The parameters of the selected block of a LOGO program. A number can be written or taken from

@@ -19,6 +19,7 @@ import {
   type Wire,
   type WireColor,
 } from './types';
+import { isFields, isNumber, parseJson, type Fields } from './json';
 
 /**
  * Version of the saved-assembly format. Changing the format means a new version and a migration.
@@ -61,8 +62,6 @@ export type ParseError =
   | 'unknown-device-type'
   | 'dangling-reference';
 
-type Fields = Readonly<Record<string, unknown>>;
-
 /** The assembly as versioned JSON, for localStorage and for exporting to a file. */
 export function serializeAssembly(assembly: Assembly): string {
   const { devices, wires, jumpers, layout } = assembly;
@@ -77,25 +76,17 @@ export function serializeAssembly(assembly: Assembly): string {
 /** Reads an assembly saved by `serializeAssembly`, checking its shape and every reference in it. */
 export function parseAssembly(text: string): Result<Assembly, ParseError> {
   const root = parseJson(text);
-  if (!root.ok) {
-    return root;
-  }
-  if (!isFields(root.value)) {
-    return fail('invalid-shape');
-  }
-  if (!READABLE_VERSIONS.includes(root.value['version'])) {
-    return fail('unsupported-version');
-  }
-  const assembly = readAssembly(root.value);
-  return assembly.ok ? checkReferences(assembly.value) : assembly;
-}
-
-function parseJson(text: string): Result<unknown, ParseError> {
-  try {
-    return ok(JSON.parse(text) as unknown);
-  } catch {
+  if (root === undefined) {
     return fail('invalid-json');
   }
+  if (!isFields(root)) {
+    return fail('invalid-shape');
+  }
+  if (!READABLE_VERSIONS.includes(root['version'])) {
+    return fail('unsupported-version');
+  }
+  const assembly = readAssembly(root);
+  return assembly.ok ? checkReferences(assembly.value) : assembly;
 }
 
 function readAssembly(root: Fields): Result<Assembly, ParseError> {
@@ -264,10 +255,6 @@ function readRoute(value: unknown): Point[] | undefined | null {
   return points.every((point) => point !== null) ? points : null;
 }
 
-function isNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
-
 function readRef(value: unknown): TerminalRef | null {
   if (!isFields(value)) {
     return null;
@@ -309,10 +296,6 @@ function checkReferences(assembly: Assembly): Result<Assembly, ParseError> {
     [jumper.from, jumper.to].every((id) => devices.get(id)?.type === 'terminal-block'),
   );
   return wiresOk && jumpersOk ? ok(assembly) : fail('dangling-reference');
-}
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isRailIndex(value: unknown, panel: PanelDef): value is number {

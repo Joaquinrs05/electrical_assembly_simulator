@@ -2,6 +2,7 @@ import { deviceDef } from './catalog';
 import { DEFAULT_DEVICE_STATE, type DeviceState, type Link } from './electrical';
 import { buildNets, sameNet } from './nets';
 import type { Assembly, Device, Wire } from './types';
+import { isFields, parseJson } from './json';
 
 /**
  * A hidden fault put into a panel to be found with the multimeter: a wire cut inside its
@@ -107,13 +108,8 @@ export function serializeBreakdownSession(session: BreakdownSession): string {
 
 /** A saved fault hunt, or `null` if the text is not one. */
 export function parseBreakdownSession(text: string): BreakdownSession | null {
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (!isRecord(data) || data['version'] !== SESSION_VERSION) {
+  const data = parseJson(text);
+  if (!isFields(data) || data['version'] !== SESSION_VERSION) {
     return null;
   }
   const { breakdown, measurements, attempts } = data;
@@ -185,10 +181,6 @@ function scramble(seed: number): number {
   return value ^ (value >>> 16);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0;
 }
@@ -200,7 +192,7 @@ function isLink(value: unknown): value is Link {
 }
 
 function isBreakdown(value: unknown): value is Breakdown {
-  if (!isRecord(value)) {
+  if (!isFields(value)) {
     return false;
   }
   const text = (key: string): boolean => typeof value[key] === 'string';

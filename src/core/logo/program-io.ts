@@ -2,6 +2,7 @@ import { LAST_CLOCK_S } from './calendar';
 import { canName, inRange, signalProblem } from './edit';
 import { blockById, type Block, type BlockKind, type LogoProgram } from './program';
 import { BLOCK_SPECS, isAnalogPin } from './specs';
+import { isFields, type Fields } from '../json';
 
 /**
  * Version of a program saved on its own, to export it and pass it on. Version 2 added analog
@@ -21,7 +22,7 @@ export function serializeProgram(program: LogoProgram): string {
  * assembly; `null` if it is not a valid program: unknown blocks, wrong pins or joins to nowhere.
  */
 export function parseProgram(data: unknown): LogoProgram | null {
-  if (!isRecord(data) || !Array.isArray(data['blocks'])) {
+  if (!isFields(data) || !Array.isArray(data['blocks'])) {
     return null;
   }
   if ('version' in data && !READABLE_VERSIONS.includes(data['version'])) {
@@ -40,7 +41,7 @@ export function parseProgram(data: unknown): LogoProgram | null {
 }
 
 function parseBlock(data: unknown): Block | null {
-  if (!isRecord(data) || typeof data['id'] !== 'string' || !isKind(data['kind'])) {
+  if (!isFields(data) || typeof data['id'] !== 'string' || !isKind(data['kind'])) {
     return null;
   }
   const { id, kind, params, at } = data;
@@ -64,7 +65,7 @@ function readParams(kind: BlockKind, saved: Readonly<Record<string, number>>): B
 }
 
 /** The references and the text of a block, if it has them; `null` if they are something else. */
-function parseExtras(data: Record<string, unknown>): Pick<Block, 'refs' | 'text'> | null {
+function parseExtras(data: Fields): Pick<Block, 'refs' | 'text'> | null {
   const { refs, text } = data;
   if (!(refs === undefined || isRefs(refs)) || !(text === undefined || typeof text === 'string')) {
     return null;
@@ -107,10 +108,6 @@ function refsHold(program: LogoProgram, block: Block): boolean {
   });
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function isKind(value: unknown): value is BlockKind {
   return typeof value === 'string' && Object.hasOwn(BLOCK_SPECS, value);
 }
@@ -120,13 +117,13 @@ function isClock(value: unknown): value is number {
 }
 
 function isParams(value: unknown): value is Record<string, number> {
-  return isRecord(value) && Object.values(value).every((entry) => typeof entry === 'number');
+  return isFields(value) && Object.values(value).every((entry) => typeof entry === 'number');
 }
 
 function isRefs(value: unknown): value is Record<string, string> {
-  return isRecord(value) && Object.values(value).every((entry) => typeof entry === 'string');
+  return isFields(value) && Object.values(value).every((entry) => typeof entry === 'string');
 }
 
 function isPoint(value: unknown): value is { x: number; y: number } {
-  return isRecord(value) && typeof value['x'] === 'number' && typeof value['y'] === 'number';
+  return isFields(value) && typeof value['x'] === 'number' && typeof value['y'] === 'number';
 }

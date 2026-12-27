@@ -2,9 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { CURSOR_ARROWS, blockById, blockName, dateOf, type BlockKind } from '../../../core';
 import { LogoEditorStore } from './logo-editor-store';
 import { LogoTestBench } from './logo-test-bench';
+import { CLOCKED } from './logo-texts';
 import { decimal, isoDate, timeOfDay } from './param-texts';
-
-const CLOCKED: readonly BlockKind[] = ['weekly', 'yearly', 'astro', 'data-log'];
 
 /**
  * The controls to try a LOGO program out: its inputs, its outputs and, when the program uses

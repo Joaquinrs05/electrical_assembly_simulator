@@ -10,12 +10,7 @@ import {
   type LogoProgram,
   type ScanResult,
 } from '../../../core';
-import { FRAME_SCHEDULER } from '../frame-scheduler';
-
-/** A frame longer than this counts as this long, so timers do not jump. */
-const MAX_FRAME_S = 0.25;
-/** The longest step of simulated time: a LOGO pulse shorter than this would be missed. */
-const MAX_STEP_S = 0.05;
+import { FRAME_SCHEDULER, MAX_FRAME_S, MAX_STEP_S } from '../frame-scheduler';
 
 const off = (count: number): boolean[] => Array.from({ length: count }, () => false);
 

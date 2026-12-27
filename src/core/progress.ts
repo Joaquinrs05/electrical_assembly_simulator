@@ -1,4 +1,5 @@
 import type { Verdict } from './checker/checker';
+import { isFields, parseJson } from './json';
 
 /** The best verdict reached on each exercise, by its name. */
 export type Progress = Readonly<Record<string, Verdict>>;
@@ -30,18 +31,15 @@ export function serializeProgress(progress: Progress): string {
 
 /** Reads progress saved by `serializeProgress`, or none if it cannot. */
 export function parseProgress(text: string): Progress {
-  let root: unknown;
-  try {
-    root = JSON.parse(text);
-  } catch {
+  const root = parseJson(text);
+  if (!isFields(root)) {
     return {};
   }
-  const fields = typeof root === 'object' && root !== null ? (root as Record<string, unknown>) : {};
-  const best = fields['best'];
-  if (fields['version'] !== PROGRESS_FORMAT_VERSION || typeof best !== 'object' || best === null) {
+  const best = root['best'];
+  if (root['version'] !== PROGRESS_FORMAT_VERSION || !isFields(best)) {
     return {};
   }
-  const entries = Object.entries(best as Record<string, unknown>);
+  const entries = Object.entries(best);
   const valid = entries.every(([, verdict]) => RANK.includes(verdict as Verdict));
   return valid ? Object.fromEntries(entries as [string, Verdict][]) : {};
 }

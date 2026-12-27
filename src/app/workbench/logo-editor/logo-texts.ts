@@ -233,3 +233,6 @@ export const PROGRAM_ERROR_TEXT: Readonly<Record<ProgramError, string>> = {
     'Esa entrada es digital: un valor analógico tiene que pasar antes por un comparador.',
   'bad-reference': 'Ese bloque no da un valor que se pueda usar ahí.',
 };
+
+/** The blocks that look at the LOGO's clock. */
+export const CLOCKED: readonly BlockKind[] = ['weekly', 'yearly', 'astro', 'data-log'];
