@@ -1,8 +1,9 @@
-<section
+<dialog
+  #dialog
   class="editor"
-  role="dialog"
-  aria-modal="true"
   [attr.aria-label]="'Programa de ' + store.label()"
+  (cancel)="onBack($event)"
+  (close)="onClosed()"
 >
   <header>
     <h2>Programa de {{ store.label() }}</h2>
@@ -237,4 +238,4 @@
   </aside>
 
   <footer class="message" aria-live="polite">{{ store.message() }}</footer>
-</section>
+</dialog>
