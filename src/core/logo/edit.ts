@@ -189,7 +189,7 @@ function withRefs(block: Block, refs: readonly (readonly [string, string])[]): B
   };
 }
 
-function inRange(kind: BlockKind, key: string, value: number): boolean {
+export function inRange(kind: BlockKind, key: string, value: number): boolean {
   if (key === 'number') {
     return Number.isInteger(value) && value >= 1 && value <= (NUMBERED[kind]?.count ?? 0);
   }

@@ -30,6 +30,8 @@ const LOCKED_WHILE_POWERED = 'Quita la tensión antes de tocar el montaje.';
 
 /** A frame longer than this (a hidden tab, a pause) counts as this long, so timers do not jump. */
 const MAX_FRAME_S = 0.25;
+/** The longest step of simulated time: a LOGO pulse shorter than this would be missed. */
+const MAX_STEP_S = 0.05;
 
 /** The classroom supply: unplugged, on, or cut by its protection because of a short before every breaker. */
 export type SupplyState = 'off' | 'on' | 'cut';
@@ -132,7 +134,10 @@ export class SimulationStore {
 
   /** Lets simulated time go by; the clock calls it every frame while the panel has power. */
   advanceBy(seconds: number): void {
-    this.publish(advance(this.assemblyStore.assembly(), this.current, seconds));
+    const steps = Math.max(1, Math.ceil(seconds / MAX_STEP_S));
+    for (let step = 0; step < steps; step++) {
+      this.publish(advance(this.assemblyStore.assembly(), this.current, seconds / steps));
+    }
   }
 
   /** Hides faults in the panel, or takes them out; they show at once, powered or not. */

@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
+  LAST_CLOCK_S,
   EMPTY_PROGRAM,
   addBlock,
   blockById,
@@ -152,7 +153,7 @@ export class LogoEditorStore {
 
   /** Sets the date and time the LOGO's clock starts at when it gets power. */
   setClock(clockS: number): void {
-    this.edited({ ...this.program(), clockS });
+    this.edited({ ...this.program(), clockS: Math.min(clockS, LAST_CLOCK_S) });
     if (this.testing()) {
       this.bench.start(this.program());
     }

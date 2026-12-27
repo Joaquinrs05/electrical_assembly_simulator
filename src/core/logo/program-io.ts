@@ -1,4 +1,5 @@
-import { canName, signalProblem } from './edit';
+import { LAST_CLOCK_S } from './calendar';
+import { canName, inRange, signalProblem } from './edit';
 import { blockById, type Block, type BlockKind, type LogoProgram } from './program';
 import { BLOCK_SPECS, isAnalogPin } from './specs';
 
@@ -46,7 +47,20 @@ function parseBlock(data: unknown): Block | null {
   const [inputs, extras] = [parseInputs(kind, data['inputs']), parseExtras(data)];
   return inputs === null || extras === null || !isParams(params) || !isPoint(at)
     ? null
-    : { id, kind, inputs, params, ...extras, at };
+    : { id, kind, inputs, params: readParams(kind, params), ...extras, at };
+}
+
+/**
+ * The parameters the block has, each with its saved value or, if that is missing or one the LOGO
+ * does not take, its default; anything else is left out.
+ */
+function readParams(kind: BlockKind, saved: Readonly<Record<string, number>>): Block['params'] {
+  return Object.fromEntries(
+    Object.entries(BLOCK_SPECS[kind].params).map(([key, usual]) => {
+      const value = saved[key];
+      return [key, value !== undefined && inRange(kind, key, value) ? value : usual];
+    }),
+  );
 }
 
 /** The references and the text of a block, if it has them; `null` if they are something else. */
@@ -102,7 +116,7 @@ function isKind(value: unknown): value is BlockKind {
 }
 
 function isClock(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  return typeof value === 'number' && value >= 0 && value <= LAST_CLOCK_S;
 }
 
 function isParams(value: unknown): value is Record<string, number> {

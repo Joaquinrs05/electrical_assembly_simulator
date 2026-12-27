@@ -305,8 +305,8 @@ function checkReferences(assembly: Assembly): Result<Assembly, ParseError> {
   const wiresOk = assembly.wires.every(
     (wire) => terminalExists(wire.from) && terminalExists(wire.to),
   );
-  const jumpersOk = assembly.jumpers.every(
-    (jumper) => devices.has(jumper.from) && devices.has(jumper.to),
+  const jumpersOk = assembly.jumpers.every((jumper) =>
+    [jumper.from, jumper.to].every((id) => devices.get(id)?.type === 'terminal-block'),
   );
   return wiresOk && jumpersOk ? ok(assembly) : fail('dangling-reference');
 }

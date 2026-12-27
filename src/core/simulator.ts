@@ -66,15 +66,15 @@ export interface Simulation {
 
 /**
  * Solves the circuit. Each round builds the nets and their potentials. A fault trips the breaker
- * whose opening clears it; if no breaker can, the short is before them all and the supply is cut
- * while it lasts. Otherwise lamps light, coils pull in and loads above their voltage burn out; if
+ * whose opening clears it, or each breaker with a short of its own; if opening them all does not
+ * clear it, the short is before them all and the supply is cut while it lasts. Otherwise lamps light, coils pull in and loads above their voltage burn out; if
  * any coil changed, its contacts changed too, so the circuit is solved again until nothing changes.
  * A circuit that does not settle has a relay that chatters.
  */
 export function simulate(assembly: Assembly, state: SimState): Simulation {
-  const breakers = assembly.devices.filter(
-    (device) => deviceDef(device.type).breaker !== undefined,
-  );
+  const breakers = assembly.devices
+    .filter((device) => deviceDef(device.type).breaker !== undefined)
+    .map((device) => device.id);
   let current = state;
   let changed: string[] = [];
   const events: SimEvent[] = [];
@@ -82,13 +82,13 @@ export function simulate(assembly: Assembly, state: SimState): Simulation {
     const evaluation = evaluate(assembly, current);
     const [fault] = evaluation.faults;
     if (fault !== undefined) {
-      const breaker = breakers.find((candidate) => clears(assembly, trip(current, candidate.id)));
-      if (breaker === undefined) {
+      const tripping = trippingBreakers(assembly, current, breakers);
+      if (tripping.length === 0) {
         return cutSupply(assembly, current, events);
       }
-      current = trip(current, breaker.id);
-      const terminals = beyondBreaker(assembly, current, fault.terminals);
-      events.push({ kind: 'tripped', device: breaker.id, between: fault.potentials, terminals });
+      const opened = openBreakers(assembly, current, tripping, fault);
+      current = opened.state;
+      events.push(...opened.events);
       continue;
     }
     const reading = readLoads(assembly, current, evaluation);
@@ -119,6 +119,47 @@ export function advance(assembly: Assembly, state: SimState, dtS: number): Simul
 
 function clears(assembly: Assembly, state: SimState): boolean {
   return evaluate(assembly, state).faults.length === 0;
+}
+
+/**
+ * The breakers a fault trips: the first one whose opening clears everything or, with a short under
+ * several of them, each one that has a short of its own. None if the short is before them all.
+ */
+function trippingBreakers(
+  assembly: Assembly,
+  state: SimState,
+  breakers: readonly string[],
+): readonly string[] {
+  const one = breakers.find((id) => clears(assembly, trip(state, id)));
+  if (one !== undefined) {
+    return [one];
+  }
+  if (!clears(assembly, breakers.reduce(trip, state))) {
+    return [];
+  }
+  return breakers.filter((id) => {
+    const others = breakers.filter((other) => other !== id);
+    return !clears(assembly, others.reduce(trip, state));
+  });
+}
+
+/** Opens the breakers a fault trips, and tells of each one with where the short is. */
+function openBreakers(
+  assembly: Assembly,
+  state: SimState,
+  tripping: readonly string[],
+  fault: Fault,
+): { readonly state: SimState; readonly events: readonly SimEvent[] } {
+  const opened = tripping.reduce(trip, state);
+  const terminals = beyondBreaker(assembly, opened, fault.terminals);
+  const between = fault.potentials;
+  const events = tripping.map((device): SimEvent => ({
+    kind: 'tripped',
+    device,
+    between,
+    terminals,
+  }));
+  return { state: opened, events };
 }
 
 /** The fault's terminals that the open breaker leaves dead: the part of the circuit with the short. */

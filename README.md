@@ -132,10 +132,10 @@ They are called devices, not components, so that they aren't confused with Angul
 
 ### Simulation cycle
 
-It is a switch-level model: it says what is connected to what and what is live, but it doesn't compute currents. That is enough for control circuits. The cycle repeats every frame, at ×1 or ×10:
+It is a switch-level model: it says what is connected to what and what is live, but it doesn't compute currents. That is enough for control circuits. The cycle repeats every frame, at ×1 or ×10, in steps of at most 0.05 s of simulated time so that no short pulse is missed:
 
 1. **Nets:** union-find over the wires and each device's `links()`, which gives the groups of joined terminals (the connected components of the graph).
-2. **Potentials:** each source marks its net. If two different potentials meet in one net, there is a short circuit: the breaker trips, or the power supply protects itself if it happens on the 24 V side.
+2. **Potentials:** each source marks its net. If two different potentials meet in one net, there is a short circuit: the breaker it is under trips (each one, if several have their own), or the power supply protects itself if it happens on the 24 V side.
 3. **Loads:** each load looks at the potentials of its two terminals. At a voltage it is made for it lights up or energizes; above it, it burns out, like a 24 V coil at 230 V.
 4. **Update:** coils move their contacts, timers add up time, and the LOGO runs its scan cycle (it reads the inputs, runs the program and writes the outputs). If any contact has changed, the cycle goes back to step 1. If it doesn't settle within 20 rounds, it warns that the relay is chattering.
 
@@ -233,6 +233,7 @@ Each phase leaves something that can already be used.
 | Phone | Levers, zoom and the parts bin work with a finger; the workbench and the LOGO editor fit a phone, upright and on its side; visits counted with Vercel Web Analytics | Done |
 | Keeping the work | Deleting a device keeps the plate, and panels that had lost it are rescued; blocked or full storage, unreadable saves and files, imports and unsaved LOGO programs no longer lose work, and an unexpected error says so | Done |
 | Measuring what is there | The circuit is solved again on every change, so the multimeter reads the panel as it is; new devices start untouched; removing a faulty wire or device ends the hunt, the probes come off what is gone, and only faults that show are hidden | Done |
+| Simulation and checker | Shorts under two breakers trip both instead of cutting the supply; long delays no longer freeze the check, which now pairs every input; short LOGO pulses are seen at ×10; impossible values in a saved LOGO program take their defaults, and jumpers only join terminal blocks | Done |
 
 ## Still to verify on the real panel
 

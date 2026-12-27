@@ -39,12 +39,12 @@ How sure each task is:
 | ☑ | **B2** The hidden fault comes back in the new wire | Tested | S |
 | ☑ | **B3** The multimeter's probes stay on devices that are gone | Tested | S |
 | ☑ | **B4** Hidden faults that cannot be noticed | Tested | S |
-| ☐ | **C1** Shorts under two breakers cut the classroom supply | Tested | M |
-| ☐ | **C2** Checking freezes the page with long delays | Tested | S |
-| ☐ | **C3** The behaviour test leaves inputs out of the pairs | Tested | S |
-| ☐ | **C4** At ×10 short pulses are lost | Tested | S |
-| ☐ | **C5** LOGO programs are read without checking their values | Tested | S |
-| ☐ | **C6** A saved jumper can join things that are not terminal blocks | Tested | S |
+| ☑ | **C1** Shorts under two breakers cut the classroom supply | Tested | M |
+| ☑ | **C2** Checking freezes the page with long delays | Tested | S |
+| ☑ | **C3** The behaviour test leaves inputs out of the pairs | Tested | S |
+| ☑ | **C4** At ×10 short pulses are lost | Tested | S |
+| ☑ | **C5** LOGO programs are read without checking their values | Tested | S |
+| ☑ | **C6** A saved jumper can join things that are not terminal blocks | Tested | S |
 | ☐ | **D1** Delete in the timer's drop-down deletes the timer | Tested | S |
 | ☐ | **D2** A cancelled gesture is taken as finished | Read | S |
 | ☐ | **D3** Moving a wire by hand saves on every pointer move | Reproduced | M |

@@ -106,6 +106,34 @@ describe('simulate: test 2, short circuits', () => {
     expect(simulation.potentials.every((potentials) => potentials.length === 0)).toBe(true);
   });
 
+  /** A second breaker Q2 fed from the mains, both raised, with these wires added. */
+  function underTwoBreakers(...shorts: (readonly [string, string])[]) {
+    const assembly = circuit(
+      [device('Q2', 'mcb-2p')],
+      [`${FEED}:L`, 'Q2:1'],
+      [`${FEED}:N`, 'Q2:3'],
+      ...shorts,
+    );
+    const simulation = simulate(assembly, press(assembly, powered(assembly), 'Q2', 'lever'));
+    const tripped = ['Q1', 'Q2'].filter((id) => deviceState(simulation.state, id).tripped);
+    return { supplyCut: simulation.supplyCut, tripped };
+  }
+
+  it('trips each breaker that has a short of its own under it', () => {
+    expect(underTwoBreakers(['Q1:2', 'Q1:4'], ['Q2:2', 'Q2:4'])).toEqual({
+      supplyCut: false,
+      tripped: ['Q1', 'Q2'],
+    });
+  });
+
+  it('trips only the breaker the short is under', () => {
+    expect(underTwoBreakers(['Q2:2', 'Q2:4'])).toEqual({ supplyCut: false, tripped: ['Q2'] });
+  });
+
+  it('cuts the supply when the short is before both breakers', () => {
+    expect(underTwoBreakers([`${FEED}:L`, `${FEED}:N`])).toEqual({ supplyCut: true, tripped: [] });
+  });
+
   it('makes the power supply protect itself when +V and −V are joined, and recover after', () => {
     const shorted = withWires(PILOT_CIRCUIT, ['V1:+V2', 'V1:-V2']);
     const held = press(shorted, powered(shorted), 'S1', 'button');

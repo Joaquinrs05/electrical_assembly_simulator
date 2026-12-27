@@ -6,6 +6,9 @@ const SIZE = { width: 18, height: 86 };
 const SWITCHED: readonly Link[] = [['15', '18']];
 const AT_REST: readonly Link[] = [['15', '16']];
 
+/** Many small steps of time add up to a hair less than the delay they make. */
+const ROUNDING_S = 1e-9;
+
 /** Default delay of a timer relay, as in the class exercises. */
 export const DEFAULT_DELAY_S = 3;
 
@@ -39,10 +42,10 @@ export function timerSwitched(
   const powered = state.energized.includes(timer.supply);
   const delayS = delayOf(timer, settings);
   if (modeOf(timer, settings) === 'on-delay') {
-    return powered && state.sinceS >= delayS;
+    return powered && state.sinceS >= delayS - ROUNDING_S;
   }
   const signal = state.energized.includes(timer.trigger);
-  const fading = state.sinceS < delayS && state.previous.includes(timer.trigger);
+  const fading = state.sinceS < delayS - ROUNDING_S && state.previous.includes(timer.trigger);
   return powered && (signal || fading);
 }
 

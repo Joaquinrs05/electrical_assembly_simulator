@@ -38,6 +38,13 @@ interface Output {
 
 /** Waits are simulated in steps this long, so timers are watched as they run. */
 const TICK_S = 0.25;
+/** The most steps in one wait: a longer wait takes longer steps, so checking stays quick. */
+const MAX_TICKS = 60;
+
+/** How long each step of a wait is. */
+export function tickFor(seconds: number): number {
+  return Math.max(TICK_S, seconds / MAX_TICKS);
+}
 
 /**
  * Operates the panel and the schematic's ideal wiring of the same devices side by side: the
@@ -108,10 +115,11 @@ function run(
     }
     done.push(step);
     if (step.kind === 'wait') {
-      for (let tick = 1; tick * TICK_S <= step.seconds + 1e-9 && failure === null; tick++) {
-        expected.wait(TICK_S);
-        actual.wait(TICK_S);
-        failure = compare(tick * TICK_S);
+      const tickS = tickFor(step.seconds);
+      for (let tick = 1; tick * tickS <= step.seconds + 1e-9 && failure === null; tick++) {
+        expected.wait(tickS);
+        actual.wait(tickS);
+        failure = compare(tick * tickS);
       }
     } else {
       expected.operate(step);
