@@ -46,7 +46,7 @@ How sure each task is:
 | ☑ | **C5** LOGO programs are read without checking their values | Tested | S |
 | ☑ | **C6** A saved jumper can join things that are not terminal blocks | Tested | S |
 | ☑ | **D1** Delete in the timer's drop-down deletes the timer | Tested | S |
-| ☐ | **D2** A cancelled gesture is taken as finished | Read | S |
+| ☑ | **D2** A cancelled gesture is taken as finished | Read | S |
 | ☐ | **D3** Moving a wire by hand saves on every pointer move | Reproduced | M |
 | ☐ | **D4** Wire bends are too small for a finger | Reproduced | S |
 | ☐ | **D5** Zooming with a touchpad jumps to the limit | Reproduced | S |

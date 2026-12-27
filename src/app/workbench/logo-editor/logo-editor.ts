@@ -49,7 +49,7 @@ function plain(text: string): string {
     '(window:keydown)': 'onKey($event)',
     '(window:pointermove)': 'onPointerMove($event)',
     '(window:pointerup)': 'onPointerUp($event)',
-    '(window:pointercancel)': 'onPointerUp($event)',
+    '(window:pointercancel)': 'onPointerCancel($event)',
     '(window:beforeunload)': 'onLeave($event)',
   },
 })
@@ -178,6 +178,13 @@ export class LogoEditorComponent {
     } else {
       this.store.move(drag.id, drag.at);
     }
+  }
+
+  /** The system took the finger away: the block being dragged goes back. */
+  protected onPointerCancel(event: PointerEvent): void {
+    this.canvas.liftFinger(event);
+    this.canvas.endPan();
+    this.drag.set(null);
   }
 
   protected pickOutput(id: string, event: Event): void {
