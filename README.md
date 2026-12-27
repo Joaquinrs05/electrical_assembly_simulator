@@ -25,7 +25,7 @@ _The LOGO's program editor with a traffic light. The selected block is explained
 5. **Power on.** You switch the circuit breaker on and test: you press the buttons, the pilot lights turn on, the relay clicks and the timer runs. A short circuit trips the breaker.
 6. **Result.** It shows which tests pass and what fails, marked on the schematic and on the panel.
 
-The panel is kept in the browser between visits. The buttons in the header export it to a file, import one, open a schematic and clear the panel.
+The panel is kept in the browser between visits. The buttons in the header export it to a file, import one, open a schematic and clear the panel; importing over a panel with devices asks first. If the browser cannot save, the page says so and goes on working, and a saved panel that cannot be read is put aside to be downloaded from «Archivo».
 
 On a phone:
 
@@ -231,6 +231,7 @@ Each phase leaves something that can already be used.
 | LOGO blocks | The 63 blocks of LOGO!Soft Comfort V8.3: analog values, clocks, messages, shift registers, variable memory and data log; program format 2 and assembly format 9 | Done |
 | Lights and help | Every light works at 24 V and at 230 V, with one double pilot and one amber pilot (assembly format 10); the file actions in the header; each LOGO block explained when it is selected | Done |
 | Phone | Levers, zoom and the parts bin work with a finger; the workbench and the LOGO editor fit a phone, upright and on its side; visits counted with Vercel Web Analytics | Done |
+| Keeping the work | Deleting a device keeps the plate, and panels that had lost it are rescued; blocked or full storage, unreadable saves and files, imports and unsaved LOGO programs no longer lose work, and an unexpected error says so | Done |
 
 ## Still to verify on the real panel
 
