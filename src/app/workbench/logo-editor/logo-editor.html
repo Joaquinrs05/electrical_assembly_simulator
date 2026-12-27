@@ -108,6 +108,7 @@
                 [attr.aria-label]="names[item.block.kind] + ' ' + item.name"
                 (pointerdown)="grab(item.block.id, $event)"
                 (keydown.enter)="store.select(item.block.id)"
+                (keydown.space)="$event.preventDefault(); store.select(item.block.id)"
               />
               <text class="symbol" [attr.x]="item.symbolX" [attr.y]="item.height / 2 + 1.4">
                 {{ item.symbol }}
@@ -142,6 +143,9 @@
                   [attr.aria-label]="'Entrada ' + pin.label + ' de ' + item.name"
                   (pointerdown)="pickInput(item.block.id, pin.index, $event)"
                   (keydown.enter)="pickInput(item.block.id, pin.index, $event)"
+                  (keydown.space)="
+                    $event.preventDefault(); pickInput(item.block.id, pin.index, $event)
+                  "
                 />
               }
               @if (item.out !== 'none') {
@@ -164,6 +168,7 @@
                   [attr.aria-label]="'Salida de ' + item.name"
                   (pointerdown)="pickOutput(item.block.id, $event)"
                   (keydown.enter)="pickOutput(item.block.id, $event)"
+                  (keydown.space)="$event.preventDefault(); pickOutput(item.block.id, $event)"
                 />
               }
               @if (item.params !== '') {

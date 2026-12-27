@@ -205,6 +205,7 @@
           (pointerdown)="hold($event)"
           (click)="press('lever', $event)"
           (keydown.enter)="press('lever', $event)"
+          (keydown.space)="press('lever', $event)"
         />
       }
       @case ('terminal-block') {
@@ -222,6 +223,7 @@
           (pointerdown)="hold($event)"
           (click)="pickSlot($event)"
           (keydown.enter)="pickSlot($event)"
+          (keydown.space)="$event.preventDefault(); pickSlot($event)"
         />
       }
       @case ('np9-green') {
@@ -281,6 +283,7 @@
           (pointerdown)="hold($event)"
           (click)="press('turn', $event)"
           (keydown.enter)="press('turn', $event)"
+          (keydown.space)="press('turn', $event)"
         />
       }
       @case ('selector-key') {
@@ -303,6 +306,7 @@
           (pointerdown)="hold($event)"
           (click)="press('turn', $event)"
           (keydown.enter)="press('turn', $event)"
+          (keydown.space)="press('turn', $event)"
         />
       }
       @case ('selector-3p') {
@@ -323,6 +327,7 @@
           (pointerdown)="hold($event)"
           (click)="press('left', $event)"
           (keydown.enter)="press('left', $event)"
+          (keydown.space)="press('left', $event)"
         />
         <rect
           class="knob-hit actuator"
@@ -337,6 +342,7 @@
           (pointerdown)="hold($event)"
           (click)="press('right', $event)"
           (keydown.enter)="press('right', $event)"
+          (keydown.space)="press('right', $event)"
         />
       }
       @case ('limit-switch') {
@@ -378,6 +384,7 @@
           (pointerdown)="hold($event)"
           (click)="press('target', $event)"
           (keydown.enter)="press('target', $event)"
+          (keydown.space)="press('target', $event)"
         />
       }
       @case ('sensor-3w') {
@@ -397,6 +404,7 @@
           (pointerdown)="hold($event)"
           (click)="press('target', $event)"
           (keydown.enter)="press('target', $event)"
+          (keydown.space)="press('target', $event)"
         />
       }
       @case ('push-button-station') {
@@ -453,6 +461,7 @@
                 (pointerdown)="hold($event)"
                 (click)="press('emergency', $event)"
                 (keydown.enter)="press('emergency', $event)"
+                (keydown.space)="press('emergency', $event)"
               />
             }
           }
@@ -476,6 +485,7 @@
         (pointerdown)="hold($event)"
         (click)="turnDial($event)"
         (keydown.enter)="turnDial($event)"
+        (keydown.space)="turnDial($event)"
       />
     }
 
@@ -492,6 +502,7 @@
         (pointerdown)="hold($event)"
         (click)="pick(terminal.id, $event)"
         (keydown.enter)="pick(terminal.id, $event)"
+        (keydown.space)="$event.preventDefault(); pick(terminal.id, $event)"
       >
         <circle class="reach" r="3.8" />
         <circle class="screw" r="2.1" />

@@ -61,6 +61,7 @@
       (pointerdown)="hold($event)"
       (click)="selectJumper(item.id, $event)"
       (keydown.enter)="selectJumper(item.id, $event)"
+      (keydown.space)="$event.preventDefault(); selectJumper(item.id, $event)"
     />
   }
 
