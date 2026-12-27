@@ -208,7 +208,7 @@ export {
 } from './logo/program';
 export { BLOCK_SPECS, isAnalogPin, type BlockSpec } from './logo/specs';
 export { PARAM_RULES, type ParamKind, type ParamRule } from './logo/params';
-export { DEFAULT_CLOCK_S, clockAt, dateOf } from './logo/calendar';
+export { DEFAULT_CLOCK_S, LAST_CLOCK_S, clockAt, dateOf } from './logo/calendar';
 export {
   addBlock,
   canName,

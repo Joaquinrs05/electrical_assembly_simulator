@@ -1,5 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { CLASS_PANEL, blockById, programOf } from '../../../core';
+import {
+  CLASS_PANEL,
+  LAST_CLOCK_S,
+  blockById,
+  clockAt,
+  parseAssembly,
+  programOf,
+} from '../../../core';
 import { AssemblyStore } from '../assembly-store';
 import { ASSEMBLY_STORAGE } from '../browser-storage';
 import { FRAME_SCHEDULER } from '../frame-scheduler';
@@ -116,5 +123,14 @@ describe('LogoEditorStore', () => {
     expect(editor.program().blocks.map((block) => block.kind)).toEqual(['hi']);
     editor.close();
     expect(editor.isOpen()).toBe(false);
+  });
+
+  it('keeps the clock inside its calendar, so the panel can be read again', () => {
+    const { assembly, editor } = setup();
+    editor.openFor('d1');
+    editor.setClock(clockAt(21_000_101, 0));
+    editor.save();
+    expect(editor.program().clockS).toBe(LAST_CLOCK_S);
+    expect(parseAssembly(assembly.exportJson()).ok).toBe(true);
   });
 });

@@ -48,6 +48,9 @@ export function clockAt(date: number, minute: number): number {
   return dayNumber(date) * DAY_S + minute * MINUTES;
 }
 
+/** The last moment the clock can be set to: the end of 2099, as far as its dates go. */
+export const LAST_CLOCK_S = clockAt(20_991_231, 24 * MINUTES - 1);
+
 /** The date, time and day of the week the clock shows. */
 export function dateOf(clockS: number): Moment {
   const days = Math.floor(clockS / DAY_S);
