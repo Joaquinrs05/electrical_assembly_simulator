@@ -34,7 +34,7 @@ How sure each task is:
 | ☑ | **A4** A save that cannot be read is overwritten | Tested, its button is a design | S |
 | ☑ | **A5** Importing replaces the work without asking; files that fail to read say nothing | Read | S |
 | ☑ | **A6** Leaving with an unsaved LOGO program loses it | Read | S |
-| ☐ | **A7** An unexpected error says nothing to the user | Read | S |
+| ☑ | **A7** An unexpected error says nothing to the user | Read | S |
 | ☐ | **B1** The simulation is not solved again when the panel changes; new devices inherit state | Tested | M |
 | ☐ | **B2** The hidden fault comes back in the new wire | Tested | S |
 | ☐ | **B3** The multimeter's probes stay on devices that are gone | Tested | S |
