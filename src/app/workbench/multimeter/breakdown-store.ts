@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   breakdownApplies,
   deviceDef,
@@ -21,6 +21,8 @@ export const BREAKDOWN_KEY = 'simulador-montaje/breakdown';
 const STARTED =
   'Hay una avería escondida en el panel. Dale tensión, mira qué falla y búscala con el multímetro; cuando la tengas, pulsa «Marcar avería» y pincha el cable o la pieza.';
 
+const REMOVED = 'La avería estaba en lo que acabas de quitar: ya no está en el panel.';
+
 /**
  * Fault mode: a hidden fault in the user's own panel, found by measuring. It counts the
  * measurements and the guesses, and ends when the fault is found, given up, or no longer on the
@@ -34,21 +36,28 @@ export class BreakdownStore {
   private readonly storage = inject(BrowserStorage);
   private readonly saved = signal<BreakdownSession | null>(null);
 
-  /** The hunt in progress, while its fault is still on the panel. */
-  readonly session = computed(() => {
-    const session = this.saved();
-    return session !== null && breakdownApplies(this.assemblies.assembly(), session.breakdown)
-      ? session
-      : null;
-  });
+  /** The hunt in progress; it ends for good as soon as its wire or device goes. */
+  readonly session = this.saved.asReadonly();
   /** The next click on a wire or a device says where the fault is. */
   readonly guessing = signal(false);
 
   constructor() {
     const saved = parseBreakdownSession(this.storage.read(BREAKDOWN_KEY) ?? '');
-    if (saved !== null) {
+    if (saved !== null && breakdownApplies(this.assemblies.assembly(), saved.breakdown)) {
       this.keep(saved);
     }
+    this.assemblies.onChange((next, how) => {
+      const session = this.saved();
+      if (session === null) {
+        return;
+      }
+      if (how === 'replaced') {
+        this.keep(null);
+      } else if (!breakdownApplies(next, session.breakdown)) {
+        this.keep(null);
+        this.board.info(REMOVED);
+      }
+    });
   }
 
   /** Hides a fault in the panel, chosen by the seed. */

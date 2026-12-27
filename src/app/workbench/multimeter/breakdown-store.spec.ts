@@ -1,4 +1,4 @@
-import type { Breakdown, BreakdownGuess } from '../../../core';
+import { CLASS_PANEL, type Breakdown, type BreakdownGuess } from '../../../core';
 import { BREAKDOWN_KEY } from './breakdown-store';
 import { at, buildPilotCircuit, setup, MemoryStorage } from './test-panel';
 import { TestBed } from '@angular/core/testing';
@@ -85,6 +85,35 @@ describe('BreakdownStore', () => {
     const breakdown = breakdowns.session()?.breakdown;
     assembly.select({ kind: 'wire', id: breakdown?.kind === 'open-wire' ? breakdown.wire : '' });
     assembly.deleteSelected();
+    expect(breakdowns.session()).toBeNull();
+  });
+
+  it('is repaired by running a new wire in place of the broken one', () => {
+    const { assembly, breakdowns, simulation } = setup();
+    assembly.startPlacing('mcb-2p');
+    assembly.placeAt({ x: 80, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
+    assembly.pickTerminal(at('feed:L'));
+    assembly.pickTerminal(at('d1:1'));
+    breakdowns.start(1);
+    expect(breakdowns.session()?.breakdown).toEqual({ kind: 'open-wire', wire: 'w1' });
+    assembly.select({ kind: 'wire', id: 'w1' });
+    assembly.deleteSelected();
+    expect(breakdowns.session()).toBeNull();
+    expect(assembly.notice()?.text).toBe(
+      'La avería estaba en lo que acabas de quitar: ya no está en el panel.',
+    );
+    assembly.pickTerminal(at('feed:L'));
+    assembly.pickTerminal(at('d1:1'));
+    expect(breakdowns.session()).toBeNull();
+    expect(simulation.simulation().state.breakdowns).toEqual([]);
+  });
+
+  it("forgets the hunt when another panel takes this one's place", () => {
+    const { assembly, breakdowns } = setup();
+    buildPilotCircuit(assembly);
+    const file = assembly.exportJson();
+    breakdowns.start(3);
+    assembly.importJson(file);
     expect(breakdowns.session()).toBeNull();
   });
 });
