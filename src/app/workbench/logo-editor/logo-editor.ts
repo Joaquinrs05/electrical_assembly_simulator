@@ -50,6 +50,7 @@ function plain(text: string): string {
     '(window:pointermove)': 'onPointerMove($event)',
     '(window:pointerup)': 'onPointerUp($event)',
     '(window:pointercancel)': 'onPointerUp($event)',
+    '(window:beforeunload)': 'onLeave($event)',
   },
 })
 export class LogoEditorComponent {
@@ -209,6 +210,13 @@ export class LogoEditorComponent {
       this.store.deleteSelected();
     } else if (event.key === 'Escape') {
       this.clearSelection();
+    }
+  }
+
+  /** The browser asks before the tab is closed or reloaded with changes that would be lost. */
+  protected onLeave(event: BeforeUnloadEvent): void {
+    if (this.store.dirty()) {
+      event.preventDefault();
     }
   }
 

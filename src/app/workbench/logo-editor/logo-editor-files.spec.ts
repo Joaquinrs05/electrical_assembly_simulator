@@ -55,3 +55,20 @@ describe('LogoEditorComponent: files', () => {
     expect(store.message()).toBe('No se ha podido leer el archivo.');
   });
 });
+
+describe('LogoEditorComponent: leaving the page', () => {
+  function leave(): boolean {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  it('warns only while the program has unsaved changes', async () => {
+    const { store } = await render();
+    expect(leave()).toBe(false);
+    store.add('and');
+    expect(leave()).toBe(true);
+    store.save();
+    expect(leave()).toBe(false);
+  });
+});
