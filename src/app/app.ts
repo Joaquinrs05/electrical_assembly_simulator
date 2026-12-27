@@ -1,10 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
 import { FileActionsComponent } from './workbench/toolbar/file-actions';
 import { WorkOrderStore } from './workbench/work-order/work-order-store';
+import { WorkbenchPage } from './workbench/workbench-page';
 
 @Component({
-  imports: [FileActionsComponent, RouterOutlet],
+  imports: [FileActionsComponent, WorkbenchPage],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
