@@ -19,11 +19,8 @@ export {
   type SymbolKind,
 } from './cade-simu';
 export {
-  checkAssembly,
   matchDevices,
   reviewAssembly,
-  slotsOf,
-  terminalsByNet,
   type BehaviourFailure,
   type CheckResult,
   type ConnectionIssue,
@@ -32,14 +29,11 @@ export {
   type Issue,
   type MatchProblem,
   type Placement,
-  type Slot,
-  type SlotKind,
   type TestStep,
   type Verdict,
 } from './checker';
 export {
   EMPTY_ASSEMBLY,
-  MAINS_FEED_DEVICE,
   MAX_DELAY_S,
   MAX_WIRES_PER_TERMINAL,
   MIN_DELAY_S,
@@ -59,16 +53,13 @@ export {
   type AssemblyError,
   type OverloadedTerminal,
 } from './assembly';
-export { MAX_LABEL_LENGTH, isValidLabel, labelNames, normalName, sameName } from './labels';
+export { MAX_LABEL_LENGTH, labelNames } from './labels';
 export { type MountError, type PlaceRequest } from './mounting';
 export {
-  CATALOG,
-  DEFAULT_DELAY_S,
   PARTS_BIN,
   STATION_BUTTONS,
   delayOf,
   deviceDef,
-  isDeviceType,
   modeOf,
   timerSwitched,
   type DeviceDef,
@@ -87,7 +78,6 @@ export {
   type TimerMode,
 } from './electrical';
 export { terminalKey } from './nets';
-export { DC_V, MAINS_V } from './potentials';
 export {
   INITIAL_SIM,
   actuate,
@@ -95,7 +85,6 @@ export {
   deviceState,
   plugIn,
   pruneState,
-  resetSimulation,
   simulate,
   unplug,
   type Actuation,
@@ -106,23 +95,15 @@ export {
 } from './simulator';
 export {
   CLASS_PANEL,
-  DIN_MODULE,
   panelOf,
   RAIL_WIDTH,
   deviceBox,
   mountForDrop,
-  railBox,
   terminalPoint,
-  type Duct,
   type PanelDef,
   type Rail,
 } from './geometry';
-export {
-  ASSEMBLY_FORMAT_VERSION,
-  parseAssembly,
-  serializeAssembly,
-  type ParseError,
-} from './serialization';
+export { parseAssembly, serializeAssembly, type ParseError } from './serialization';
 export {
   WIRE_COLORS,
   type Assembly,
@@ -140,7 +121,6 @@ export {
   type WireColor,
 } from './types';
 export {
-  WORK_ORDER_FORMAT_VERSION,
   parseWorkOrder,
   readWorkOrder,
   serializeWorkOrder,
@@ -150,41 +130,27 @@ export {
 } from './work-order';
 export {
   DUCT_SIZES,
-  MIN_DUCT_LENGTH,
-  MIN_RAIL_LENGTH,
   PLATE_LIMITS,
-  RAIL_REACH,
   addDuct,
   addRail,
-  moveRail,
-  railZone,
   removeDuct,
   removeRail,
   reshapeDuct,
-  resizePlate,
-  resizeRail,
   type LayoutError,
 } from './layout';
-export { LAYOUT_STEP, dragLayout, type LayoutHandle } from './layout-drag';
+export { dragLayout, type LayoutHandle } from './layout-drag';
 export {
   addBend,
   clearRoutes,
   dragBend,
   dragSegment,
   keepOnPlate,
-  orthogonal,
   removeBend,
   setRoute,
   wireRoutes,
 } from './routing';
-export { reviewWorkmanship, type WorkmanshipIssue } from './workmanship';
-export {
-  PROGRESS_FORMAT_VERSION,
-  parseProgress,
-  recordVerdict,
-  serializeProgress,
-  type Progress,
-} from './progress';
+export { type WorkmanshipIssue } from './workmanship';
+export { parseProgress, recordVerdict, serializeProgress, type Progress } from './progress';
 export {
   breakdownApplies,
   isBreakdownAt,
@@ -221,10 +187,9 @@ export {
   setText,
   type ProgramError,
 } from './logo/edit';
-export { PROGRAM_FORMAT_VERSION, parseProgram, serializeProgram } from './logo/program-io';
+export { parseProgram, serializeProgram } from './logo/program-io';
 export {
   EMPTY_MEMORY,
-  NO_INPUTS,
   messagesOf,
   scan,
   withPoint,
@@ -233,4 +198,4 @@ export {
   type LogoMemory,
   type ScanResult,
 } from './logo/scan';
-export { isProgrammable, loadProgram, programOf } from './logo/transfer';
+export { loadProgram, programOf } from './logo/transfer';

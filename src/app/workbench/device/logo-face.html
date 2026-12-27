@@ -1,0 +1,55 @@
+@if (part() === 'screen') {
+  <svg:rect class="logo-front" x="3" y="14" width="66" height="62" rx="1" />
+  <svg:text class="logo-brand" x="45" y="20">LOGO!</svg:text>
+  <svg:rect class="logo-screen" x="7" y="23" width="36" height="22" rx="0.6" />
+  @if (lines().length > 0) {
+    @for (line of lines(); track $index) {
+      <svg:text class="logo-row" x="8.5" [attr.y]="28 + $index * 4.8">{{ line }}</svg:text>
+    }
+  } @else {
+    <svg:text class="logo-row" x="9" y="30">I</svg:text>
+    @for (on of inputs(); track $index) {
+      <svg:rect
+        class="logo-bit"
+        [class.on]="on"
+        [attr.x]="13 + $index * 3.6"
+        y="27.4"
+        width="2.8"
+        height="2.8"
+      />
+    }
+    <svg:text class="logo-row" x="9" y="37">Q</svg:text>
+    @for (on of outputs(); track $index) {
+      <svg:rect
+        class="logo-bit"
+        [class.on]="on"
+        [attr.x]="13 + $index * 3.6"
+        y="34.4"
+        width="2.8"
+        height="2.8"
+      />
+    }
+    <svg:text class="logo-row" x="9" y="43">{{ running() ? 'RUN' : '' }}</svg:text>
+  }
+  <svg:text class="logo-model" x="7" y="72">
+    {{ type() === 'logo-230rce' ? '230RCE' : '12/24RCE' }}
+  </svg:text>
+} @else {
+  @for (key of keys; track key.id) {
+    <svg:g
+      class="logo-key actuator momentary"
+      [class.pressed]="isDown(key.id)"
+      role="button"
+      [attr.tabindex]="tabStop()"
+      [attr.aria-label]="'Tecla ' + key.name + ' de ' + label()"
+      (pointerdown)="pressed.emit({ key: key.id, event: $event })"
+      (pointerup)="released.emit({ key: key.id, event: $event })"
+      (pointercancel)="released.emit({ key: key.id, event: $event })"
+      (keydown.space)="pressed.emit({ key: key.id, event: $event })"
+      (keyup.space)="released.emit({ key: key.id, event: $event })"
+    >
+      <svg:rect [attr.x]="key.x" [attr.y]="key.y" width="5.4" height="5.4" rx="0.6" />
+      <svg:text [attr.x]="key.x + 2.7" [attr.y]="key.y + 3.7">{{ key.name }}</svg:text>
+    </svg:g>
+  }
+}

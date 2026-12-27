@@ -35,13 +35,17 @@ import { LayoutEditor } from './layout-editor';
 import { PanelPicks } from './panel-picks';
 import { PlateView } from './plate-view';
 import { deviceViews, jumperViews, wireEnd, wireViews } from './scene';
-import { centreOf, clientOf, type DeviceDrag, type Gesture, type PanOver } from './gestures';
+import {
+  FINGER_TOLERANCE_PX,
+  tapTolerance,
+  centreOf,
+  clientOf,
+  type DeviceDrag,
+  type Gesture,
+  type PanOver,
+} from './gestures';
 import { distance } from './view';
 
-/** A press that moves less than this, in pixels, is a tap, not a drag. */
-const DRAG_THRESHOLD_PX = 5;
-/** The same for a finger, and for a tap on the parts bin. */
-const TAP_TOLERANCE_PX = 10;
 /** Pressed for as long as a finger is on it, so that finger neither pans nor pinches. */
 const MOMENTARY_PART = '.momentary, .momentary *';
 /** What answers to a click and keeps its presses to itself. */
@@ -207,8 +211,7 @@ export class PanelComponent {
     if (pinching || gesture === null) {
       return;
     }
-    const threshold = event.pointerType === 'touch' ? TAP_TOLERANCE_PX : DRAG_THRESHOLD_PX;
-    const moved = gesture.moved || distance(client, gesture.start) > threshold;
+    const moved = gesture.moved || distance(client, gesture.start) > tapTolerance(event);
     if (moved !== gesture.moved) {
       this.gesture.set({ ...gesture, moved });
     }
@@ -334,7 +337,8 @@ export class PanelComponent {
     const point = this.view.toPlate(client);
     if (point !== null && this.isOverPanel(client)) {
       this.store.placeAt(point);
-    } else if (distance(client, from) < TAP_TOLERANCE_PX) {
+      // A tap on the parts bin is given a finger's slack, whatever made it.
+    } else if (distance(client, from) < FINGER_TOLERANCE_PX) {
       this.store.keepPlacing();
     } else {
       this.store.cancel();

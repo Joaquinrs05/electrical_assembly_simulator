@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INITIAL_SIM, advance, resetSimulation, simulate, type SimState } from './simulator';
+import { advance, simulate, type SimState } from './simulator';
 import { circuit, device, isEnergized, isLit, powered, press, release } from './test-circuits';
 import type { Assembly } from './types';
 
@@ -194,13 +194,12 @@ describe('relays, contactor and sensor', () => {
     expect(isEnergized(simulation, 'K1', '13-14')).toBe(false);
   });
 
-  it('keeps a coil burnt after the mistake is fixed, until the simulation is reset', () => {
+  it('keeps a coil burnt after the mistake is fixed, until the simulation starts again', () => {
     const wrong = circuit([device('K1', 'relay-2co')], ['Q1:2', 'K1:13'], ['Q1:4', 'K1:14']);
     const burnt = simulate(wrong, powered(wrong)).state;
     const fixed = circuit([device('K1', 'relay-2co')], ['V1:+V1', 'K1:13'], ['V1:-V1', 'K1:14']);
     expect(isEnergized(simulate(fixed, burnt), 'K1', '13-14')).toBe(false);
     expect(isEnergized(simulate(fixed, powered(fixed)), 'K1', '13-14')).toBe(true);
-    expect(resetSimulation()).toEqual(INITIAL_SIM);
   });
 
   it('lets current through the two-wire sensor while it detects', () => {

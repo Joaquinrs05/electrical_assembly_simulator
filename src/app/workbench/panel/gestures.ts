@@ -28,6 +28,15 @@ export interface DeviceDrag {
 
 export type Gesture = Pan | DeviceDrag;
 
+/** A press that moves less than this, in pixels, is a tap, not a drag. */
+const MOUSE_TOLERANCE_PX = 5;
+/** The same for a finger, which is less steady. */
+export const FINGER_TOLERANCE_PX = 10;
+
+export function tapTolerance(event: Pick<PointerEvent, 'pointerType'>): number {
+  return event.pointerType === 'touch' ? FINGER_TOLERANCE_PX : MOUSE_TOLERANCE_PX;
+}
+
 export function clientOf(event: { readonly clientX: number; readonly clientY: number }): Point {
   return { x: event.clientX, y: event.clientY };
 }

@@ -103,10 +103,10 @@
           <text class="print small" x="22.5" y="58">230 V</text>
         }
         @case ('logo-230rce') {
-          <ng-container *ngTemplateOutlet="logoFace" />
+          <g app-logo-face part="screen" [type]="def().type" [state]="state()" />
         }
         @case ('logo-12-24rce') {
-          <ng-container *ngTemplateOutlet="logoFace" />
+          <g app-logo-face part="screen" [type]="def().type" [state]="state()" />
         }
         @case ('selector-3p') {
           <text class="knob-mark" x="2.2" y="22">I</text>
@@ -149,23 +149,8 @@
         }
       }
 
-      @if (timerFace(); as timer) {
-        <circle class="timer-led" [class.on]="timer.energized" cx="5.5" cy="20" r="1.4" />
-        <circle class="timer-led switched" [class.on]="timer.switched" cx="12.5" cy="20" r="1.4" />
-        <text class="print tiny" x="5.5" y="25.5">Un</text>
-        <text class="print tiny" x="12.5" y="25.5">R</text>
-        <circle class="dial" cx="9" cy="34" r="5.5" />
-        <line
-          class="dial-pointer"
-          x1="9"
-          y1="34"
-          [attr.x2]="timer.pointer.x"
-          [attr.y2]="timer.pointer.y"
-        />
-        <text class="print small" x="9" y="47">{{ timer.delay }} s</text>
-        <text class="print tiny" x="9" y="55">
-          {{ timer.onDelay ? 'Conexión' : 'Desconexión' }}
-        </text>
+      @if (def().timer) {
+        <g app-timer-face [def]="def()" [state]="state()" [settings]="settings()" />
       }
     </g>
 
@@ -186,10 +171,28 @@
   @if (showControls()) {
     @switch (def().type) {
       @case ('logo-230rce') {
-        <ng-container *ngTemplateOutlet="logoKeyPad" />
+        <g
+          app-logo-face
+          part="keys"
+          [type]="def().type"
+          [state]="state()"
+          [label]="label()"
+          [tabStop]="tabIndex()"
+          (pressed)="press($event.key, $event.event)"
+          (released)="release($event.key, $event.event)"
+        />
       }
       @case ('logo-12-24rce') {
-        <ng-container *ngTemplateOutlet="logoKeyPad" />
+        <g
+          app-logo-face
+          part="keys"
+          [type]="def().type"
+          [state]="state()"
+          [label]="label()"
+          [tabStop]="tabIndex()"
+          (pressed)="press($event.key, $event.event)"
+          (released)="release($event.key, $event.event)"
+        />
       }
       @case ('mcb-2p') {
         <rect
@@ -227,41 +230,27 @@
         />
       }
       @case ('np9-green') {
-        <rect
-          class="button green actuator momentary"
-          [class.pressed]="isOn('button')"
-          x="3"
-          y="20"
-          width="12"
-          height="12"
-          rx="1.6"
-          role="button"
-          [attr.tabindex]="tabIndex()"
-          [attr.aria-label]="'Pulsador ' + label()"
-          (pointerdown)="press('button', $event)"
-          (pointerup)="release('button', $event)"
-          (pointercancel)="release('button', $event)"
-          (keydown.space)="press('button', $event)"
-          (keyup.space)="release('button', $event)"
+        <g
+          app-push-button
+          color="green"
+          [face]="{ x: 3, y: 20, size: 12, corner: 1.6 }"
+          [name]="'Pulsador ' + label()"
+          [held]="isOn('button')"
+          [tabStop]="tabIndex()"
+          (down)="press('button', $event)"
+          (up)="release('button', $event)"
         />
       }
       @case ('np9-red') {
-        <rect
-          class="button red actuator momentary"
-          [class.pressed]="isOn('button')"
-          x="3"
-          y="20"
-          width="12"
-          height="12"
-          rx="1.6"
-          role="button"
-          [attr.tabindex]="tabIndex()"
-          [attr.aria-label]="'Pulsador ' + label()"
-          (pointerdown)="press('button', $event)"
-          (pointerup)="release('button', $event)"
-          (pointercancel)="release('button', $event)"
-          (keydown.space)="press('button', $event)"
-          (keyup.space)="release('button', $event)"
+        <g
+          app-push-button
+          color="red"
+          [face]="{ x: 3, y: 20, size: 12, corner: 1.6 }"
+          [name]="'Pulsador ' + label()"
+          [held]="isOn('button')"
+          [tabStop]="tabIndex()"
+          (down)="press('button', $event)"
+          (up)="release('button', $event)"
         />
       }
       @case ('selector-2p') {
@@ -411,38 +400,28 @@
         @for (button of stationButtons; track button.role) {
           @switch (button.role) {
             @case ('stop') {
-              <circle
-                class="button red actuator momentary"
-                [class.pressed]="isOn('stop')"
-                cx="30"
-                [attr.cy]="button.y"
-                r="11"
-                role="button"
-                [attr.tabindex]="tabIndex()"
-                [attr.aria-label]="'Paro de ' + label()"
-                (pointerdown)="press('stop', $event)"
-                (pointerup)="release('stop', $event)"
-                (pointercancel)="release('stop', $event)"
-                (keydown.space)="press('stop', $event)"
-                (keyup.space)="release('stop', $event)"
+              <g
+                app-push-button
+                color="red"
+                [face]="{ x: 19, y: button.y - 11, size: 22, corner: 11 }"
+                [name]="'Paro de ' + label()"
+                [held]="isOn('stop')"
+                [tabStop]="tabIndex()"
+                (down)="press('stop', $event)"
+                (up)="release('stop', $event)"
               />
               <circle class="symbol" cx="30" [attr.cy]="button.y" r="4.5" />
             }
             @case ('start') {
-              <circle
-                class="button green actuator momentary"
-                [class.pressed]="isOn('start')"
-                cx="30"
-                [attr.cy]="button.y"
-                r="11"
-                role="button"
-                [attr.tabindex]="tabIndex()"
-                [attr.aria-label]="'Marcha de ' + label()"
-                (pointerdown)="press('start', $event)"
-                (pointerup)="release('start', $event)"
-                (pointercancel)="release('start', $event)"
-                (keydown.space)="press('start', $event)"
-                (keyup.space)="release('start', $event)"
+              <g
+                app-push-button
+                color="green"
+                [face]="{ x: 19, y: button.y - 11, size: 22, corner: 11 }"
+                [name]="'Marcha de ' + label()"
+                [held]="isOn('start')"
+                [tabStop]="tabIndex()"
+                (down)="press('start', $event)"
+                (up)="release('start', $event)"
               />
               <rect class="symbol-bar" x="29" [attr.y]="button.y - 5" width="2" height="10" />
             }
@@ -469,7 +448,7 @@
       }
     }
 
-    @if (timerFace(); as timer) {
+    @if (def().timer) {
       <rect
         class="function-switch actuator"
         x="1.5"
@@ -480,7 +459,7 @@
         role="button"
         [attr.tabindex]="tabIndex()"
         [attr.aria-label]="
-          'Función de ' + label() + ': ' + (timer.onDelay ? 'a la conexión' : 'a la desconexión')
+          'Función de ' + label() + ': ' + (onDelay() ? 'a la conexión' : 'a la desconexión')
         "
         (pointerdown)="hold($event)"
         (click)="turnDial($event)"
@@ -516,61 +495,3 @@
     }
   }
 </svg:g>
-
-<ng-template #logoFace>
-  <svg:rect class="logo-front" x="3" y="14" width="66" height="62" rx="1" />
-  <svg:text class="logo-brand" x="45" y="20">LOGO!</svg:text>
-  <svg:rect class="logo-screen" x="7" y="23" width="36" height="22" rx="0.6" />
-  @if (logoLines().length > 0) {
-    @for (line of logoLines(); track $index) {
-      <svg:text class="logo-row" x="8.5" [attr.y]="28 + $index * 4.8">{{ line }}</svg:text>
-    }
-  } @else {
-    <svg:text class="logo-row" x="9" y="30">I</svg:text>
-    @for (on of logoInputs(); track $index) {
-      <svg:rect
-        class="logo-bit"
-        [class.on]="on"
-        [attr.x]="13 + $index * 3.6"
-        y="27.4"
-        width="2.8"
-        height="2.8"
-      />
-    }
-    <svg:text class="logo-row" x="9" y="37">Q</svg:text>
-    @for (on of logoOutputs(); track $index) {
-      <svg:rect
-        class="logo-bit"
-        [class.on]="on"
-        [attr.x]="13 + $index * 3.6"
-        y="34.4"
-        width="2.8"
-        height="2.8"
-      />
-    }
-    <svg:text class="logo-row" x="9" y="43">{{ logoRunning() ? 'RUN' : '' }}</svg:text>
-  }
-  <svg:text class="logo-model" x="7" y="72">
-    {{ def().type === 'logo-230rce' ? '230RCE' : '12/24RCE' }}
-  </svg:text>
-</ng-template>
-
-<ng-template #logoKeyPad>
-  @for (key of logoKeys; track key.id) {
-    <svg:g
-      class="logo-key actuator momentary"
-      [class.pressed]="isOn(key.id)"
-      role="button"
-      [attr.tabindex]="tabIndex()"
-      [attr.aria-label]="'Tecla ' + key.name + ' de ' + label()"
-      (pointerdown)="press(key.id, $event)"
-      (pointerup)="release(key.id, $event)"
-      (pointercancel)="release(key.id, $event)"
-      (keydown.space)="press(key.id, $event)"
-      (keyup.space)="release(key.id, $event)"
-    >
-      <svg:rect [attr.x]="key.x" [attr.y]="key.y" width="5.4" height="5.4" rx="0.6" />
-      <svg:text [attr.x]="key.x + 2.7" [attr.y]="key.y + 3.7">{{ key.name }}</svg:text>
-    </svg:g>
-  }
-</ng-template>

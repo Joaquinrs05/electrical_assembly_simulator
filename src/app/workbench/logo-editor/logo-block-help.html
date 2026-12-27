@@ -1,0 +1,15 @@
+@let help = helpOf(kind());
+<div class="block-help">
+  <p>{{ help.does }}</p>
+  <p class="sign">{{ help.sign }}</p>
+  @if (help.pins.length > 0) {
+    <dl aria-label="Patillas">
+      @for (pin of help.pins; track pin.name) {
+        <div>
+          <dt>{{ pin.name }}</dt>
+          <dd>{{ pin.use }}</dd>
+        </div>
+      }
+    </dl>
+  }
+</div>

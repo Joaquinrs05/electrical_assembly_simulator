@@ -1,7 +1,6 @@
 import { CLASS_PANEL } from './geometry';
 import type { Box, PlateLayout, Rail } from './types';
-
-type Fields = Readonly<Record<string, unknown>>;
+import { isFields, isNumber, type Fields } from './json';
 
 /** The first version that lists the extras fitted on the plate. */
 const EXTRAS_LISTED = 5;
@@ -16,9 +15,6 @@ const OLD_EXTRAS = ['lower-rail', 'second-duct'] as const;
 type OldExtra = (typeof OLD_EXTRAS)[number];
 const LOWER_RAIL: Rail = { x: 40, y: 400, length: 520 };
 const SECOND_DUCT: Box = { x: 20, y: 335, width: 760, height: 40 };
-
-const isFields = (value: unknown): value is Fields =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
  * The plate a saved assembly is built on: `undefined` for the class panel as it comes, or `null`
@@ -106,10 +102,6 @@ function readDuct(value: unknown): Box | null {
   return isNumber(x) && isNumber(y) && isSize(width) && isSize(height)
     ? { x, y, width, height }
     : null;
-}
-
-function isNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
 }
 
 function isSize(value: unknown): value is number {

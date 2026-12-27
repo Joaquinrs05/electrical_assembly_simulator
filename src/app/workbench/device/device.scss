@@ -1,5 +1,9 @@
 // Lengths are in millimetres: the SVG's user unit.
 
+@use 'actuator';
+@use 'indicator';
+@use 'print';
+
 :host {
   cursor: grab;
 }
@@ -43,22 +47,6 @@
   stroke-width: 1.4;
 }
 
-.print {
-  fill: #50575c;
-  font-size: 4.2px;
-  font-weight: 600;
-  text-anchor: middle;
-
-  &.small {
-    font-size: 3.2px;
-    font-weight: 400;
-  }
-
-  &.start {
-    text-anchor: start;
-  }
-}
-
 .window {
   fill: #d6d8d4;
 }
@@ -89,14 +77,6 @@
 
 .earth-stripe {
   fill: #f2d40f;
-}
-
-.button.green {
-  fill: #2f9e44;
-}
-
-.button.red {
-  fill: #c8352c;
 }
 
 .lens.green {
@@ -219,20 +199,9 @@
   cursor: default;
 }
 
-.actuator {
-  cursor: pointer;
-  outline: none;
-
-  &:focus-visible {
-    stroke: var(--signal-yellow);
-    stroke-width: 1.2;
-  }
-}
-
 // An unseen border that a finger can hit, where the part is smaller than a fingertip.
 @media (pointer: coarse) {
-  .lever,
-  .button {
+  .lever {
     stroke: transparent;
     stroke-width: 6;
   }
@@ -249,10 +218,6 @@
 
 .trip-flag {
   fill: var(--signal-red);
-}
-
-.button.pressed {
-  filter: brightness(0.72);
 }
 
 .mushroom.latched {
@@ -315,10 +280,6 @@
   }
 }
 
-.print.light {
-  fill: #e9ecee;
-}
-
 .relay-case {
   fill: rgb(214 226 236 / 55%);
   stroke: rgb(255 255 255 / 35%);
@@ -338,22 +299,6 @@
   fill: #f08a1c;
 }
 
-.relay-led,
-.timer-led,
-.sensor-led {
-  fill: #3a2a26;
-
-  &.on {
-    fill: #ff4636;
-    filter: url('#glow');
-  }
-}
-
-.timer-led.switched.on,
-.sensor-led.on {
-  fill: #ffc21a;
-}
-
 .contactor-face {
   fill: #c9cac4;
 }
@@ -364,21 +309,6 @@
   &.on {
     fill: #2f9e44;
   }
-}
-
-.dial {
-  fill: #2c3034;
-}
-
-.dial-pointer {
-  stroke: #fff;
-  stroke-width: 0.9;
-  stroke-linecap: round;
-}
-
-.print.tiny {
-  font-size: 2.4px;
-  font-weight: 400;
 }
 
 .sensor-thread {
@@ -467,60 +397,4 @@
 
 .roller {
   fill: #1f2124;
-}
-
-.logo-front {
-  fill: #5f676c;
-}
-
-.logo-screen {
-  fill: #c8d3b8;
-}
-
-.logo-brand,
-.logo-model {
-  fill: #e9ecee;
-  font-size: 4px;
-  font-weight: 700;
-}
-
-.logo-model {
-  font-size: 3px;
-}
-
-.logo-row {
-  fill: #1b2414;
-  font-family: ui-monospace, monospace;
-  font-size: 3.2px;
-}
-
-.logo-bit {
-  fill: none;
-  stroke: #1b2414;
-  stroke-width: 0.3;
-
-  &.on {
-    fill: #1b2414;
-  }
-}
-
-.logo-key {
-  cursor: pointer;
-
-  rect {
-    fill: #8e979d;
-    stroke: #3a3f44;
-    stroke-width: 0.3;
-  }
-
-  text {
-    fill: #1f2a30;
-    font-size: 2.8px;
-    text-anchor: middle;
-    pointer-events: none;
-  }
-
-  &.pressed rect {
-    fill: var(--signal-yellow);
-  }
 }

@@ -1,11 +1,10 @@
 import { Component, ElementRef, computed, inject, input } from '@angular/core';
 import { RAIL_WIDTH, type LayoutHandle, type PanelDef, type Point } from '../../../core';
 import { AssemblyStore } from '../assembly-store';
+import { clientOf, tapTolerance } from '../panel/gestures';
 import { LayoutEditor } from '../panel/layout-editor';
 import { distance, toPlate } from '../panel/view';
 
-/** A press that moves less than this, in pixels, is a tap. */
-const TAP_TOLERANCE_PX = 5;
 /** How wide the grips at the ends of a rail or duct, and at the plate's corner, are drawn. */
 const GRIP = 10;
 
@@ -35,7 +34,8 @@ export class PlateComponent {
   protected readonly grip = GRIP;
   /** Whether this layer started the drag under way. */
   private dragging = false;
-  private pressedAt: Point | null = null;
+  /** Where the press that may end as a tap began, and how far it may slide and still be one. */
+  private pressed: { readonly at: Point; readonly tolerance: number } | null = null;
 
   protected readonly selected = computed(() => {
     const selection = this.store.selection();
@@ -76,10 +76,10 @@ export class PlateComponent {
    */
   protected press(kind: 'rail' | 'duct', index: number, event: PointerEvent): void {
     if (this.store.placing() !== null) {
-      this.pressedAt = null;
+      this.pressed = null;
       return;
     }
-    this.pressedAt = { x: event.clientX, y: event.clientY };
+    this.pressed = { at: clientOf(event), tolerance: tapTolerance(event) };
     if (this.isSelected(kind, index) && !this.store.locked()) {
       this.grab({ kind, index, part: 'body' }, event);
     }
@@ -87,9 +87,9 @@ export class PlateComponent {
 
   /** A tap on a rail or duct selects it; the end of a pan over it does not. */
   protected tap(kind: 'rail' | 'duct', index: number, event: MouseEvent): void {
-    const at = this.pressedAt;
-    this.pressedAt = null;
-    if (at !== null && distance(at, { x: event.clientX, y: event.clientY }) <= TAP_TOLERANCE_PX) {
+    const pressed = this.pressed;
+    this.pressed = null;
+    if (pressed !== null && distance(pressed.at, clientOf(event)) <= pressed.tolerance) {
       this.store.select({ kind, id: String(index) });
     }
   }

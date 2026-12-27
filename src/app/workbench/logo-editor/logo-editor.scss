@@ -75,44 +75,6 @@ header {
   }
 }
 
-.palette {
-  grid-area: palette;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.6rem;
-  border-right: 1px solid var(--rule);
-  overflow-y: auto;
-
-  details {
-    display: flex;
-    flex-direction: column;
-  }
-
-  summary {
-    margin: 0.4rem 0 0.2rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--ink-soft);
-    cursor: pointer;
-  }
-
-  details button {
-    display: block;
-    width: 100%;
-    margin-bottom: 0.25rem;
-  }
-
-  .help {
-    font-size: 0.85rem;
-  }
-
-  button {
-    text-align: left;
-    font-size: 0.85rem;
-  }
-}
-
 .canvas {
   grid-area: canvas;
   position: relative;
@@ -144,24 +106,6 @@ header {
 
 .grid circle {
   fill: #c7cbc8;
-}
-
-.zoom {
-  position: absolute;
-  right: 1.2rem;
-  bottom: 1.2rem;
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--rule);
-  border-radius: 0.4rem;
-  background: var(--paper);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
-
-  button {
-    min-width: 2.2rem;
-    font-variant-numeric: tabular-nums;
-  }
 }
 
 .link {
@@ -293,38 +237,6 @@ header {
   }
 }
 
-.block-help {
-  font-size: 0.85rem;
-
-  p {
-    margin: 0 0 0.5rem;
-  }
-
-  .sign {
-    padding-left: 0.5rem;
-    border-left: 3px solid #b8923a;
-  }
-
-  dl {
-    margin: 0;
-  }
-
-  dl div {
-    display: grid;
-    grid-template-columns: 2.2rem 1fr;
-    gap: 0.4rem;
-    margin-bottom: 0.3rem;
-  }
-
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0;
-  }
-}
-
 .message {
   grid-area: message;
   min-height: 2rem;
@@ -398,38 +310,10 @@ header {
     }
   }
 
-  .palette {
-    display: none;
-    grid-area: 2 / 1 / 4 / 2;
-    z-index: 1;
-    border-right: 0;
-    background: var(--paper);
-
-    &.open {
-      display: flex;
-    }
-
-    details {
-      flex: none;
-    }
-
-    details button {
-      display: inline-block;
-      width: calc(50% - 0.3rem);
-      margin-right: 0.3rem;
-      vertical-align: top;
-    }
-  }
-
   .side {
     max-height: 34dvh;
     border-top: 1px solid var(--rule);
     border-left: 0;
-  }
-
-  .zoom {
-    right: 0.6rem;
-    bottom: 0.6rem;
   }
 
   .message {
@@ -459,10 +343,6 @@ header {
       flex: 1;
       order: 0;
     }
-  }
-
-  .palette {
-    grid-area: 2 / 1 / 3 / 3;
   }
 
   .side {

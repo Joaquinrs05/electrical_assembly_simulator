@@ -30,6 +30,13 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toBe('Simulador de montaje de paneles');
   });
 
+  it('puts the workbench in the page, with no router in between', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('main > app-workbench-page')).not.toBeNull();
+  });
+
   it('says what is being built: free mode, or the open work order and its mode', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

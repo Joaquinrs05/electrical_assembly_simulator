@@ -12,13 +12,15 @@ import { blockName, type Block, type BlockKind, type Point } from '../../../core
 import { downloadJson, readChosen } from '../files';
 import { toPlate } from '../panel/view';
 import { canvasBox } from './block-geometry';
-import { helpOf } from './block-help';
 import { blockViews, linkViews } from './block-views';
 import { CanvasView } from './canvas-view';
+import { LogoBlockHelpComponent } from './logo-block-help';
 import { LogoEditorStore } from './logo-editor-store';
+import { LogoPaletteComponent } from './logo-palette';
 import { LogoParamsComponent } from './logo-params';
 import { LogoTestComponent } from './logo-test';
-import { BLOCK_NAME, PALETTE } from './logo-texts';
+import { LogoZoomComponent } from './logo-zoom';
+import { BLOCK_NAME } from './logo-texts';
 
 interface Drag {
   readonly id: string;
@@ -49,14 +51,6 @@ function isFilledSearch(target: EventTarget | null): boolean {
   return target instanceof HTMLInputElement && target.type === 'search' && target.value !== '';
 }
 
-/** A name without capitals or accents, to search for it. */
-function plain(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-}
-
 /**
  * The LOGO program editor, drawn like LOGO!Soft: a palette of blocks, a canvas where blocks are
  * moved and joined output to input, the parameters of the selected block, and a test mode with
@@ -64,7 +58,13 @@ function plain(text: string): string {
  */
 @Component({
   selector: 'app-logo-editor',
-  imports: [LogoParamsComponent, LogoTestComponent],
+  imports: [
+    LogoBlockHelpComponent,
+    LogoPaletteComponent,
+    LogoParamsComponent,
+    LogoTestComponent,
+    LogoZoomComponent,
+  ],
   templateUrl: './logo-editor.html',
   styleUrl: './logo-editor.scss',
   host: {
@@ -85,20 +85,8 @@ export class LogoEditorComponent {
   private readonly drag = signal<Drag | null>(null);
 
   protected readonly names = BLOCK_NAME;
-  protected readonly helpOf = helpOf;
-  protected readonly search = signal('');
   /** On a phone the palette covers the canvas while a block is chosen. */
   protected readonly paletteOpen = signal(false);
-
-  /** The groups of blocks; while searching, only what matches, unfolded. */
-  protected readonly palette = computed(() => {
-    const wanted = plain(this.search().trim());
-    return PALETTE.map(({ group, kinds, folded }) => ({
-      group,
-      kinds: kinds.filter((kind) => plain(BLOCK_NAME[kind]).includes(wanted)),
-      open: wanted !== '' || folded !== true,
-    })).filter((group) => group.kinds.length > 0);
-  });
 
   /** The blocks as drawn: a dragged block at the pointer. */
   private readonly shown = computed<readonly Block[]>(() => {
@@ -154,12 +142,6 @@ export class LogoEditorComponent {
   protected add(kind: BlockKind): void {
     this.store.add(kind);
     this.paletteOpen.set(false);
-  }
-
-  protected find(event: Event): void {
-    if (event.target instanceof HTMLInputElement) {
-      this.search.set(event.target.value);
-    }
   }
 
   protected grab(id: string, event: PointerEvent): void {

@@ -40,8 +40,3 @@ export function plugIn(state: SimState): SimState {
 export function unplug(state: SimState): SimState {
   return { ...state, supply: false };
 }
-
-/** Unplugged, levers down, nothing pressed and burnt lamps replaced. */
-export function resetSimulation(): SimState {
-  return INITIAL_SIM;
-}

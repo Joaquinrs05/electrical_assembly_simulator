@@ -35,27 +35,7 @@
     <button type="button" class="close" (click)="close()">Cerrar</button>
   </header>
 
-  <aside class="palette" [class.open]="paletteOpen()" aria-label="Bloques">
-    <input
-      type="search"
-      placeholder="Buscar un bloque"
-      aria-label="Buscar un bloque"
-      [value]="search()"
-      (input)="find($event)"
-    />
-    @for (group of palette(); track group.group) {
-      <details [open]="group.open">
-        <summary>{{ group.group }}</summary>
-        @for (kind of group.kinds; track kind) {
-          <button type="button" [title]="helpOf(kind).does" (click)="add(kind)">
-            {{ names[kind] }}
-          </button>
-        }
-      </details>
-    } @empty {
-      <p class="help">Ningún bloque se llama así.</p>
-    }
-  </aside>
+  <app-logo-palette [open]="paletteOpen()" (chosen)="add($event)" />
 
   <div class="canvas">
     <div #area class="scroller" (wheel)="canvas.wheel($event)">
@@ -182,47 +162,17 @@
         </g>
       </svg>
     </div>
-    <div class="zoom" role="group" aria-label="Zoom">
-      <button
-        type="button"
-        aria-label="Alejar"
-        title="Alejar (Ctrl + rueda)"
-        (click)="canvas.zoomBy(-1)"
-      >
-        −
-      </button>
-      <button type="button" title="Tamaño normal" (click)="canvas.resetZoom()">
-        {{ canvas.percent() }} %
-      </button>
-      <button
-        type="button"
-        aria-label="Acercar"
-        title="Acercar (Ctrl + rueda)"
-        (click)="canvas.zoomBy(1)"
-      >
-        +
-      </button>
-    </div>
+    <app-logo-zoom
+      [percent]="canvas.percent()"
+      (step)="canvas.zoomBy($event)"
+      (normal)="canvas.resetZoom()"
+    />
   </div>
 
   <aside class="side">
     @if (store.selectedBlock(); as block) {
       <h3>{{ names[block.kind] }} · {{ selectedName() }}</h3>
-      @let help = helpOf(block.kind);
-      <div class="block-help">
-        <p>{{ help.does }}</p>
-        <p class="sign">{{ help.sign }}</p>
-        @if (help.pins.length > 0) {
-          <dl aria-label="Patillas">
-            @for (pin of help.pins; track pin.name) {
-              <div>
-                <dt>{{ pin.name }}</dt>
-                <dd>{{ pin.use }}</dd>
-              </div>
-            }
-          </dl>
-        }
-      </div>
+      <app-logo-block-help [kind]="block.kind" />
       <app-logo-params />
       <button type="button" class="danger" (click)="store.deleteSelected()">Borrar bloque</button>
     } @else if (store.selection()?.kind === 'link') {

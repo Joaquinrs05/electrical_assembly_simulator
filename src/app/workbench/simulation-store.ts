@@ -22,16 +22,11 @@ import {
   type TerminalRef,
 } from '../../core';
 import { AssemblyStore } from './assembly-store';
-import { FRAME_SCHEDULER } from './frame-scheduler';
+import { FRAME_SCHEDULER, MAX_FRAME_S, MAX_STEP_S } from './frame-scheduler';
 import { NoticeBoard } from './notice-board';
 import { eventText } from './texts';
 
 const LOCKED_WHILE_POWERED = 'Quita la tensión antes de tocar el montaje.';
-
-/** A frame longer than this (a hidden tab, a pause) counts as this long, so timers do not jump. */
-const MAX_FRAME_S = 0.25;
-/** The longest step of simulated time: a LOGO pulse shorter than this would be missed. */
-const MAX_STEP_S = 0.05;
 
 /** The classroom supply: unplugged, on, or cut by its protection because of a short before every breaker. */
 export type SupplyState = 'off' | 'on' | 'cut';

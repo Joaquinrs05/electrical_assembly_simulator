@@ -1,11 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import {
   DEFAULT_DEVICE_STATE,
   STATION_BUTTONS,
-  delayOf,
   modeOf,
-  timerSwitched,
   type Box,
   type DeviceDef,
   type DeviceSettings,
@@ -14,6 +11,9 @@ import {
   type TerminalDef,
 } from '../../../core';
 import type { SupplyState } from '../simulation-store';
+import { LogoFaceComponent } from './logo-face';
+import { PushButtonComponent } from './push-button';
+import { TimerFaceComponent } from './timer-face';
 
 /** Colour of each device's housing, taken from the real hardware. */
 const HOUSING: Readonly<Record<DeviceType, string>> = {
@@ -41,31 +41,6 @@ const HOUSING: Readonly<Record<DeviceType, string>> = {
   'logo-12-24rce': '#8e979d',
 };
 
-/** The keys on the front of a LOGO, around OK. */
-const LOGO_KEYS = [
-  { id: 'C1', name: '▲', x: 52, y: 25 },
-  { id: 'C2', name: '►', x: 58.4, y: 31.4 },
-  { id: 'C3', name: '▼', x: 52, y: 37.8 },
-  { id: 'C4', name: '◄', x: 45.6, y: 31.4 },
-  { id: 'OK', name: 'OK', x: 52, y: 31.4 },
-] as const;
-/** What fits on the LOGO's screen. */
-const SCREEN = { lines: 4, letters: 17 };
-
-/** A message cut into the lines of the LOGO's screen, between words where it can. */
-function screenLines(message: string): string[] {
-  const lines: string[] = [];
-  for (const word of message.split(/\s+/).filter((part) => part !== '')) {
-    const last = lines.at(-1);
-    if (last !== undefined && last.length + 1 + word.length <= SCREEN.letters) {
-      lines[lines.length - 1] = `${last} ${word}`;
-    } else {
-      lines.push(word.slice(0, SCREEN.letters));
-    }
-  }
-  return lines.slice(0, SCREEN.lines);
-}
-
 /** A click is a `PointerEvent` too, so the type of the event has to be looked at as well. */
 function isPointerDown(event: Event): event is PointerEvent {
   return event instanceof PointerEvent && event.type === 'pointerdown';
@@ -73,9 +48,6 @@ function isPointerDown(event: Event): event is PointerEvent {
 
 const TERMINAL_TEXT_GAP = 5.4;
 const MIN_NUMBERED_WIDTH = 8;
-
-/** The timer dial goes from 0 to 10 s over three quarters of a turn, like the real potentiometers. */
-const DIAL = { cx: 9, cy: 34, length: 4.6, fullScaleS: 10, sweepDeg: 270 };
 
 /** Label tags are 14 mm wide, or as wide as the device when it is narrower, like a terminal block. */
 const TAG_WIDTH = 14;
@@ -102,7 +74,7 @@ export interface Operation {
  */
 @Component({
   selector: 'g[app-device]',
-  imports: [NgTemplateOutlet],
+  imports: [LogoFaceComponent, PushButtonComponent, TimerFaceComponent],
   templateUrl: './device.html',
   styleUrl: './device.scss',
   host: {
@@ -161,26 +133,10 @@ export class DeviceComponent {
   protected readonly tabIndex = computed(() => (this.interactive() ? 0 : -1));
   /** Any coil of the device is energized. */
   protected readonly coilOn = computed(() => this.state().energized.length > 0);
-  /** For a timer relay: its delay and function, its supply and contacts, and where the dial points. */
-  protected readonly timerFace = computed(() => {
+  /** Whether a timer relay is set to delay on connection. */
+  protected readonly onDelay = computed(() => {
     const timer = this.def().timer;
-    if (timer === undefined) {
-      return null;
-    }
-    const delayS = delayOf(timer, this.settings());
-    const angle =
-      ((Math.min(delayS, DIAL.fullScaleS) / DIAL.fullScaleS) * DIAL.sweepDeg - 135) *
-      (Math.PI / 180);
-    return {
-      delay: String(delayS).replace('.', ','),
-      onDelay: modeOf(timer, this.settings()) === 'on-delay',
-      energized: this.state().energized.includes(timer.supply),
-      switched: timerSwitched(timer, this.state(), this.settings()),
-      pointer: {
-        x: DIAL.cx + DIAL.length * Math.sin(angle),
-        y: DIAL.cy - DIAL.length * Math.cos(angle),
-      },
-    };
+    return timer !== undefined && modeOf(timer, this.settings()) === 'on-delay';
   });
   protected readonly tag = computed(() => {
     const narrow = this.def().width < TAG_WIDTH;
@@ -247,18 +203,6 @@ export class DeviceComponent {
   protected hold(event: Event): void {
     event.stopPropagation();
   }
-
-  /** A LOGO's inputs and outputs as its screen shows them, and whether it runs. */
-  protected readonly logoInputs = computed(
-    () => this.state().logo?.inputs ?? [false, false, false, false, false, false, false, false],
-  );
-  protected readonly logoOutputs = computed(
-    () => this.state().logo?.outputs ?? [false, false, false, false],
-  );
-  /** The message on the LOGO's screen, cut into lines; none when it shows its inputs and outputs. */
-  protected readonly logoLines = computed(() => screenLines(this.state().logo?.messages[0] ?? ''));
-  protected readonly logoKeys = LOGO_KEYS;
-  protected readonly logoRunning = computed(() => this.state().logo !== undefined);
 
   /** Where a selector's knob points, in degrees: −45 at I (or 0 on two positions), 45 at II or I. */
   protected readonly knobAngle = computed(() => {
