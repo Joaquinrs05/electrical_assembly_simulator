@@ -35,27 +35,7 @@
     <button type="button" class="close" (click)="close()">Cerrar</button>
   </header>
 
-  <aside class="palette" [class.open]="paletteOpen()" aria-label="Bloques">
-    <input
-      type="search"
-      placeholder="Buscar un bloque"
-      aria-label="Buscar un bloque"
-      [value]="search()"
-      (input)="find($event)"
-    />
-    @for (group of palette(); track group.group) {
-      <details [open]="group.open">
-        <summary>{{ group.group }}</summary>
-        @for (kind of group.kinds; track kind) {
-          <button type="button" [title]="helpOf(kind).does" (click)="add(kind)">
-            {{ names[kind] }}
-          </button>
-        }
-      </details>
-    } @empty {
-      <p class="help">Ningún bloque se llama así.</p>
-    }
-  </aside>
+  <app-logo-palette [open]="paletteOpen()" (chosen)="add($event)" />
 
   <div class="canvas">
     <div #area class="scroller" (wheel)="canvas.wheel($event)">

@@ -1,0 +1,21 @@
+<aside class="palette" [class.open]="open()" aria-label="Bloques">
+  <input
+    type="search"
+    placeholder="Buscar un bloque"
+    aria-label="Buscar un bloque"
+    [value]="search()"
+    (input)="find($event)"
+  />
+  @for (group of palette(); track group.group) {
+    <details [open]="group.open">
+      <summary>{{ group.group }}</summary>
+      @for (kind of group.kinds; track kind) {
+        <button type="button" [title]="helpOf(kind).does" (click)="chosen.emit(kind)">
+          {{ names[kind] }}
+        </button>
+      }
+    </details>
+  } @empty {
+    <p class="help">Ningún bloque se llama así.</p>
+  }
+</aside>
