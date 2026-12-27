@@ -1,3 +1,5 @@
+@use '../../screens';
+
 :host {
   position: fixed;
   inset: 0;
@@ -53,6 +55,10 @@ header {
   [aria-pressed='true'] {
     border-color: var(--ink);
     box-shadow: inset 0 -3px 0 var(--signal-yellow);
+  }
+
+  .unfold {
+    display: none;
   }
 }
 
@@ -171,6 +177,12 @@ header {
     stroke: #6b5a1e;
     stroke-width: 0.3;
     cursor: grab;
+    outline: none;
+
+    &:focus-visible {
+      stroke: var(--signal-yellow);
+      stroke-width: 0.7;
+    }
   }
 
   &.io .body {
@@ -308,22 +320,144 @@ header {
   font-size: 0.9rem;
 }
 
-@media (max-width: 60rem) {
+// Pins a finger can hit.
+@media (pointer: coarse) {
+  .block .pin {
+    r: 1.8;
+  }
+}
+
+// No room for three columns: the canvas on top, what is selected under it, and the palette over
+// both while a block is chosen.
+@media (width <= 60rem) {
+  :host {
+    padding: 0;
+  }
+
   .editor {
     grid-template-areas:
       'head'
-      'palette'
       'canvas'
       'side'
       'message';
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto minmax(16rem, 1fr) auto auto;
-    overflow-y: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  header {
+    gap: 0.4rem 0.75rem;
+    padding: 0.4rem 0.75rem;
+
+    h2 {
+      margin-right: auto;
+      font-size: 1rem;
+    }
+
+    .unfold {
+      display: block;
+    }
+
+    .actions {
+      flex: 1 1 100%;
+      flex-wrap: nowrap;
+      order: 1;
+      margin: 0;
+      padding-right: 1.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+    }
+
+    .actions button {
+      flex: none;
+    }
+
+    // First what is used all the time; the rest is reached by sliding the row.
+    .unfold {
+      order: -2;
+    }
+
+    .primary {
+      order: -1;
+    }
   }
 
   .palette {
-    flex-direction: row;
-    flex-wrap: wrap;
-    border-right: none;
+    display: none;
+    grid-area: 2 / 1 / 4 / 2;
+    z-index: 1;
+    border-right: 0;
+    background: var(--paper);
+
+    &.open {
+      display: flex;
+    }
+
+    details {
+      flex: none;
+    }
+
+    details button {
+      display: inline-block;
+      width: calc(50% - 0.3rem);
+      margin-right: 0.3rem;
+      vertical-align: top;
+    }
+  }
+
+  .side {
+    max-height: 34dvh;
+    border-top: 1px solid var(--rule);
+    border-left: 0;
+  }
+
+  .zoom {
+    right: 0.6rem;
+    bottom: 0.6rem;
+  }
+
+  .message {
+    padding: 0.3rem 0.75rem;
+  }
+}
+
+// On its side, a phone has more room beside the canvas than under it.
+@include screens.low {
+  .editor {
+    grid-template-areas:
+      'head head'
+      'canvas side'
+      'message message';
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  header {
+    flex-wrap: nowrap;
+
+    h2 {
+      flex: none;
+    }
+
+    .actions {
+      flex: 1;
+      order: 0;
+    }
+  }
+
+  .palette {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .side {
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .message {
+    min-height: 0;
   }
 }

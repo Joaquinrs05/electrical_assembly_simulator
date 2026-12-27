@@ -1,3 +1,5 @@
+@use '../../screens';
+
 :host {
   display: flex;
   flex-direction: column;
@@ -132,4 +134,51 @@ h3 {
   padding: 0.4rem 0.6rem;
   border-left: 4px solid var(--signal-yellow);
   background: var(--paper);
+}
+
+.guide {
+  display: none;
+}
+
+@include screens.one-view {
+  :host {
+    border-left: 0;
+  }
+
+  // The name and «Cerrar» in a row, and the modes under them.
+  .head h2 {
+    flex: 1 0 60%;
+  }
+
+  .modes {
+    order: 1;
+  }
+
+  .modes ~ button:not(.close) {
+    order: 2;
+  }
+
+  // The panel has the screen: only the next step, or the issue being looked at, stays with it.
+  :host(.folded) {
+    display: block;
+    padding: 0;
+    overflow: visible;
+
+    > * {
+      display: none;
+    }
+
+    > .guide {
+      display: block;
+      max-height: 4.6rem;
+      margin: 0;
+      padding: 0.35rem 0.75rem;
+      overflow-y: auto;
+      border-top: 1px solid var(--rule);
+      border-left: 4px solid var(--signal-yellow);
+      background: var(--paper);
+      font-size: 0.9rem;
+      line-height: 1.3;
+    }
+  }
 }

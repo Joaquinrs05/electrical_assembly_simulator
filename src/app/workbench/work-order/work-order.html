@@ -1,3 +1,6 @@
+@if (guide(); as guide) {
+  <p class="guide">{{ guide }}</p>
+}
 @if (store.order(); as order) {
   <header class="head">
     <h2>{{ order.name }}</h2>

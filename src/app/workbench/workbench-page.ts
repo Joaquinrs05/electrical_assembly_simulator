@@ -35,6 +35,7 @@ import { WorkOrderStore } from './work-order/work-order-store';
   host: {
     '(window:keydown)': 'onKey($event)',
     '[class.with-order]': 'workOrders.order() !== null',
+    '[class.order-on-top]': 'workOrders.order() !== null && workOrders.onTop()',
   },
 })
 export class WorkbenchPage {

@@ -27,6 +27,12 @@ _The LOGO's program editor with a traffic light. The selected block is explained
 
 The panel is kept in the browser between visits. The buttons in the header export it to a file, import one, open a schematic and clear the panel.
 
+On a phone:
+
+- One finger moves the panel and two fingers zoom it. A tap on a device selects it, and once it is selected a finger drags it, like a rail or a duct.
+- A device is dragged from the parts bin, or tapped there and then on the panel. With the power on, the parts bin and the wire colours leave the screen to the panel.
+- With a schematic open, a switch goes from the panel to the schematic and its check, and the next step or the issue being looked at stays in sight under the panel. A tablet held upright does the same.
+
 Modes:
 
 - **Practice:** the schematic and its material; you check whenever you like.
@@ -82,7 +88,8 @@ A search on 4 December 2026 found no free tool that does this:
 - **Signals** for the state. Dragging and wiring are written by hand with pointer events, because the CDK drag and drop is designed for HTML lists, not for snapping devices onto a rail.
 - **Core in pure TypeScript**, without Angular: the model, the electrical engine, the checker and the CADe_SIMU reader, tested with **Vitest**. It works as a library; Angular only draws it and collects the clicks.
 - **No backend.** Assemblies and progress are saved in localStorage and can be exported to JSON.
-- **Hosting on Vercel**, so it also opens on a phone.
+- **Hosting on Vercel.** Its Web Analytics counts the visits to the deployed site, without cookies and with nothing of what is built.
+- **Small screens** are described once, in `src/app/_screens.scss`: a phone upright, a phone on its side, and a screen where the schematic does not fit beside the panel.
 
 ### Objects
 
@@ -223,6 +230,7 @@ Each phase leaves something that can already be used.
 | Plate layout | Rails and ducts added, moved and stretched freely, ducts of 25, 40 and 60 mm, a plate of any size; saved assemblies move to format 8, and the old lower rail and second duct become the plate they made | Done |
 | LOGO blocks | The 63 blocks of LOGO!Soft Comfort V8.3: analog values, clocks, messages, shift registers, variable memory and data log; program format 2 and assembly format 9 | Done |
 | Lights and help | Every light works at 24 V and at 230 V, with one double pilot and one amber pilot (assembly format 10); the file actions in the header; each LOGO block explained when it is selected | Done |
+| Phone | Levers, zoom and the parts bin work with a finger; the workbench and the LOGO editor fit a phone, upright and on its side; visits counted with Vercel Web Analytics | Done |
 
 ## Still to verify on the real panel
 

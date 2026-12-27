@@ -13,6 +13,7 @@ import { WIRE_STYLE } from '../texts';
   selector: 'app-toolbar',
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.scss',
+  host: { '[class.locked]': 'store.locked()' },
 })
 export class ToolbarComponent {
   protected readonly store = inject(AssemblyStore);

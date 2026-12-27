@@ -1,6 +1,14 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { blockName, type Block, type Point } from '../../../core';
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { blockName, type Block, type BlockKind, type Point } from '../../../core';
 import { toPlate } from '../panel/view';
 import { canvasBox } from './block-geometry';
 import { helpOf } from './block-help';
@@ -39,7 +47,8 @@ function plain(text: string): string {
   host: {
     '(window:keydown)': 'onKey($event)',
     '(window:pointermove)': 'onPointerMove($event)',
-    '(window:pointerup)': 'onPointerUp()',
+    '(window:pointerup)': 'onPointerUp($event)',
+    '(window:pointercancel)': 'onPointerUp($event)',
   },
 })
 export class LogoEditorComponent {
@@ -53,6 +62,8 @@ export class LogoEditorComponent {
   protected readonly names = BLOCK_NAME;
   protected readonly helpOf = helpOf;
   protected readonly search = signal('');
+  /** On a phone the palette covers the canvas while a block is chosen. */
+  protected readonly paletteOpen = signal(false);
 
   /** The groups of blocks; while searching, only what matches, unfolded. */
   protected readonly palette = computed(() => {
@@ -105,6 +116,20 @@ export class LogoEditorComponent {
     return block === null ? '' : blockName(block);
   });
 
+  constructor() {
+    // Captured, because blocks and pins keep their presses to themselves.
+    afterNextRender(() => {
+      this.area().nativeElement.addEventListener('pointerdown', this.onFingerDown.bind(this), {
+        capture: true,
+      });
+    });
+  }
+
+  protected add(kind: BlockKind): void {
+    this.store.add(kind);
+    this.paletteOpen.set(false);
+  }
+
   protected find(event: Event): void {
     if (event.target instanceof HTMLInputElement) {
       this.search.set(event.target.value);
@@ -124,7 +149,7 @@ export class LogoEditorComponent {
   }
 
   protected onPointerMove(event: PointerEvent): void {
-    if (this.canvas.movePan(event)) {
+    if (this.canvas.moveFinger(event) || this.canvas.movePan(event)) {
       return;
     }
     const drag = this.drag();
@@ -134,7 +159,8 @@ export class LogoEditorComponent {
     }
   }
 
-  protected onPointerUp(): void {
+  protected onPointerUp(event: PointerEvent): void {
+    this.canvas.liftFinger(event);
     this.canvas.endPan();
     const drag = this.drag();
     this.drag.set(null);
@@ -220,6 +246,14 @@ export class LogoEditorComponent {
       this.store.importJson(text);
       input.value = '';
     });
+  }
+
+  /** A second finger starts a pinch, and leaves the block the first was dragging where it was. */
+  private onFingerDown(event: PointerEvent): void {
+    if (this.canvas.pressFinger(event)) {
+      event.stopPropagation();
+      this.drag.set(null);
+    }
   }
 
   private toCanvas(event: PointerEvent): Point | null {

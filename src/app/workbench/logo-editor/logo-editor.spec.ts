@@ -3,6 +3,7 @@ import { CLASS_PANEL, programOf } from '../../../core';
 import { ASSEMBLY_STORAGE, AssemblyStore } from '../assembly-store';
 import { FRAME_SCHEDULER } from '../frame-scheduler';
 import { WorkbenchPage } from '../workbench-page';
+import { LogoEditorStore } from './logo-editor-store';
 
 /** The workbench with a LOGO 230RCE on the upper rail, selected. */
 async function render() {
@@ -252,5 +253,36 @@ describe('LogoEditorComponent', () => {
     expect(element.querySelector('app-logo-editor .message')?.textContent).toContain(
       'Esa entrada es digital',
     );
+  });
+
+  it('unfolds the palette on a phone, and folds it once a block is chosen', async () => {
+    const { element, click, button } = await render();
+    await click(button('Programar U1'));
+    const open = () =>
+      element.querySelector('app-logo-editor .palette')?.classList.contains('open');
+    expect(open()).toBe(false);
+    await click(button('Bloques'));
+    expect(open()).toBe(true);
+    await click(button('AND'));
+    expect(open()).toBe(false);
+  });
+
+  it('zooms the canvas with two fingers, also when they land on a block', async () => {
+    const { element, click, button } = await render();
+    await click(button('Programar U1'));
+    await click(button('AND'));
+    const program = TestBed.inject(LogoEditorStore).program();
+    const touch = async (target: EventTarget | null, type: string, id: number, x: number) => {
+      const at = { pointerId: id, pointerType: 'touch', clientX: x, clientY: 100, bubbles: true };
+      target?.dispatchEvent(new PointerEvent(type, at));
+      await click(null);
+    };
+    await touch(element.querySelector('app-logo-editor .block .body'), 'pointerdown', 1, 100);
+    await touch(element.querySelector('app-logo-editor .grid'), 'pointerdown', 2, 200);
+    await touch(window, 'pointermove', 2, 300);
+    expect(button('200 %')).toBeDefined();
+    await touch(window, 'pointerup', 1, 100);
+    await touch(window, 'pointerup', 2, 300);
+    expect(TestBed.inject(LogoEditorStore).program()).toBe(program);
   });
 });

@@ -1,0 +1,29 @@
+// The small screens the app adapts to, in one place.
+
+// A phone held upright: everything is stacked.
+@mixin narrow {
+  @media (width <= 700px) {
+    @content;
+  }
+}
+
+// A phone on its side: hardly any height.
+@mixin low {
+  @media (height <= 500px) and (pointer: coarse) {
+    @content;
+  }
+}
+
+// A phone, either way up: bars take as little as they can.
+@mixin phone {
+  @media (width <= 700px), ((height <= 500px) and (pointer: coarse)) {
+    @content;
+  }
+}
+
+// No room for the schematic beside the panel: a phone, or a tablet held upright.
+@mixin one-view {
+  @media (width <= 1000px) {
+    @content;
+  }
+}

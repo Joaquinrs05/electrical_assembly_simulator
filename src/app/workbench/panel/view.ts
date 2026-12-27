@@ -1,4 +1,4 @@
-import { PLATE_LIMITS, type Box, type Point } from '../../../core';
+import { PLATE_LIMITS, type Box, type PlateLayout, type Point } from '../../../core';
 
 const MARGIN = 20;
 /** Under the plate, room for the zoom buttons, so they do not cover the plate's corner. */
@@ -11,6 +11,36 @@ export function fullView(plate: { readonly width: number; readonly height: numbe
     y: -MARGIN,
     width: plate.width + 2 * MARGIN,
     height: plate.height + MARGIN + FOOT,
+  };
+}
+
+/** Scales in pixels per millimetre: the whole plate is a good start from the first one up. */
+const READABLE_SCALE = 0.6;
+/** On a smaller screen the start is at least this close, so a terminal can be touched. */
+const WORKING_SCALE = 1.4;
+/** What is worth seeing at once on a small screen, in millimetres: the first rail and its ducts. */
+const WORKING_AREA = { width: 230, height: 350 };
+
+/** Where the plate is first seen from: all of it, or on a phone its first rail up close. */
+export function startView(
+  plate: PlateLayout,
+  screen: { readonly width: number; readonly height: number },
+): Box {
+  const full = fullView(plate);
+  if (Math.min(screen.width / full.width, screen.height / full.height) >= READABLE_SCALE) {
+    return full;
+  }
+  const scale = Math.max(
+    WORKING_SCALE,
+    Math.min(screen.width / WORKING_AREA.width, screen.height / WORKING_AREA.height),
+  );
+  const height = screen.height / scale;
+  const railY = plate.rails[0]?.y ?? 0;
+  return {
+    x: -MARGIN,
+    y: Math.max(-MARGIN, railY - height / 2),
+    width: screen.width / scale,
+    height,
   };
 }
 

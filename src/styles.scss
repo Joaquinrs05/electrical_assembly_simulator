@@ -34,6 +34,8 @@ html,
 body {
   height: 100%;
   margin: 0;
+  // Dragging on the page must not reload it.
+  overscroll-behavior: none;
 }
 
 button {
@@ -44,10 +46,15 @@ button {
   color: inherit;
   background: var(--paper);
   cursor: pointer;
+  // No waiting for a second tap, which would zoom the page.
+  touch-action: manipulation;
 
-  &:hover:not(:disabled) {
-    border-color: #858b90;
-    background: #fff;
+  // A finger leaves the last thing it touched hovered.
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: #858b90;
+      background: #fff;
+    }
   }
 
   &:disabled {
@@ -59,6 +66,19 @@ button {
 :focus-visible {
   outline: 2px solid var(--signal-yellow);
   outline-offset: 2px;
+}
+
+// Fingers need larger targets than a mouse. Under 16 px, an iPhone zooms the page into any field.
+@media (pointer: coarse) {
+  button {
+    min-height: 2.6rem;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

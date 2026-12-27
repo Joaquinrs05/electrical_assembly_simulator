@@ -163,6 +163,7 @@
 
 .terminal {
   cursor: crosshair;
+  outline: none;
 
   .reach {
     fill: transparent;
@@ -193,10 +194,6 @@
     stroke-width: 1;
   }
 
-  &:focus-visible {
-    outline: none;
-  }
-
   &.pending .screw {
     fill: var(--signal-yellow);
     stroke: #6b5200;
@@ -224,11 +221,25 @@
 
 .actuator {
   cursor: pointer;
+  outline: none;
 
   &:focus-visible {
-    outline: none;
     stroke: var(--signal-yellow);
     stroke-width: 1.2;
+  }
+}
+
+// An unseen border that a finger can hit, where the part is smaller than a fingertip.
+@media (pointer: coarse) {
+  .lever,
+  .button {
+    stroke: transparent;
+    stroke-width: 6;
+  }
+
+  .slot {
+    stroke: transparent;
+    stroke-width: 2;
   }
 }
 

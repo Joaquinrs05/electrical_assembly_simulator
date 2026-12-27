@@ -2,8 +2,15 @@ import { deviceDef, type Assembly, type Box, type Point } from '../../../core';
 
 /** Gestures on the panel, and the small sums they need. */
 
+/**
+ * What a press that pans the view landed on. If it ends as a tap, it drops the selection on the
+ * bare plate and selects a device; a control answers to its own click.
+ */
+export type PanOver = 'plate' | 'control' | { readonly device: string };
+
 export interface Pan {
   readonly kind: 'pan';
+  readonly over: PanOver;
   readonly start: Point;
   readonly view: Box;
   readonly mmPerPx: number;
@@ -20,12 +27,6 @@ export interface DeviceDrag {
 }
 
 export type Gesture = Pan | DeviceDrag;
-
-export interface Pinch {
-  readonly spread: number;
-  readonly view: Box;
-  readonly centre: Point;
-}
 
 export function clientOf(event: { readonly clientX: number; readonly clientY: number }): Point {
   return { x: event.clientX, y: event.clientY };

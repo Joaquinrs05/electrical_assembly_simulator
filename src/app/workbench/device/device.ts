@@ -66,6 +66,11 @@ function screenLines(message: string): string[] {
   return lines.slice(0, SCREEN.lines);
 }
 
+/** A click is a `PointerEvent` too, so the type of the event has to be looked at as well. */
+function isPointerDown(event: Event): event is PointerEvent {
+  return event instanceof PointerEvent && event.type === 'pointerdown';
+}
+
 const TERMINAL_TEXT_GAP = 5.4;
 const MIN_NUMBERED_WIDTH = 8;
 
@@ -207,11 +212,15 @@ export class DeviceComponent {
     }
   }
 
-  /** An actuator goes down; a momentary button keeps the pointer until it is let go. */
+  /**
+   * An actuator goes down; a momentary button keeps the pointer until it is let go. A lever or a
+   * knob moves with a click, which has no pointer to keep: a finger is already gone by then, and
+   * asking for it is an error.
+   */
   protected press(actuator: string, event: Event): void {
     event.stopPropagation();
     event.preventDefault();
-    if (event instanceof PointerEvent && event.target instanceof Element) {
+    if (isPointerDown(event) && event.target instanceof Element) {
       event.target.setPointerCapture(event.pointerId);
     }
     if (this.interactive()) {
@@ -226,7 +235,6 @@ export class DeviceComponent {
     }
   }
 
-  /** Keeps a press on a terminal, a slot or a lever from starting a pan or a drag. */
   protected turnDial(event: Event): void {
     event.stopPropagation();
     event.preventDefault();
@@ -235,6 +243,7 @@ export class DeviceComponent {
     }
   }
 
+  /** Keeps a press on a terminal, a slot or a lever from starting a pan or a drag. */
   protected hold(event: Event): void {
     event.stopPropagation();
   }

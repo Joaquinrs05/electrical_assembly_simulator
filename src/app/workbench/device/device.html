@@ -226,7 +226,7 @@
       }
       @case ('np9-green') {
         <rect
-          class="button green actuator"
+          class="button green actuator momentary"
           [class.pressed]="isOn('button')"
           x="3"
           y="20"
@@ -245,7 +245,7 @@
       }
       @case ('np9-red') {
         <rect
-          class="button red actuator"
+          class="button red actuator momentary"
           [class.pressed]="isOn('button')"
           x="3"
           y="20"
@@ -345,7 +345,7 @@
           <circle class="roller" cx="15" cy="-4" r="3.2" />
         </svg:g>
         <rect
-          class="limit-hit actuator"
+          class="limit-hit actuator momentary"
           x="9"
           y="-9"
           width="12"
@@ -404,7 +404,7 @@
           @switch (button.role) {
             @case ('stop') {
               <circle
-                class="button red actuator"
+                class="button red actuator momentary"
                 [class.pressed]="isOn('stop')"
                 cx="30"
                 [attr.cy]="button.y"
@@ -422,7 +422,7 @@
             }
             @case ('start') {
               <circle
-                class="button green actuator"
+                class="button green actuator momentary"
                 [class.pressed]="isOn('start')"
                 cx="30"
                 [attr.cy]="button.y"
@@ -547,7 +547,7 @@
 <ng-template #logoKeyPad>
   @for (key of logoKeys; track key.id) {
     <svg:g
-      class="logo-key actuator"
+      class="logo-key actuator momentary"
       [class.pressed]="isOn(key.id)"
       role="button"
       [attr.tabindex]="tabIndex()"

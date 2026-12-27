@@ -1,3 +1,5 @@
+@use 'screens';
+
 :host {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -36,12 +38,22 @@ main {
   min-height: 0;
 }
 
-@media (width <= 700px) {
-  .bench {
-    display: none;
+@include screens.phone {
+  header {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
   }
 
-  app-file-actions {
-    margin-left: 0;
+  h1 {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bench {
+    display: none;
   }
 }

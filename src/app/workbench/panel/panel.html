@@ -1,11 +1,11 @@
 <svg
   #svg
   class="panel"
-  [attr.viewBox]="viewBox()"
+  [attr.viewBox]="view.viewBox()"
   role="application"
   aria-label="Panel de montaje"
   (pointerdown)="onPlatePointerDown($event)"
-  (wheel)="onWheel($event)"
+  (wheel)="view.wheel($event)"
 >
   <defs>
     <filter id="glow" x="-150%" y="-150%" width="400%" height="400%">
@@ -134,9 +134,9 @@
 }
 
 <div class="zoom" role="group" aria-label="Zoom">
-  <button type="button" aria-label="Acercar" (click)="zoomIn()">+</button>
-  <button type="button" aria-label="Alejar" (click)="zoomOut()">−</button>
-  <button type="button" (click)="showAll()">Ver todo</button>
+  <button type="button" aria-label="Acercar" (click)="view.zoomIn()">+</button>
+  <button type="button" aria-label="Alejar" (click)="view.zoomOut()">−</button>
+  <button type="button" (click)="view.showAll(plate())">Ver todo</button>
 </div>
 
 @if (simulation.showVoltage()) {

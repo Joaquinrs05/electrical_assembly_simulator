@@ -1,3 +1,5 @@
+@use '../../screens';
+
 // Inside the SVG, lengths are in millimetres: its user unit.
 
 :host {
@@ -92,4 +94,31 @@
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
+}
+
+@include screens.phone {
+  .zoom {
+    right: 0.5rem;
+    bottom: 0.5rem;
+  }
+
+  .legend {
+    right: 0.5rem;
+    bottom: 3.4rem;
+    left: auto;
+    max-width: calc(100% - 1rem);
+    font-size: 0.8rem;
+  }
+
+  .multimeter {
+    top: 0.4rem;
+    right: 0.4rem;
+    left: 0.4rem;
+  }
+}
+
+@include screens.low {
+  .multimeter {
+    left: auto;
+  }
 }
