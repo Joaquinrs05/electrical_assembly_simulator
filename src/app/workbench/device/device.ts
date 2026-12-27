@@ -2,9 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import {
   DEFAULT_DEVICE_STATE,
   STATION_BUTTONS,
-  delayOf,
   modeOf,
-  timerSwitched,
   type Box,
   type DeviceDef,
   type DeviceSettings,
@@ -14,6 +12,7 @@ import {
 } from '../../../core';
 import type { SupplyState } from '../simulation-store';
 import { LogoFaceComponent } from './logo-face';
+import { TimerFaceComponent } from './timer-face';
 
 /** Colour of each device's housing, taken from the real hardware. */
 const HOUSING: Readonly<Record<DeviceType, string>> = {
@@ -49,9 +48,6 @@ function isPointerDown(event: Event): event is PointerEvent {
 const TERMINAL_TEXT_GAP = 5.4;
 const MIN_NUMBERED_WIDTH = 8;
 
-/** The timer dial goes from 0 to 10 s over three quarters of a turn, like the real potentiometers. */
-const DIAL = { cx: 9, cy: 34, length: 4.6, fullScaleS: 10, sweepDeg: 270 };
-
 /** Label tags are 14 mm wide, or as wide as the device when it is narrower, like a terminal block. */
 const TAG_WIDTH = 14;
 const TAG_FONT = 5;
@@ -77,7 +73,7 @@ export interface Operation {
  */
 @Component({
   selector: 'g[app-device]',
-  imports: [LogoFaceComponent],
+  imports: [LogoFaceComponent, TimerFaceComponent],
   templateUrl: './device.html',
   styleUrl: './device.scss',
   host: {
@@ -136,26 +132,10 @@ export class DeviceComponent {
   protected readonly tabIndex = computed(() => (this.interactive() ? 0 : -1));
   /** Any coil of the device is energized. */
   protected readonly coilOn = computed(() => this.state().energized.length > 0);
-  /** For a timer relay: its delay and function, its supply and contacts, and where the dial points. */
-  protected readonly timerFace = computed(() => {
+  /** Whether a timer relay is set to delay on connection. */
+  protected readonly onDelay = computed(() => {
     const timer = this.def().timer;
-    if (timer === undefined) {
-      return null;
-    }
-    const delayS = delayOf(timer, this.settings());
-    const angle =
-      ((Math.min(delayS, DIAL.fullScaleS) / DIAL.fullScaleS) * DIAL.sweepDeg - 135) *
-      (Math.PI / 180);
-    return {
-      delay: String(delayS).replace('.', ','),
-      onDelay: modeOf(timer, this.settings()) === 'on-delay',
-      energized: this.state().energized.includes(timer.supply),
-      switched: timerSwitched(timer, this.state(), this.settings()),
-      pointer: {
-        x: DIAL.cx + DIAL.length * Math.sin(angle),
-        y: DIAL.cy - DIAL.length * Math.cos(angle),
-      },
-    };
+    return timer !== undefined && modeOf(timer, this.settings()) === 'on-delay';
   });
   protected readonly tag = computed(() => {
     const narrow = this.def().width < TAG_WIDTH;

@@ -1,0 +1,18 @@
+@if (face(); as timer) {
+  <svg:circle class="timer-led" [class.on]="timer.energized" cx="5.5" cy="20" r="1.4" />
+  <svg:circle class="timer-led switched" [class.on]="timer.switched" cx="12.5" cy="20" r="1.4" />
+  <svg:text class="print tiny" x="5.5" y="25.5">Un</svg:text>
+  <svg:text class="print tiny" x="12.5" y="25.5">R</svg:text>
+  <svg:circle class="dial" cx="9" cy="34" r="5.5" />
+  <svg:line
+    class="dial-pointer"
+    x1="9"
+    y1="34"
+    [attr.x2]="timer.pointer.x"
+    [attr.y2]="timer.pointer.y"
+  />
+  <svg:text class="print small" x="9" y="47">{{ timer.delay }} s</svg:text>
+  <svg:text class="print tiny" x="9" y="55">
+    {{ timer.onDelay ? 'Conexión' : 'Desconexión' }}
+  </svg:text>
+}

@@ -149,23 +149,8 @@
         }
       }
 
-      @if (timerFace(); as timer) {
-        <circle class="timer-led" [class.on]="timer.energized" cx="5.5" cy="20" r="1.4" />
-        <circle class="timer-led switched" [class.on]="timer.switched" cx="12.5" cy="20" r="1.4" />
-        <text class="print tiny" x="5.5" y="25.5">Un</text>
-        <text class="print tiny" x="12.5" y="25.5">R</text>
-        <circle class="dial" cx="9" cy="34" r="5.5" />
-        <line
-          class="dial-pointer"
-          x1="9"
-          y1="34"
-          [attr.x2]="timer.pointer.x"
-          [attr.y2]="timer.pointer.y"
-        />
-        <text class="print small" x="9" y="47">{{ timer.delay }} s</text>
-        <text class="print tiny" x="9" y="55">
-          {{ timer.onDelay ? 'Conexión' : 'Desconexión' }}
-        </text>
+      @if (def().timer) {
+        <g app-timer-face [def]="def()" [state]="state()" [settings]="settings()" />
       }
     </g>
 
@@ -487,7 +472,7 @@
       }
     }
 
-    @if (timerFace(); as timer) {
+    @if (def().timer) {
       <rect
         class="function-switch actuator"
         x="1.5"
@@ -498,7 +483,7 @@
         role="button"
         [attr.tabindex]="tabIndex()"
         [attr.aria-label]="
-          'Función de ' + label() + ': ' + (timer.onDelay ? 'a la conexión' : 'a la desconexión')
+          'Función de ' + label() + ': ' + (onDelay() ? 'a la conexión' : 'a la desconexión')
         "
         (pointerdown)="hold($event)"
         (click)="turnDial($event)"

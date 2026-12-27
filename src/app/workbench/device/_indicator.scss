@@ -1,0 +1,16 @@
+// The small lights of a relay, a timer and a sensor.
+.relay-led,
+.timer-led,
+.sensor-led {
+  fill: #3a2a26;
+
+  &.on {
+    fill: #ff4636;
+    filter: url('#glow');
+  }
+}
+
+.timer-led.switched.on,
+.sensor-led.on {
+  fill: #ffc21a;
+}

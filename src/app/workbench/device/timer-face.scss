@@ -1,0 +1,14 @@
+// Lengths are in millimetres: the SVG's user unit.
+
+@use 'indicator';
+@use 'print';
+
+.dial {
+  fill: #2c3034;
+}
+
+.dial-pointer {
+  stroke: #fff;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}

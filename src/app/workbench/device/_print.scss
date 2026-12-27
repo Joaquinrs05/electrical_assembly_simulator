@@ -1,0 +1,25 @@
+// What is printed on a housing.
+.print {
+  fill: #50575c;
+  font-size: 4.2px;
+  font-weight: 600;
+  text-anchor: middle;
+
+  &.small {
+    font-size: 3.2px;
+    font-weight: 400;
+  }
+
+  &.start {
+    text-anchor: start;
+  }
+}
+
+.print.light {
+  fill: #e9ecee;
+}
+
+.print.tiny {
+  font-size: 2.4px;
+  font-weight: 400;
+}

@@ -1,6 +1,8 @@
 // Lengths are in millimetres: the SVG's user unit.
 
 @use 'actuator';
+@use 'indicator';
+@use 'print';
 
 :host {
   cursor: grab;
@@ -43,22 +45,6 @@
 :host(.selected) .housing {
   stroke: var(--signal-yellow);
   stroke-width: 1.4;
-}
-
-.print {
-  fill: #50575c;
-  font-size: 4.2px;
-  font-weight: 600;
-  text-anchor: middle;
-
-  &.small {
-    font-size: 3.2px;
-    font-weight: 400;
-  }
-
-  &.start {
-    text-anchor: start;
-  }
 }
 
 .window {
@@ -307,10 +293,6 @@
   }
 }
 
-.print.light {
-  fill: #e9ecee;
-}
-
 .relay-case {
   fill: rgb(214 226 236 / 55%);
   stroke: rgb(255 255 255 / 35%);
@@ -330,22 +312,6 @@
   fill: #f08a1c;
 }
 
-.relay-led,
-.timer-led,
-.sensor-led {
-  fill: #3a2a26;
-
-  &.on {
-    fill: #ff4636;
-    filter: url('#glow');
-  }
-}
-
-.timer-led.switched.on,
-.sensor-led.on {
-  fill: #ffc21a;
-}
-
 .contactor-face {
   fill: #c9cac4;
 }
@@ -356,21 +322,6 @@
   &.on {
     fill: #2f9e44;
   }
-}
-
-.dial {
-  fill: #2c3034;
-}
-
-.dial-pointer {
-  stroke: #fff;
-  stroke-width: 0.9;
-  stroke-linecap: round;
-}
-
-.print.tiny {
-  font-size: 2.4px;
-  font-weight: 400;
 }
 
 .sensor-thread {
