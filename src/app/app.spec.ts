@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { START_STOP } from '../core/cade-simu/test-cad';
 import { App } from './app';
-import { ASSEMBLY_STORAGE } from './workbench/assembly-store';
+import { ASSEMBLY_STORAGE } from './workbench/browser-storage';
 import { FRAME_SCHEDULER } from './workbench/frame-scheduler';
 import { SimulationStore } from './workbench/simulation-store';
 import { WorkOrderStore } from './workbench/work-order/work-order-store';

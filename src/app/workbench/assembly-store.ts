@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   EMPTY_ASSEMBLY,
   addDevice,
@@ -27,19 +27,12 @@ import {
   type WireColor,
   type LogoProgram,
 } from '../../core';
+import { BrowserStorage } from './browser-storage';
 import { NoticeBoard } from './notice-board';
 import { removeSelected, type Pending, type Selection } from './selection';
 
 export type { Pending, Selection } from './selection';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
-
-/** Where the assembly is kept between visits: `localStorage` in the browser, a fake in tests. */
-export type AssemblyStorage = Pick<Storage, 'getItem' | 'setItem'>;
-
-export const ASSEMBLY_STORAGE = new InjectionToken<AssemblyStorage | null>('ASSEMBLY_STORAGE', {
-  providedIn: 'root',
-  factory: () => (typeof localStorage === 'undefined' ? null : localStorage),
-});
 
 export const STORAGE_KEY = 'simulador-montaje/assembly';
 
@@ -52,7 +45,7 @@ const NEW_PANEL = withFeed(EMPTY_ASSEMBLY);
  */
 @Injectable({ providedIn: 'root' })
 export class AssemblyStore {
-  private readonly storage = inject(ASSEMBLY_STORAGE);
+  private readonly storage = inject(BrowserStorage);
   private readonly board = inject(NoticeBoard);
   private readonly state = signal<Assembly>(NEW_PANEL);
   private readonly selected = signal<Selection | null>(null);
@@ -350,12 +343,12 @@ export class AssemblyStore {
 
   private commit(next: Assembly): void {
     this.state.set(next);
-    this.storage?.setItem(STORAGE_KEY, serializeAssembly(next));
+    this.storage.write(STORAGE_KEY, serializeAssembly(next));
   }
 
   private restore(): void {
-    const saved = this.storage?.getItem(STORAGE_KEY);
-    if (saved === null || saved === undefined) {
+    const saved = this.storage.read(STORAGE_KEY);
+    if (saved === null) {
       return;
     }
     const result = parseAssembly(saved);

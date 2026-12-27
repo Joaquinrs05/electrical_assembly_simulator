@@ -1,11 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, serializeAssembly, withFeed, type Assembly, type Point } from '../../core';
-import {
-  ASSEMBLY_STORAGE,
-  AssemblyStore,
-  STORAGE_KEY,
-  type AssemblyStorage,
-} from './assembly-store';
+import { AssemblyStore, STORAGE_KEY } from './assembly-store';
+import { ASSEMBLY_STORAGE, type AssemblyStorage, BrowserStorage } from './browser-storage';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
 
 class MemoryStorage implements AssemblyStorage {
@@ -193,6 +189,18 @@ describe('AssemblyStore', () => {
     store.unlock();
     store.deleteSelected();
     expect(store.assembly().devices).toHaveLength(2);
+  });
+
+  it('goes on working when the browser cannot save, and says so', () => {
+    const { store, storage } = setup();
+    storage.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+    store.startPlacing('mcb-2p');
+    store.placeAt(onUpperRail(100));
+    expect(store.assembly().devices).toHaveLength(2);
+    expect(store.placing()).toBeNull();
+    expect(TestBed.inject(BrowserStorage).failed()).toBe(true);
   });
 
   it('keeps the mains feed when the panel is cleared', () => {

@@ -4,7 +4,8 @@
  */
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL } from '../../../core';
-import { ASSEMBLY_STORAGE, AssemblyStore, type AssemblyStorage } from '../assembly-store';
+import { AssemblyStore } from '../assembly-store';
+import { ASSEMBLY_STORAGE, type AssemblyStorage } from '../browser-storage';
 import { FRAME_SCHEDULER } from '../frame-scheduler';
 import { SimulationStore } from '../simulation-store';
 import { BreakdownStore } from './breakdown-store';

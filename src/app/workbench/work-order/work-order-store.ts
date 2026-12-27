@@ -17,7 +17,8 @@ import {
   type SavedWorkOrder,
   type WorkMode,
 } from '../../../core';
-import { ASSEMBLY_STORAGE, AssemblyStore } from '../assembly-store';
+import { AssemblyStore } from '../assembly-store';
+import { BrowserStorage } from '../browser-storage';
 import { NoticeBoard } from '../notice-board';
 import { NOTHING, highlightOf, type Highlight } from './highlight';
 import { cadErrorText, isWarning } from './issue-texts';
@@ -32,13 +33,13 @@ export const PROGRESS_KEY = 'simulador-montaje/progress';
  */
 @Injectable({ providedIn: 'root' })
 export class WorkOrderStore {
-  private readonly storage = inject(ASSEMBLY_STORAGE);
+  private readonly storage = inject(BrowserStorage);
   private readonly assemblies = inject(AssemblyStore);
   private readonly board = inject(NoticeBoard);
   private readonly saved = signal<SavedWorkOrder | null>(null);
   private readonly checked = signal<{ result: CheckResult; assembly: Assembly } | null>(null);
   private readonly progress = signal<Progress>(
-    parseProgress(this.storage?.getItem(PROGRESS_KEY) ?? ''),
+    parseProgress(this.storage.read(PROGRESS_KEY) ?? ''),
   );
 
   /** Guided mode: the next thing to do is shown and marked as the panel changes. */
@@ -106,8 +107,8 @@ export class WorkOrderStore {
   });
 
   constructor() {
-    const saved = this.storage?.getItem(WORK_ORDER_KEY);
-    const order = saved === null || saved === undefined ? null : parseWorkOrder(saved);
+    const saved = this.storage.read(WORK_ORDER_KEY);
+    const order = saved === null ? null : parseWorkOrder(saved);
     this.saved.set(order);
   }
 
@@ -149,7 +150,7 @@ export class WorkOrderStore {
     const result = reviewAssembly(order.circuit, assembly);
     this.checked.set({ result, assembly });
     this.progress.update((progress) => recordVerdict(progress, order.name, result.verdict));
-    this.storage?.setItem(PROGRESS_KEY, serializeProgress(this.progress()));
+    this.storage.write(PROGRESS_KEY, serializeProgress(this.progress()));
     this.focus.set(result.issues.length > 0 ? 0 : null);
   }
 
@@ -165,7 +166,7 @@ export class WorkOrderStore {
     this.saved.set(order);
     this.checked.set(null);
     this.focus.set(null);
-    this.storage?.setItem(WORK_ORDER_KEY, order === null ? '' : serializeWorkOrder(order));
+    this.storage.write(WORK_ORDER_KEY, order === null ? '' : serializeWorkOrder(order));
   }
 
   /** Every terminal of a panel device, as `device:terminal`. */

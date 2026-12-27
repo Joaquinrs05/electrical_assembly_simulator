@@ -1,12 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, PARTS_BIN, setRoute } from '../../core';
-import { ASSEMBLY_STORAGE, AssemblyStore } from './assembly-store';
+import { AssemblyStore } from './assembly-store';
+import { ASSEMBLY_STORAGE, BrowserStorage, type AssemblyStorage } from './browser-storage';
 import { FRAME_SCHEDULER } from './frame-scheduler';
 import { START_STOP } from '../../core/cade-simu/test-cad';
 import { WorkOrderStore } from './work-order/work-order-store';
 import { WorkbenchPage } from './workbench-page';
 
-async function render(): Promise<{
+const FULL: AssemblyStorage = {
+  getItem: () => null,
+  setItem: () => {
+    throw new Error('Full');
+  },
+};
+
+async function render(storage: AssemblyStorage | null = null): Promise<{
   element: HTMLElement;
   store: AssemblyStore;
   refresh: () => Promise<void>;
@@ -14,7 +22,7 @@ async function render(): Promise<{
   TestBed.configureTestingModule({
     imports: [WorkbenchPage],
     providers: [
-      { provide: ASSEMBLY_STORAGE, useValue: null },
+      { provide: ASSEMBLY_STORAGE, useValue: storage },
       { provide: FRAME_SCHEDULER, useValue: null },
     ],
   });
@@ -57,6 +65,15 @@ describe('WorkbenchPage', () => {
     expect(panel?.querySelectorAll('g[app-wire]')).toHaveLength(1);
     expect(panel?.querySelector('g[app-wire] [aria-label]')?.getAttribute('aria-label')).toBe(
       'Cable negro de Q1:2 a S1:13',
+    );
+  });
+
+  it('says that the work is not being saved', async () => {
+    const { element, refresh } = await render(FULL);
+    TestBed.inject(BrowserStorage).write('a key', 'a text');
+    await refresh();
+    expect(element.querySelector('.status .error')?.textContent).toContain(
+      'No se puede guardar en este navegador',
     );
   });
 

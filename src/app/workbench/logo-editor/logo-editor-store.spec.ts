@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, blockById, programOf } from '../../../core';
-import { ASSEMBLY_STORAGE, AssemblyStore } from '../assembly-store';
+import { AssemblyStore } from '../assembly-store';
+import { ASSEMBLY_STORAGE } from '../browser-storage';
 import { FRAME_SCHEDULER } from '../frame-scheduler';
 import { LogoEditorStore } from './logo-editor-store';
 

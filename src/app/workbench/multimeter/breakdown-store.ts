@@ -9,7 +9,8 @@ import {
   type BreakdownGuess,
   type BreakdownSession,
 } from '../../../core';
-import { ASSEMBLY_STORAGE, AssemblyStore } from '../assembly-store';
+import { AssemblyStore } from '../assembly-store';
+import { BrowserStorage } from '../browser-storage';
 import { NoticeBoard } from '../notice-board';
 import { SimulationStore } from '../simulation-store';
 import { breakdownText, counted, type BreakdownNames } from './meter-texts';
@@ -30,7 +31,7 @@ export class BreakdownStore {
   private readonly assemblies = inject(AssemblyStore);
   private readonly simulation = inject(SimulationStore);
   private readonly board = inject(NoticeBoard);
-  private readonly storage = inject(ASSEMBLY_STORAGE);
+  private readonly storage = inject(BrowserStorage);
   private readonly saved = signal<BreakdownSession | null>(null);
 
   /** The hunt in progress, while its fault is still on the panel. */
@@ -44,7 +45,7 @@ export class BreakdownStore {
   readonly guessing = signal(false);
 
   constructor() {
-    const saved = parseBreakdownSession(this.storage?.getItem(BREAKDOWN_KEY) ?? '');
+    const saved = parseBreakdownSession(this.storage.read(BREAKDOWN_KEY) ?? '');
     if (saved !== null) {
       this.keep(saved);
     }
@@ -125,9 +126,6 @@ export class BreakdownStore {
       this.guessing.set(false);
     }
     this.simulation.setBreakdowns(session === null ? [] : [session.breakdown]);
-    this.storage?.setItem(
-      BREAKDOWN_KEY,
-      session === null ? '' : serializeBreakdownSession(session),
-    );
+    this.storage.write(BREAKDOWN_KEY, session === null ? '' : serializeBreakdownSession(session));
   }
 }

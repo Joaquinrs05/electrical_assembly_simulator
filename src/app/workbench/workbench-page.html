@@ -38,6 +38,11 @@
   @for (problem of powerProblems(); track problem) {
     <p class="error">{{ problem }}</p>
   }
+  @if (storage.failed()) {
+    <p class="error">
+      No se puede guardar en este navegador: exporta el montaje antes de cerrar la página.
+    </p>
+  }
   @if (selectedDevice(); as device) {
     <label class="setting label-setting">
       Etiqueta

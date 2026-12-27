@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL } from '../../../core';
 import { START_STOP } from '../../../core/cade-simu/test-cad';
-import { ASSEMBLY_STORAGE, AssemblyStore, type AssemblyStorage } from '../assembly-store';
+import { AssemblyStore } from '../assembly-store';
+import { ASSEMBLY_STORAGE, type AssemblyStorage } from '../browser-storage';
 import { PROGRESS_KEY, WORK_ORDER_KEY, WorkOrderStore } from './work-order-store';
 
 class MemoryStorage implements AssemblyStorage {
