@@ -17,11 +17,24 @@ export class FileActionsComponent {
   private readonly workOrders = inject(WorkOrderStore);
 
   protected exportFile(): void {
-    const blob = new Blob([this.store.exportJson()], { type: 'application/json' });
+    this.download('montaje.json', this.store.exportJson());
+  }
+
+  /** Hands over the saved panel that could not be read, and stops offering it. */
+  protected rescueUnreadable(): void {
+    const text = this.store.unreadable();
+    if (text !== null) {
+      this.download('montaje-sin-leer.json', text);
+      this.store.forgetUnreadable();
+    }
+  }
+
+  private download(name: string, json: string): void {
+    const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = this.document.createElement('a');
     link.href = url;
-    link.download = 'montaje.json';
+    link.download = name;
     link.click();
     URL.revokeObjectURL(url);
   }

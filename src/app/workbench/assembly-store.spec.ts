@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CLASS_PANEL, serializeAssembly, withFeed, type Assembly, type Point } from '../../core';
-import { AssemblyStore, STORAGE_KEY } from './assembly-store';
+import { AssemblyStore, STORAGE_KEY, UNREADABLE_KEY } from './assembly-store';
 import { ASSEMBLY_STORAGE, type AssemblyStorage, BrowserStorage } from './browser-storage';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
 
@@ -156,6 +156,17 @@ describe('AssemblyStore', () => {
     const { store } = setup('{ broken');
     expect(store.empty()).toBe(true);
     expect(store.notice()?.tone).toBe('error');
+  });
+
+  it('puts a save it cannot read aside, where the next change does not lose it', () => {
+    const { store, storage } = setup('{"version":999}');
+    store.startPlacing('mcb-2p');
+    store.placeAt(onUpperRail(100));
+    expect(storage.getItem(UNREADABLE_KEY)).toBe('{"version":999}');
+    expect(store.unreadable()).toBe('{"version":999}');
+    store.forgetUnreadable();
+    expect(storage.getItem(UNREADABLE_KEY)).toBe('');
+    expect(store.unreadable()).toBeNull();
   });
 
   it('imports a valid file and refuses an invalid one', () => {

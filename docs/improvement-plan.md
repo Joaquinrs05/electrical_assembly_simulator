@@ -31,7 +31,7 @@ How sure each task is:
 | ☑ | **A1** Deleting a device loses the plate, and the whole panel on reload | Tested | S |
 | ☑ | **A2** Rescue the panels A1 already broke | Tested | S |
 | ☑ | **A3** Blocked or full browser storage breaks the page | Tested | M |
-| ☐ | **A4** A save that cannot be read is overwritten | Tested, its button is a design | S |
+| ☑ | **A4** A save that cannot be read is overwritten | Tested, its button is a design | S |
 | ☐ | **A5** Importing replaces the work without asking; files that fail to read say nothing | Read | S |
 | ☐ | **A6** Leaving with an unsaved LOGO program loses it | Read | S |
 | ☐ | **A7** An unexpected error says nothing to the user | Read | S |

@@ -35,6 +35,8 @@ export type { Pending, Selection } from './selection';
 import { ASSEMBLY_ERROR_TEXT, PARSE_ERROR_TEXT } from './texts';
 
 export const STORAGE_KEY = 'simulador-montaje/assembly';
+/** Where a saved assembly that could not be read is put aside, so the next change does not lose it. */
+export const UNREADABLE_KEY = 'simulador-montaje/assembly-unreadable';
 
 /** A new panel: nothing on it but the mains feed. */
 const NEW_PANEL = withFeed(EMPTY_ASSEMBLY);
@@ -53,6 +55,7 @@ export class AssemblyStore {
   private readonly placingType = signal<DeviceType | null>(null);
   private readonly placingDragFrom = signal<Point | null>(null);
   private readonly lockReason = signal<string | null>(null);
+  private readonly putAside = signal<string | null>(null);
 
   readonly assembly = this.state.asReadonly();
   readonly selection = this.selected.asReadonly();
@@ -61,6 +64,8 @@ export class AssemblyStore {
   /** Screen point where a drag from the parts bin started, or `null` when the device was tapped. */
   readonly placingFrom = this.placingDragFrom.asReadonly();
   readonly notice = this.board.notice;
+  /** The text of a saved assembly that could not be read, until the user has taken it. */
+  readonly unreadable = this.putAside.asReadonly();
   readonly locked = computed(() => this.lockReason() !== null);
   readonly wireColor = signal<WireColor>('black');
   readonly overloaded = computed(() => overloadedTerminals(this.state()));
@@ -73,6 +78,13 @@ export class AssemblyStore {
 
   constructor() {
     this.restore();
+    const aside = this.storage.read(UNREADABLE_KEY);
+    this.putAside.set(aside === '' ? null : aside);
+  }
+
+  forgetUnreadable(): void {
+    this.storage.write(UNREADABLE_KEY, '');
+    this.putAside.set(null);
   }
 
   /** Stops every change to the assembly, explaining why when the user tries one. */
@@ -355,6 +367,7 @@ export class AssemblyStore {
     if (result.ok) {
       this.state.set(withFeed(result.value));
     } else {
+      this.storage.write(UNREADABLE_KEY, saved);
       this.board.error(
         `No se pudo recuperar el montaje guardado. ${PARSE_ERROR_TEXT[result.error]}`,
       );
