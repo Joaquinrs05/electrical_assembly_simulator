@@ -9,15 +9,7 @@ import type { Assembly, TerminalRef } from './types';
 
 export { actuate, type Actuation } from './actuation';
 export type { LoadRef } from './loads';
-export {
-  INITIAL_SIM,
-  deviceState,
-  plugIn,
-  pruneState,
-  resetSimulation,
-  unplug,
-  type SimState,
-} from './sim-state';
+export { INITIAL_SIM, deviceState, plugIn, pruneState, unplug, type SimState } from './sim-state';
 
 /** Rounds of coils pulling in and contacts switching before a circuit is said not to settle. */
 const SETTLE_ROUNDS = 20;
