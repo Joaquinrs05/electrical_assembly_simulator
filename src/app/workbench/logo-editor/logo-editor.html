@@ -12,6 +12,14 @@
     <div class="actions">
       <button
         type="button"
+        class="unfold"
+        [attr.aria-pressed]="paletteOpen()"
+        (click)="paletteOpen.set(!paletteOpen())"
+      >
+        Bloques
+      </button>
+      <button
+        type="button"
         title="Prueba el programa pulsando las entradas a mano, como la simulación de LOGO!Soft"
         [attr.aria-pressed]="store.testing()"
         (click)="store.toggleTest()"
@@ -22,11 +30,11 @@
       <button type="button" (click)="chooseFile()">Importar</button>
       <input #file type="file" accept=".json,application/json" hidden (change)="importFile()" />
       <button type="button" class="primary" (click)="store.save()">Guardar en el LOGO</button>
-      <button type="button" (click)="close()">Cerrar</button>
     </div>
+    <button type="button" class="close" (click)="close()">Cerrar</button>
   </header>
 
-  <aside class="palette" aria-label="Bloques">
+  <aside class="palette" [class.open]="paletteOpen()" aria-label="Bloques">
     <input
       type="search"
       placeholder="Buscar un bloque"
@@ -38,7 +46,7 @@
       <details [open]="group.open">
         <summary>{{ group.group }}</summary>
         @for (kind of group.kinds; track kind) {
-          <button type="button" [title]="helpOf(kind).does" (click)="store.add(kind)">
+          <button type="button" [title]="helpOf(kind).does" (click)="add(kind)">
             {{ names[kind] }}
           </button>
         }
@@ -218,8 +226,8 @@
       <p class="help">
         Pincha un bloque de la paleta para añadirlo y arrástralo. Con un bloque seleccionado, aquí
         se explica qué hace. Para unir, pincha la salida de un bloque (a la derecha) y luego una
-        entrada (a la izquierda) de otro. Arrastra el fondo para moverte por el lienzo; Ctrl y la
-        rueda, o los botones de abajo, hacen zoom.
+        entrada (a la izquierda) de otro. Arrastra el fondo para moverte por el lienzo; dos dedos,
+        Ctrl y la rueda, o los botones de abajo, hacen zoom.
       </p>
     }
 

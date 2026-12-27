@@ -140,8 +140,12 @@ const ZOOM_STEP = 1.25;
 
 /** The zoom after some steps in (positive) or out (negative), kept within its limits. */
 export function zoomBy(zoom: number, steps: number): number {
-  const next = zoom * ZOOM_STEP ** steps;
-  return Math.min(ZOOM.max, Math.max(ZOOM.min, Math.round(next * 100) / 100));
+  return limitZoom(zoom * ZOOM_STEP ** steps);
+}
+
+/** A zoom kept within its limits. */
+export function limitZoom(zoom: number): number {
+  return Math.min(ZOOM.max, Math.max(ZOOM.min, Math.round(zoom * 100) / 100));
 }
 
 function n(value: number): string {

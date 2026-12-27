@@ -250,12 +250,12 @@ li + li {
     order: -1;
     flex: none;
     align-content: center;
-    width: 14rem;
+    width: 11rem;
     margin: 0;
     border-radius: 0;
     background: var(--paper);
 
-    p {
+    .how {
       display: none;
     }
   }

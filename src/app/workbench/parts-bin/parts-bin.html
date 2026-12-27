@@ -49,8 +49,9 @@
   @if (chosen(); as item) {
     <li class="chosen" aria-live="polite">
       <p>
-        <strong>{{ item.name }}</strong> elegido: arrástralo, o tira de sus extremos para alargarlo
-        o acortarlo.
+        <strong>{{ item.name }}</strong><span class="how">
+          elegido: arrástralo, o tira de sus extremos para alargarlo o acortarlo.</span
+        >
       </p>
       @if (item.sizes.length > 0) {
         <div class="sizes" role="group" aria-label="Ancho de la canaleta">
