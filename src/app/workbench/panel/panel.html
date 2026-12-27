@@ -117,7 +117,12 @@
   }
 
   @if (editedWire(); as edited) {
-    <g app-route-handles [route]="edited.route" (bendsChange)="route(edited.wire.id, $event)" />
+    <g
+      app-route-handles
+      [route]="edited.route"
+      (bendsPreview)="previewRoute(edited.wire.id, $event)"
+      (bendsChange)="route(edited.wire.id, $event)"
+    />
   }
 
   <g app-plate layer="handles" [panel]="plate()" />
