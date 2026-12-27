@@ -52,6 +52,7 @@ describe('App', () => {
         ),
       ].map((button) => [button.textContent.trim(), button.disabled]);
     expect(buttons().map(([name]) => name)).toEqual([
+      'Archivo',
       'Abrir esquema',
       'Importar',
       'Exportar',

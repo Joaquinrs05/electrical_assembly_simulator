@@ -1,8 +1,8 @@
 import { computed, signal } from '@angular/core';
-import type { Box, Point } from '../../../core';
+import type { Box, PlateLayout, Point } from '../../../core';
 import { Fingers, pinched, type Pinch } from './fingers';
 import { clientOf, viewCentre, type Pan } from './gestures';
-import { fullView, panned, screenMatrix, toPlate, zoomed } from './view';
+import { fullView, panned, screenMatrix, startView, toPlate, zoomed } from './view';
 
 const ZOOM_STEP = 1.25;
 
@@ -31,6 +31,14 @@ export class PlateView {
 
   get pinching(): boolean {
     return this.pinch !== null;
+  }
+
+  /** Looks at the plate for the first time, once its size on screen is known. */
+  start(plate: PlateLayout): void {
+    const { width, height } = this.svg().getBoundingClientRect();
+    if (width > 0 && height > 0) {
+      this.box.set(startView(plate, { width, height }));
+    }
   }
 
   showAll(plate: { readonly width: number; readonly height: number }): void {

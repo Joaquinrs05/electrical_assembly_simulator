@@ -1,59 +1,61 @@
-<div class="group" role="group" aria-label="Tensión">
-  <button
-    type="button"
-    class="power-switch"
-    [class.live]="simulation.powered()"
-    [attr.aria-pressed]="simulation.powered()"
-    (click)="simulation.togglePower()"
-  >
-    {{ simulation.powered() ? 'Quitar tensión' : 'Dar tensión' }}
-  </button>
-  <button
-    type="button"
-    [attr.aria-pressed]="simulation.showVoltage()"
-    (click)="simulation.showVoltage.set(!simulation.showVoltage())"
-  >
-    Ver tensión
-  </button>
-  <button
-    type="button"
-    title="El tiempo de los temporizados pasa diez veces más rápido"
-    [attr.aria-pressed]="simulation.speed() === 10"
-    (click)="simulation.speed.set(simulation.speed() === 10 ? 1 : 10)"
-  >
-    Tiempo ×10
-  </button>
-</div>
+<div class="tools">
+  <div class="group" role="group" aria-label="Tensión">
+    <button
+      type="button"
+      class="power-switch"
+      [class.live]="simulation.powered()"
+      [attr.aria-pressed]="simulation.powered()"
+      (click)="simulation.togglePower()"
+    >
+      {{ simulation.powered() ? 'Quitar tensión' : 'Dar tensión' }}
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="simulation.showVoltage()"
+      (click)="simulation.showVoltage.set(!simulation.showVoltage())"
+    >
+      Ver tensión
+    </button>
+    <button
+      type="button"
+      title="El tiempo de los temporizados pasa diez veces más rápido"
+      [attr.aria-pressed]="simulation.speed() === 10"
+      (click)="simulation.speed.set(simulation.speed() === 10 ? 1 : 10)"
+    >
+      Tiempo ×10
+    </button>
+  </div>
 
-<div class="group" role="group" aria-label="Medir y averías">
-  <button
-    type="button"
-    title="Mide tensión y continuidad entre dos bornes"
-    [attr.aria-pressed]="meter.active()"
-    (click)="meter.toggle()"
-  >
-    Multímetro
-  </button>
-  @if (breakdowns.session() !== null) {
+  <div class="group" role="group" aria-label="Medir y averías">
     <button
       type="button"
-      title="Pincha después el cable o la pieza donde crees que está la avería"
-      [attr.aria-pressed]="breakdowns.guessing()"
-      (click)="breakdowns.guessing.set(!breakdowns.guessing())"
+      title="Mide tensión y continuidad entre dos bornes"
+      [attr.aria-pressed]="meter.active()"
+      (click)="meter.toggle()"
     >
-      Marcar avería
+      Multímetro
     </button>
-    <button type="button" (click)="giveUp()">Rendirse</button>
-    <span class="count">{{ huntCount() }}</span>
-  } @else {
-    <button
-      type="button"
-      title="Esconde una avería en tu montaje para buscarla con el multímetro"
-      (click)="breakdowns.start()"
-    >
-      Meter avería
-    </button>
-  }
+    @if (breakdowns.session() !== null) {
+      <button
+        type="button"
+        title="Pincha después el cable o la pieza donde crees que está la avería"
+        [attr.aria-pressed]="breakdowns.guessing()"
+        (click)="breakdowns.guessing.set(!breakdowns.guessing())"
+      >
+        Marcar avería
+      </button>
+      <button type="button" (click)="giveUp()">Rendirse</button>
+      <span class="count">{{ huntCount() }}</span>
+    } @else {
+      <button
+        type="button"
+        title="Esconde una avería en tu montaje para buscarla con el multímetro"
+        (click)="breakdowns.start()"
+      >
+        Meter avería
+      </button>
+    }
+  </div>
 </div>
 
 <div class="wiring">

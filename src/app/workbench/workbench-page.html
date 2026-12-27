@@ -1,3 +1,21 @@
+@if (workOrders.order() !== null) {
+  <div class="views" role="group" aria-label="Qué se ve">
+    <button
+      type="button"
+      [attr.aria-pressed]="!workOrders.onTop()"
+      (click)="workOrders.onTop.set(false)"
+    >
+      Panel
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="workOrders.onTop()"
+      (click)="workOrders.onTop.set(true)"
+    >
+      Esquema y corrección
+    </button>
+  </div>
+}
 <app-toolbar class="toolbar" />
 <app-parts-bin class="bin" />
 <app-panel class="panel" />
@@ -11,6 +29,10 @@
   } @else if (store.empty()) {
     <p>
       Empieza por el magnetotérmico: arrástralo al carril de arriba y cabléalo a la entrada de red.
+    </p>
+  } @else if (store.selection() === null && !store.locked()) {
+    <p class="idle">
+      Arrastra una pieza del almacén a un carril, o tócala y toca el panel. Pellizca para acercarte.
     </p>
   }
   @for (problem of powerProblems(); track problem) {

@@ -44,6 +44,12 @@ export class WorkOrderStore {
   /** Guided mode: the next thing to do is shown and marked as the panel changes. */
   readonly guided = signal(false);
 
+  /**
+   * Where the schematic and the panel do not fit side by side, whether the schematic is the one
+   * on screen. It is when a schematic has just been opened.
+   */
+  readonly onTop = signal(false);
+
   /** The issue the user is looking at, by index in the result. */
   readonly focus = signal<number | null>(null);
   readonly order = computed(() => {
@@ -114,6 +120,7 @@ export class WorkOrderStore {
       return false;
     }
     this.keep({ name, cad: text, mode: 'practice' });
+    this.onTop.set(true);
     this.board.info(
       `Orden de trabajo «${name}»: monta el esquema, pon a cada pieza su etiqueta y corrige.`,
     );

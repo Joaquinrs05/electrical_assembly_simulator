@@ -1,3 +1,5 @@
+@use '../../screens';
+
 :host {
   min-width: 0;
   display: flex;
@@ -91,45 +93,6 @@ li + li {
   font-size: 0.82rem;
 }
 
-@media (width <= 700px) {
-  :host {
-    border-top: 1px solid var(--rule);
-    border-right: 0;
-  }
-
-  h2,
-  .hint {
-    display: none;
-  }
-
-  ul {
-    display: flex;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border-top: 0;
-  }
-
-  li + li {
-    border-top: 0;
-    border-left: 1px solid var(--rule);
-  }
-
-  .part {
-    grid-template-columns: 1.4rem 2.2rem;
-    grid-template-rows: auto auto;
-    width: 9.5rem;
-    touch-action: pan-x;
-  }
-
-  .text {
-    grid-column: 1 / -1;
-  }
-
-  .model {
-    display: none;
-  }
-}
-
 .section {
   padding: 0.6rem 1rem 0.3rem;
   color: var(--ink-soft);
@@ -181,5 +144,125 @@ li + li {
   .remove {
     justify-self: start;
     color: var(--signal-red);
+  }
+}
+
+@include screens.phone {
+  // Nothing can be placed with the power on, and the panel needs the room.
+  :host(.locked) {
+    display: none;
+  }
+
+  h2,
+  .hint,
+  .model,
+  .section,
+  .plate-size {
+    display: none;
+  }
+
+  ul {
+    border-top: 0;
+    scrollbar-width: none;
+  }
+
+  .part {
+    grid-template-columns: 2rem 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 0.3rem;
+    padding: 0.35rem 0.4rem;
+    user-select: none;
+  }
+
+  .picture {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    width: 2rem;
+    height: 3.2rem;
+  }
+
+  .code {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+    height: 1.2rem;
+    padding: 0 0.3rem;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink-soft);
+    background: none;
+    font-size: 0.85rem;
+  }
+
+  .extra .code {
+    padding: 0;
+    font-size: 1.1rem;
+  }
+
+  .text {
+    grid-row: 3;
+    grid-column: 2;
+  }
+
+  .extra .text,
+  .extra .code {
+    grid-column: 1 / -1;
+  }
+
+  .name {
+    padding-left: 0.3rem;
+    font-size: 0.8rem;
+  }
+
+  .extra .name {
+    padding-left: 0;
+  }
+}
+
+@include screens.narrow {
+  :host {
+    border-top: 1px solid var(--rule);
+    border-right: 0;
+  }
+
+  ul {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  li + li {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .part {
+    width: 9.2rem;
+    height: 100%;
+    touch-action: pan-x;
+  }
+
+  // What can be changed of the chosen rail or duct stays in sight, however far the row has slid.
+  .chosen {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    order: -1;
+    flex: none;
+    align-content: center;
+    width: 14rem;
+    margin: 0;
+    border-radius: 0;
+    background: var(--paper);
+
+    p {
+      display: none;
+    }
+  }
+}
+
+@include screens.low {
+  :host {
+    width: 9.2rem;
   }
 }

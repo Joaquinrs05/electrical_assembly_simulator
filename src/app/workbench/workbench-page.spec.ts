@@ -255,4 +255,36 @@ describe('WorkbenchPage', () => {
     await refresh();
     expect(column?.querySelector('.best')?.textContent).toContain('falta material');
   });
+
+  it('goes from the schematic to the panel and back where only one of them fits', async () => {
+    const { element, refresh } = await render();
+    const orders = TestBed.inject(WorkOrderStore);
+    expect(element.querySelector('.views')).toBeNull();
+    orders.openText('Marcha-paro.cad', START_STOP);
+    await refresh();
+    const [panel, schematic] = element.querySelectorAll<HTMLButtonElement>('.views button');
+    const folded = () => element.querySelector('app-work-order')?.classList.contains('folded');
+    expect(schematic?.getAttribute('aria-pressed')).toBe('true');
+    expect(folded()).toBe(false);
+    panel?.click();
+    await refresh();
+    expect(panel?.getAttribute('aria-pressed')).toBe('true');
+    expect(folded()).toBe(true);
+  });
+
+  it('keeps the issue being looked at beside the panel while the schematic is folded', async () => {
+    const { element, refresh } = await render();
+    const orders = TestBed.inject(WorkOrderStore);
+    orders.openText('Marcha-paro.cad', START_STOP);
+    orders.onTop.set(false);
+    await refresh();
+    const guide = () => element.querySelector('app-work-order .guide')?.textContent;
+    expect(guide()).toBeUndefined();
+    orders.check();
+    await refresh();
+    expect(guide()).toBe(element.querySelector('.issues button')?.textContent.trim());
+    orders.guided.set(true);
+    await refresh();
+    expect(guide()).toContain('Siguiente paso: Falta');
+  });
 });

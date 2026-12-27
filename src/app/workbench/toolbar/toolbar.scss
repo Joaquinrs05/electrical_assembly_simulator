@@ -1,3 +1,5 @@
+@use '../../screens';
+
 :host {
   min-width: 0;
   display: flex;
@@ -6,6 +8,11 @@
   gap: 0.5rem 1rem;
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--rule);
+}
+
+// Only a phone needs the tools together, in a row that slides.
+.tools {
+  display: contents;
 }
 
 .group {
@@ -116,9 +123,36 @@
   }
 }
 
-@media (width <= 700px) {
+@include screens.phone {
   :host {
-    padding: 0.4rem 0.75rem;
+    gap: 0.35rem 0.75rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  // Past the edge the row fades out, so it can be seen that it slides.
+  .tools {
+    flex: 1 1 100%;
+    display: flex;
+    gap: 0.4rem;
+    min-width: 0;
+    padding-right: 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+  }
+
+  .group {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  .group button,
+  .group .count {
+    white-space: nowrap;
+  }
+
+  .power-switch {
+    min-width: 7.6rem;
   }
 
   .caption,
@@ -126,12 +160,45 @@
     display: none;
   }
 
-  // Delete moves up beside the tools, and the colours take the last row.
   .wiring {
-    display: contents;
+    flex: 1 1 100%;
+    gap: 0.5rem;
   }
 
+  // All the colours at once: they share the width.
   .colors {
-    order: 1;
+    flex: 1;
+    overflow: visible;
+  }
+
+  .swatch {
+    flex: 1;
+    min-width: 0;
+    padding: 0.3rem 0.15rem;
+
+    svg {
+      width: 100%;
+      max-width: 2.5rem;
+      margin-inline: auto;
+    }
+  }
+
+  // Nothing can be wired with the power on, and the panel needs the room.
+  :host(.locked) .wiring {
+    display: none;
+  }
+}
+
+@include screens.low {
+  :host {
+    flex-wrap: nowrap;
+  }
+
+  .tools {
+    flex: 1 1 0;
+  }
+
+  .wiring {
+    flex: 0 0 22rem;
   }
 }

@@ -161,6 +161,7 @@ export class PanelComponent {
       this.svg().nativeElement.addEventListener('pointerdown', this.onFingerDown.bind(this), {
         capture: true,
       });
+      this.view.start(this.store.layout());
     });
   }
 

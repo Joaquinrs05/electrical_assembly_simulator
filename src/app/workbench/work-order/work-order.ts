@@ -25,6 +25,7 @@ const SHARED_COMMON = 'sus contactos NA y NC salen los dos del común 15';
   imports: [SchematicComponent],
   templateUrl: './work-order.html',
   styleUrl: './work-order.scss',
+  host: { '[class.folded]': '!store.onTop()' },
 })
 export class WorkOrderComponent {
   protected readonly store = inject(WorkOrderStore);
@@ -93,6 +94,11 @@ export class WorkOrderComponent {
       warning: isWarning(issue),
     }));
   });
+
+  /** While the panel has the screen for itself, what is being looked at: the next step or an issue. */
+  protected readonly guide = computed(
+    () => this.hint() ?? this.issues()[this.store.focus() ?? -1]?.text ?? null,
+  );
 
   private context(circuit: Circuit): IssueContext {
     return {
