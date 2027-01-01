@@ -53,6 +53,15 @@ export {
   type AssemblyError,
   type OverloadedTerminal,
 } from './assembly';
+export {
+  NO_HISTORY,
+  record,
+  redone,
+  stepToRedo,
+  stepToUndo,
+  undone,
+  type History,
+} from './history';
 export { MAX_LABEL_LENGTH, labelNames } from './labels';
 export { type MountError, type PlaceRequest } from './mounting';
 export {

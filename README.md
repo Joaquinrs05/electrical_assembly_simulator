@@ -27,6 +27,8 @@ _The LOGO's program editor with a traffic light. The selected block is explained
 
 The panel is kept in the browser between visits. The buttons in the header export it to a file, import one, open a schematic and clear the panel; importing over a panel with devices asks first. If the browser cannot save, the page says so and goes on working, and a saved panel that cannot be read is put aside to be downloaded from «Archivo».
 
+Every change to the panel can be undone and done again, with the arrows in its corner or with Ctrl+Z and Ctrl+Shift+Z, as long as the power is off. Reloading the page forgets them.
+
 On a phone:
 
 - One finger moves the panel and two fingers zoom it. A tap on a device selects it, and once it is selected a finger drags it, like a rail or a duct.
@@ -185,6 +187,7 @@ src/core/             pure TypeScript + tests
 ├─ layout.ts          the plate the user lays out: adding, moving, stretching rails and ducts
 ├─ catalog/           circuit-breaker.ts, power-supply.ts, terminal-block.ts, push-button.ts, relay.ts…
 ├─ assembly.ts        placing devices and running wires
+├─ history.ts         the steps to undo and do again
 ├─ nets.ts            union-find
 ├─ simulator.ts       the cycle
 ├─ cade-simu/         CADe_SIMU reader: records, symbols, schematic, circuit
@@ -237,6 +240,7 @@ Each phase leaves something that can already be used.
 | Simulation and checker | Shorts under two breakers trip both instead of cutting the supply; long delays no longer freeze the check, which now pairs every input; short LOGO pulses are seen at ×10; impossible values in a saved LOGO program take their defaults, and jumpers only join terminal blocks | Done |
 | Handling | Delete in a drop-down no longer takes the device off; a cancelled gesture puts things back; a wire bent by hand is saved once, and its bends can be taken with a finger; a touchpad zooms as much as it moves; the panel refits when a phone is turned; the LOGO editor is a dialog that keeps the focus and closes with Escape; buttons answer to Space as well as Enter | Done |
 | Less weight | No router or forms package, so the first download went from 497 to 408 kB; the device and LOGO editor split into components under the style budget; repeated code kept in one place, unused exports gone, and the page described for search engines and shared links. A finger can slide 7 px and still tap a rail, and a word too long for the LOGO's screen goes on in the next line | Done |
+| Undo | Every change to the panel can be undone and done again, with the arrows on the panel or the keyboard; a device that was deleted comes back with its wires, and a wire let go of half way goes back to its place | Done |
 
 ## Still to verify on the real panel
 

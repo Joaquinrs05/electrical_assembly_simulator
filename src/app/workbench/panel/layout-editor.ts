@@ -39,6 +39,13 @@ export class LayoutEditor {
   readonly preview = computed(() => this.drag()?.last ?? null);
   readonly dragging = computed(() => this.drag()?.handle ?? null);
 
+  constructor() {
+    // A drag starts from the panel as it was: after any other change, it would bring that back.
+    this.store.onChange(() => {
+      this.cancel();
+    });
+  }
+
   /** Adds a rail where there is room, and selects it. */
   addRail(): void {
     this.add('rail', addRail, 'Carril añadido');

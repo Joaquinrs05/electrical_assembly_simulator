@@ -768,7 +768,6 @@ Do not start any of this without their yes.
 
 | What | Why it needs the owner |
 |---|---|
-| Undo and redo | It is a new feature, and the one that would help most: today a device deleted by mistake takes its wires with it. It is cheap, because each change already makes a new assembly: a list of the last 100 in `AssemblyStore`, two buttons and Ctrl+Z / Ctrl+Shift+Z, not allowed with the power on. It has to come after B1 |
 | Joining 0 V to earth trips the breaker | On many real panels the 0 V is earthed on purpose. Which one is right depends on what the course teaches. The same with N to earth, which on a real installation trips the residual-current device |
 | Browser tests with real gestures | They would have caught A1, D1 and D5. The usual tool, Playwright, is a new dependency |
 | CADe_SIMU symbols 3010, 2006, 8 and 8008 | The reader does not know them and refuses the schematics that use them. Someone has to say what each one is, on screen |
