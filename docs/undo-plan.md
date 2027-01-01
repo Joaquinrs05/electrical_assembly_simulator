@@ -16,7 +16,7 @@ All of it was tried on a copy of the repo: the new tests failed before and passe
 |---|---|---|
 | ☑ | **G1** A wire let go of half way is drawn where it is not | `fix(app): put a wire back when it is let go of half way` |
 | ☑ | **G2** The history, in the core | `feat(core): keep a history of steps to undo and redo` |
-| ☐ | **G3** The store that undoes and redoes | `feat(app): undo and redo changes to the panel` |
+| ☑ | **G3** The store that undoes and redoes | `feat(app): undo and redo changes to the panel` |
 | ☐ | **G4** Keys and buttons | `feat(app): undo with Ctrl+Z or the arrows on the panel` |
 | ☐ | **G5** README | `docs: describe undo and redo` |
 

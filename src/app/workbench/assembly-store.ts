@@ -96,10 +96,8 @@ export class AssemblyStore {
 
   /** Stops every change to the assembly, explaining why when the user tries one. */
   lock(reason: string): void {
+    this.cancel();
     this.lockReason.set(reason);
-    this.placingType.set(null);
-    this.placingDragFrom.set(null);
-    this.pendingPick.set(null);
   }
 
   unlock(): void {
@@ -253,12 +251,21 @@ export class AssemblyStore {
 
   /** Empties the panel, all but the mains feed. */
   clearAll(): void {
+    this.replaceWith(NEW_PANEL);
+  }
+
+  /**
+   * Puts another panel in place of this one, with nothing selected, in hand or half done. Returns
+   * whether it could.
+   */
+  replaceWith(next: Assembly, how: AssemblyChange = 'replaced'): boolean {
     if (!this.editable()) {
-      return;
+      return false;
     }
-    this.commit(NEW_PANEL, 'replaced');
-    this.selected.set(null);
     this.cancel();
+    this.selected.set(null);
+    this.commit(next, how);
+    return true;
   }
 
   /**
@@ -321,9 +328,7 @@ export class AssemblyStore {
       this.board.error(PARSE_ERROR_TEXT[result.error]);
       return;
     }
-    this.cancel();
-    this.commit(withFeed(result.value), 'replaced');
-    this.selected.set(null);
+    this.replaceWith(withFeed(result.value));
     this.board.info('Montaje importado.');
   }
 
