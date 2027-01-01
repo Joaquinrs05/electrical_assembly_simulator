@@ -20,13 +20,18 @@ async function render() {
   store.placeAt({ x: 200, y: CLASS_PANEL.rails[0]?.y ?? Number.NaN });
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
-  const press = async (selector: string, key: string) => {
-    element
-      .querySelector(selector)
-      ?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  /** Presses a key, with the ones held down, and tells whether the page took it for itself. */
+  const press = async (selector: string, key: string, held: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...held });
+    element.querySelector(selector)?.dispatchEvent(event);
+    await fixture.whenStable();
+    return event.defaultPrevented;
+  };
+  const click = async (label: string) => {
+    element.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)?.click();
     await fixture.whenStable();
   };
-  return { store, press };
+  return { store, press, click };
 }
 
 describe('WorkbenchPage: keys', () => {
@@ -40,5 +45,27 @@ describe('WorkbenchPage: keys', () => {
     const { store, press } = await render();
     await press('.status', 'Delete');
     expect(store.assembly().devices).toHaveLength(1);
+  });
+
+  it('undoes with Ctrl+Z and does it again with Ctrl+Shift+Z', async () => {
+    const { store, press } = await render();
+    expect(await press('.status', 'z', { ctrlKey: true })).toBe(true);
+    expect(store.assembly().devices).toHaveLength(1);
+    await press('.status', 'Z', { ctrlKey: true, shiftKey: true });
+    expect(store.assembly().devices).toHaveLength(2);
+  });
+
+  it('leaves Ctrl+Z to the field where the label is written', async () => {
+    const { store, press } = await render();
+    expect(await press('.status .label-setting input', 'z', { ctrlKey: true })).toBe(false);
+    expect(store.assembly().devices).toHaveLength(2);
+  });
+
+  it('does the same with the buttons on the panel', async () => {
+    const { store, click } = await render();
+    await click('Deshacer');
+    expect(store.assembly().devices).toHaveLength(1);
+    await click('Rehacer');
+    expect(store.assembly().devices).toHaveLength(2);
   });
 });

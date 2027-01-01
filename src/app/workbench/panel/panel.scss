@@ -59,7 +59,8 @@
 .legend {
   position: absolute;
   bottom: 0.75rem;
-  left: 0.75rem;
+  // Clear of the buttons to undo and redo.
+  left: 6.5rem;
   right: 14rem;
   display: flex;
   flex-wrap: wrap;

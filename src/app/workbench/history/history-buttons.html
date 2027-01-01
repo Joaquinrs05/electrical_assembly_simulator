@@ -1,0 +1,24 @@
+<div class="buttons" role="group" aria-label="Deshacer y rehacer">
+  <button
+    type="button"
+    aria-label="Deshacer"
+    title="Deshacer (Ctrl+Z)"
+    [disabled]="!history.canUndo()"
+    (click)="history.undo()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 4 3 9l5 5M3 9h11a5.5 5.5 0 0 1 0 11h-4" />
+    </svg>
+  </button>
+  <button
+    type="button"
+    aria-label="Rehacer"
+    title="Rehacer (Ctrl+Mayús+Z)"
+    [disabled]="!history.canRedo()"
+    (click)="history.redo()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m16 4 5 5-5 5M21 9H10a5.5 5.5 0 0 0 0 11h4" />
+    </svg>
+  </button>
+</div>

@@ -12,6 +12,9 @@ import {
 } from '../../core';
 import { AssemblyStore } from './assembly-store';
 import { BrowserStorage } from './browser-storage';
+import { HistoryButtonsComponent } from './history/history-buttons';
+import { historyKey } from './history/history-keys';
+import { HistoryStore } from './history/history-store';
 import { LogoEditorComponent } from './logo-editor/logo-editor';
 import { LogoEditorStore } from './logo-editor/logo-editor-store';
 import { SimulationStore } from './simulation-store';
@@ -25,6 +28,7 @@ import { WorkOrderStore } from './work-order/work-order-store';
 @Component({
   selector: 'app-workbench-page',
   imports: [
+    HistoryButtonsComponent,
     LogoEditorComponent,
     PanelComponent,
     PartsBinComponent,
@@ -45,6 +49,7 @@ export class WorkbenchPage {
   protected readonly simulation = inject(SimulationStore);
   protected readonly workOrders = inject(WorkOrderStore);
   protected readonly logoEditor = inject(LogoEditorStore);
+  private readonly history = inject(HistoryStore);
   protected readonly delayRange = { min: MIN_DELAY_S, max: MAX_DELAY_S };
   protected readonly maxLabelLength = MAX_LABEL_LENGTH;
 
@@ -157,7 +162,11 @@ export class WorkbenchPage {
     if (typing || this.logoEditor.isOpen()) {
       return;
     }
-    if (event.key === 'Escape') {
+    const asked = historyKey(event);
+    if (asked !== null) {
+      event.preventDefault();
+      this.history[asked]();
+    } else if (event.key === 'Escape') {
       this.store.cancel();
       this.store.select(null);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {

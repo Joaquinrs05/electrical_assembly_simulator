@@ -58,6 +58,15 @@
   grid-area: panel;
 }
 
+// Over the panel's corner, across from the zoom. The panel is positioned, so without a position of
+// its own this would be under it, in sight but out of reach.
+.history {
+  position: relative;
+  grid-area: panel;
+  place-self: end start;
+  margin: 0 0 0.75rem 0.75rem;
+}
+
 .status {
   display: flex;
   flex-wrap: wrap;
@@ -124,6 +133,7 @@
     .toolbar,
     .bin,
     .panel,
+    .history,
     .status {
       visibility: hidden;
     }
@@ -136,6 +146,10 @@
 }
 
 @include screens.phone {
+  .history {
+    margin: 0 0 0.5rem 0.5rem;
+  }
+
   .status {
     min-height: 3.2rem;
     max-height: 35dvh;
