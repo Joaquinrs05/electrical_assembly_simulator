@@ -125,6 +125,18 @@ describe('PanelComponent: bending a wire by hand', () => {
     expect(view.drawn().map((item) => item.getAttribute('cx'))).not.toContain('320');
   });
 
+  it('puts the wire back when it is let go of half way, as with Escape', async () => {
+    const view = await render();
+    await dragThrice(view);
+    view.store.select(null);
+    await view.refresh();
+    pointer(window, 'pointerup', 320, 230);
+    view.store.select({ kind: 'wire', id: 'w1' });
+    await view.refresh();
+    expect(view.writes()).toBe(0);
+    expect(view.drawn().map((item) => item.getAttribute('cx'))).not.toContain('320');
+  });
+
   it('saves it too when the bend under the finger goes, dragged onto its neighbour', async () => {
     const view = await render();
     const bend = view.bends().at(-1);

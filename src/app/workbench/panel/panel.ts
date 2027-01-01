@@ -224,6 +224,7 @@ export class PanelComponent {
     this.view.liftFinger(event);
     const gesture = this.gesture();
     this.gesture.set(null);
+    this.routeDraft.set(null);
     if (this.finishBinDrag(event)) {
       return;
     }
@@ -239,6 +240,7 @@ export class PanelComponent {
   protected onPointerCancel(event: PointerEvent): void {
     this.view.liftFinger(event);
     this.gesture.set(null);
+    this.routeDraft.set(null);
     if (this.store.placingFrom() !== null) {
       this.store.cancel();
     }
