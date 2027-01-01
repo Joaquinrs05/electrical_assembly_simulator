@@ -768,7 +768,6 @@ Do not start any of this without their yes.
 
 | What | Why it needs the owner |
 |---|---|
-| Undo and redo | The owner said yes: it is planned in [undo-plan.md](undo-plan.md) |
 | Joining 0 V to earth trips the breaker | On many real panels the 0 V is earthed on purpose. Which one is right depends on what the course teaches. The same with N to earth, which on a real installation trips the residual-current device |
 | Browser tests with real gestures | They would have caught A1, D1 and D5. The usual tool, Playwright, is a new dependency |
 | CADe_SIMU symbols 3010, 2006, 8 and 8008 | The reader does not know them and refuses the schematics that use them. Someone has to say what each one is, on screen |

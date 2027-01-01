@@ -18,7 +18,7 @@ All of it was tried on a copy of the repo: the new tests failed before and passe
 | ☑ | **G2** The history, in the core | `feat(core): keep a history of steps to undo and redo` |
 | ☑ | **G3** The store that undoes and redoes | `feat(app): undo and redo changes to the panel` |
 | ☑ | **G4** Keys and buttons | `feat(app): undo with Ctrl+Z or the arrows on the panel` |
-| ☐ | **G5** README | `docs: describe undo and redo` |
+| ☑ | **G5** README | `docs: describe undo and redo` |
 
 ## What is decided
 
